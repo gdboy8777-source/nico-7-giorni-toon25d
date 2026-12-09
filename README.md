@@ -6,6 +6,12 @@ The original is **2-D hand-inked sprites standing inside real 3-D sets, filmed w
 
 ![preview](docs/preview/contact.jpg)
 
+> **v7 (animator pass 2).** 20 expressions (angry/worried/awe/wink/cry/shy/disgust/shout/pout/smug added; v6 *aliased* shy→smile, worried→sad) · **body yaw** (`facing`: 3/4 turns, nose bridge on turn) · talking, glancing, gesturing background groups · ambient walkers, pigeons, cat · 10 new Italian characters (hats, beard, freckles, sunglasses, child size) · 3 new sets: **trattoria, mercato, stazione** · real Vespa. 6 self-introduced bugs caught on stills (child framing, beard mask, …). **[docs/AUDIT_V7.md](docs/AUDIT_V7.md)** · demo: `Episode-it-v7` (`npm run stills:v7`)
+>
+> ![v7 mercato](docs/preview/v7_f0130.jpg)
+> ![v7 stazione](docs/preview/v7_f0665.jpg)
+> ![v7 piazza](docs/preview/v7_f0740.jpg)
+
 > **v6 (animator pass).** Acting curves with anticipation/overshoot, body turn, weight shift, head pop/nod · OTS foreground head finally inside the frame (a v3 geometry bug) · conversation groups instead of line-ups · camera vocabulary beyond the push-in · new Italian alley set `vicolo` + living caffè (steam, neon, ticking clock) · orb-label decluttering, pen-writing notebook insert. **[docs/AUDIT_V6.md](docs/AUDIT_V6.md)**
 >
 > Before → after (same frames of `it-demo`):
@@ -40,8 +46,8 @@ npx remotion studio                                                        # Epi
 ## What you get
 | | |
 |---|---|
-| **3-D sets** | cafeteria, hallway, night bus (snow outside), spotlight stage, **caffè, piazza (v5)** — real geometry, fog, light pools, god-rays |
-| **2-D character rig** | Canvas2D procedural: egg head, heavy-lid eyes, 10 expressions, 7 arm poses, walk cycle, 12 cast presets, ink *line-boil*, white halo, scene-driven shading, contact shadow |
+| **3-D sets** | cafeteria, hallway, night bus (snow outside), spotlight stage, caffè, piazza, vicolo, **trattoria, mercato, stazione (v7)** — real geometry, fog, light pools, god-rays |
+| **2-D character rig** | Canvas2D procedural: egg head, heavy-lid eyes, 20 expressions, 15 arm poses, body yaw, 6 hats, walk cycle, 12 cast presets, ink *line-boil*, white halo, scene-driven shading, contact shadow |
 | **Real camera** | dolly · orbit · crane · handheld · dutch · rack-focus (focus targets in world space) |
 | **Lens/post (one shader)** | depth-buffer bokeh DOF, HDR bloom (gold orbs/lamps), whip-pan blur + chroma split, tone-map, grade, vignette, grain, 6.5 % letterbox |
 | **Tracked 2-D UI** | stopwatch labels that follow 3-D orbs in perspective and blur with the lens; kinetic titles; age stamp; citation tag; Bangla captions; CSS-3D notebook insert |

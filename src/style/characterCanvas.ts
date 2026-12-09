@@ -16,12 +16,17 @@ export const HX = 320;
 export const HY = 250;
 export const HR = 150;
 
-export type Face = 'neutral' | 'smirk' | 'sly' | 'smile' | 'laugh' | 'surprise' | 'bored' | 'sad' | 'sleep' | 'sing';
+export type Face = 'neutral' | 'smirk' | 'sly' | 'smile' | 'laugh' | 'surprise' | 'bored' | 'sad' | 'sleep' | 'sing'
+  /** v7 expressions (v6 had 10 and ALIASED shy->smile, worried->sad, smug->smirk, so those feelings could never be shown) */
+  | 'angry' | 'worried' | 'awe' | 'wink' | 'cry' | 'shy' | 'disgust' | 'shout' | 'pout' | 'smug';
 export type Arms = 'rest' | 'wave' | 'cross' | 'hold' | 'point' | 'hip' | 'up'
   /** v5 Italian gesture vocabulary: mano a borsa (pinched hand raised), open-palms shrug, hand on heart */
-  | 'purse' | 'shrug' | 'heart';
+  | 'purse' | 'shrug' | 'heart'
+  /** v7 gestures: chin-stroke (thinking), raised fist (anger / victory), clap, beckon ("vieni qua") */
+  | 'think' | 'fist' | 'clap' | 'beckon';
 export type Hair = 'curl' | 'bun' | 'long' | 'spiky' | 'hijab' | 'bob' | 'swoop' | 'none';
-export type Top = 'hoodie' | 'jacket' | 'cardigan' | 'shirt' | 'sweater';
+export type Top = 'hoodie' | 'jacket' | 'cardigan' | 'shirt' | 'sweater' | 'cassock' | 'vest';
+export type Hat = 'chef' | 'cop' | 'sun' | 'beret' | 'helmet' | 'beanie';
 
 export interface Look {
   skin?: string;
@@ -41,6 +46,14 @@ export interface Look {
   cap?: string;     // coppola / flat cap
   apron?: string;   // barista / shopkeeper apron over the torso
   scarf?: string;   // sciarpa at the neck
+  /** v7 accessories */
+  hat?: Hat;
+  hatColor?: string;
+  beard?: string;     // stubble / short beard colour
+  freckles?: boolean;
+  sunglasses?: boolean;
+  /** body size multiplier (children ~0.72) so a kid is not a scaled-down adult-height clone */
+  size?: number;
 }
 
 /** Generic cast presets (change freely – this is a kit, not a story). */
@@ -72,6 +85,17 @@ export const LOOKS: Record<string, Look> = {
   itMamma: {hair: 'bob', hairColor: '#3a2318', top: 'cardigan', topColor: '#7aa05e', inner: '#efe6d2', pants: '#3a3a52', female: true, blush: true},
   itTifoso: {hair: 'spiky', hairColor: '#1a1620', top: 'jacket', topColor: '#2a64c0', pants: '#232637', scarf: '#3fa66a'},
   itNerd: {hair: 'curl', hairColor: '#2b2030', top: 'sweater', topColor: '#a08a3c', pants: '#2a2f45', glasses: true},
+  /* v7: ten more Italian characters (same pale-ink faces; silhouettes differ by hat / hair / size / outfit so a crowd never reads as clones) */
+  itPrete: {hair: 'none', hairColor: '#cfcbd9', top: 'cassock', topColor: '#26222f', pants: '#26222f', glasses: true},
+  itVigile: {hair: 'none', hairColor: '#1d1620', top: 'jacket', topColor: '#27406e', inner: '#dfe3f2', pants: '#1f2438', hat: 'cop', hatColor: '#27406e', mustache: '#1d1620'},
+  itPizzaiolo: {hair: 'none', hairColor: '#241a20', top: 'shirt', topColor: '#f4f1fa', pants: '#2a2630', apron: '#b0443a', hat: 'chef', hatColor: '#f6f3fc', mustache: '#241a20'},
+  itBimbo: {hair: 'curl', hairColor: '#3a2318', top: 'hoodie', topColor: '#e0b43c', pants: '#3d5e93', freckles: true, size: 0.72},
+  itSignora: {hair: 'bob', hairColor: '#e4d6b8', top: 'vest', topColor: '#7b3f55', inner: '#f2efe8', pants: '#2f2a3d', female: true, blush: true, sunglasses: true, scarf: '#d9a35a'},
+  itTurista: {hair: 'none', hairColor: '#4a3022', top: 'sweater', topColor: '#5aa0a8', pants: '#8a7f62', hat: 'sun', hatColor: '#d8c27a', sunglasses: true, backpack: true, freckles: true},
+  itMotociclista: {hair: 'none', hairColor: '#1d1620', top: 'jacket', topColor: '#26242e', inner: '#c4443f', pants: '#26293a', hat: 'helmet', hatColor: '#c4443f'},
+  itPittore: {hair: 'none', hairColor: '#cfcbd9', top: 'sweater', topColor: '#d9d2c0', pants: '#4a4a5e', hat: 'beret', hatColor: '#b0443a', beard: '#8f8a9c', apron: '#e8e2d2'},
+  itStudentessa: {hair: 'bun', hairColor: '#3a2318', top: 'cardigan', topColor: '#d0a04a', inner: '#efe6d2', pants: '#34405e', female: true, blush: true, glasses: true, freckles: true, backpack: true},
+  itGelataia: {hair: 'long', hairColor: '#8a3a2a', top: 'shirt', topColor: '#f7d3e0', pants: '#3a3a52', female: true, blush: true, apron: '#8fd0c8', hat: 'beanie', hatColor: '#f7d3e0'},
   bnApu: {hair: 'bun', hairColor: '#241d2e', top: 'jacket', topColor: '#a03e66', inner: '#e8e0d8', pants: '#2d3b55', female: true, blush: true},
 };
 
@@ -92,6 +116,10 @@ export interface CharState {
   faceT?: number;   // 0..1 blend between face and faceB (numeric params lerp, mouth flips at .5)
   mouth?: number;   // 0..1 jaw opening from the speech envelope (overrides the random flap while talk=true)
   pop?: number;     // v6: 0..1 squash/stretch accent on an expression change (peaks mid-blend)
+  /** v7: body yaw, -1..1 (+ = turned toward viewer-right). Independent of the gaze: two people talking stand 3/4 to each other. */
+  facing?: number;
+  /** v7: speech stress 0..1; non-rest gestures bounce on it (beat gestures) */
+  stress?: number;
   blink?: number;   // 0 = lids shut .. 1 = open; when set it REPLACES the built-in metronome blink
 }
 
@@ -222,11 +250,24 @@ const ARMS: Record<Arms, {l: P[]; r: P[]}> = {
   purse: {l: [SL, [200, 560], [210, 655]], r: [SR, [478, 520], [452, 410]]},
   shrug: {l: [SL, [150, 540], [96, 452]], r: [SR, [490, 540], [544, 452]]},
   heart: {l: [SL, [200, 560], [210, 655]], r: [SR, [450, 540], [350, 505]]},
+  think: {l: [SL, [200, 560], [210, 655]], r: [SR, [452, 540], [374, 454]]},
+  fist: {l: [SL, [200, 560], [210, 655]], r: [SR, [494, 440], [506, 352]]},
+  clap: {l: [SL, [214, 560], [296, 520]], r: [SR, [426, 560], [344, 520]]},
+  beckon: {l: [SL, [200, 560], [210, 655]], r: [SR, [500, 520], [566, 470]]},
 };
 const lerpPts = (a: P[], b: P[], t: number): P[] => a.map((p, i) => [lerp(p[0], b[i][0], t), lerp(p[1], b[i][1], t)] as P);
 
 /* ---------------- expressions ---------------- */
-interface Ex { lid: number; browY: number; tilt: number; browR?: number; mouth: 'flat' | 'smile' | 'smirk' | 'frown' | 'o' | 'laugh'; closed?: 'up' | 'down' }
+interface Ex {
+  lid: number; browY: number; tilt: number; browR?: number;
+  mouth: 'flat' | 'smile' | 'smirk' | 'frown' | 'o' | 'laugh' | 'wavy' | 'grimace' | 'wail' | 'shout' | 'pout';
+  closed?: 'up' | 'down';
+  /** v7: 1 = right eye shut (wink), -1 = left */
+  wink?: 1 | -1;
+  sparkle?: boolean; tears?: boolean; sweat?: boolean; vein?: boolean;
+  /** extra blush 0..1 even for characters without cheeks painted */
+  flush?: number;
+}
 const FACES: Record<Face, Ex> = {
   neutral: {lid: 0.8, browY: 0, tilt: 0, mouth: 'flat'},
   smirk: {lid: 0.72, browY: 0, tilt: 0.05, browR: -9, mouth: 'smirk'},
@@ -238,6 +279,16 @@ const FACES: Record<Face, Ex> = {
   sad: {lid: 0.7, browY: 0, tilt: -0.34, mouth: 'frown'},
   sleep: {lid: 0, browY: 4, tilt: -0.04, mouth: 'flat', closed: 'down'},
   sing: {lid: 0.85, browY: -4, tilt: -0.06, mouth: 'o'},
+  angry: {lid: 0.5, browY: 3, tilt: 0.5, mouth: 'grimace', vein: true},
+  worried: {lid: 0.98, browY: -9, tilt: -0.55, mouth: 'wavy', sweat: true},
+  awe: {lid: 1.2, browY: -18, tilt: -0.12, mouth: 'o', sparkle: true},
+  wink: {lid: 0.85, browY: -3, tilt: -0.04, mouth: 'smirk', wink: 1},
+  cry: {lid: 0.55, browY: 2, tilt: -0.6, mouth: 'wail', tears: true},
+  shy: {lid: 0.7, browY: -2, tilt: -0.22, mouth: 'wavy', flush: 1},
+  disgust: {lid: 0.46, browY: 4, tilt: 0.3, browR: -6, mouth: 'grimace'},
+  shout: {lid: 0.7, browY: -6, tilt: 0.32, mouth: 'shout'},
+  pout: {lid: 0.66, browY: 1, tilt: 0.22, mouth: 'pout', flush: 0.45},
+  smug: {lid: 0.5, browY: -3, tilt: 0.12, browR: -8, mouth: 'smirk'},
 };
 export const FACE_NAMES = Object.keys(FACES) as Face[];
 
@@ -305,9 +356,9 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     ctx.save();
     // v6: body turns with the gaze (3/4 view): torso narrows and slides toward the look direction. The old rig turned only the
     // features, so two characters 'facing each other' still had square-on shoulders to the lens.
-    const turn = clamp(s.lookX, -1, 1);
-    ctx.translate(HX + turn * 16, 0);
-    ctx.scale(1 - 0.16 * Math.abs(turn), 1);
+    const turn = clamp((s.facing ?? 0) + s.lookX * 0.5, -1, 1);
+    ctx.translate(HX + turn * 30, 0);
+    ctx.scale(1 - 0.3 * Math.abs(turn), 1);
     ctx.translate(-HX, 0);
     ctx.translate(HX, 690);
     ctx.scale(1, 1 + breath);
@@ -320,6 +371,14 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     const L = lerpPts(pa.l, pb.l, t).map(([x, y], i) => [x, y + (i > 0 ? idle : 0)] as P);
     const R = lerpPts(pa.r, pb.r, t).map(([x, y], i) => [x, y + (i > 0 ? -idle : 0)] as P);
     if (s.armsB === 'wave' && t > 0.5) R[2] = [R[2][0] + Math.sin(frame * 0.5) * 22, R[2][1]];
+    if (s.armsB === 'clap' && t > 0.5) { const c = Math.abs(Math.sin(frame * 0.55)) * 34; L[2] = [L[2][0] - c, L[2][1]]; R[2] = [R[2][0] + c, R[2][1]]; }
+    if (s.armsB === 'beckon' && t > 0.5) R[2] = [R[2][0] - Math.max(0, Math.sin(frame * 0.4)) * 30, R[2][1] + Math.sin(frame * 0.4) * 10];
+    // v7 beat gestures: a held pose used to freeze like a statue; the hand now punches down on every stressed syllable
+    if (s.stress && s.armsB !== 'rest') {
+      const b = clamp(s.stress) * 16;
+      L.forEach((pt, i) => { if (i > 0 && s.armsB !== 'think') pt[1] -= b * (i === 2 ? 0.6 : 0.3); });
+      R.forEach((pt, i) => { if (i > 0) pt[1] -= b * (i === 2 ? 1 : 0.5); });
+    }
     limb(ctx, L, 52, tc, bt, sd + 20);
     shape(ctx, circlePts(L[2][0] + 17, L[2][1] - 2, 11, 15, 10), skin, sd + 22, bt, 6, 1); // thumb (v6: hands were bare mittens)
     shape(ctx, circlePts(L[2][0], L[2][1] + 8, 26, 27, 14), skin, sd + 21, bt, 7, 1);
@@ -332,7 +391,7 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(300, 440); ctx.lineTo(296, 520); ctx.moveTo(342, 440); ctx.lineTo(346, 520); ctx.stroke();
       shape(ctx, circlePts(HX, 428, 82, 30, 22), dark, sd + 32, bt, 8, 1.2);
-    } else if (look.top === 'jacket' || look.top === 'cardigan') {
+    } else if (look.top === 'jacket' || look.top === 'cardigan' || look.top === 'vest') {
       const inner = look.inner ?? '#e8e0d8';
       shape(ctx, polyPts([[282, 432], [358, 432], [320, 580]], 3), inner, sd + 33, bt, 6, 1);
       ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.lineCap = 'round';
@@ -345,6 +404,12 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       shape(ctx, polyPts([[284, 430], [356, 430], [320, 480]], 3), '#f2f0fa', sd + 34, bt, 6, 1);
     } else {
       shape(ctx, circlePts(HX, 430, 60, 22, 18), dark, sd + 35, bt, 7, 1);
+    }
+    if (look.top === 'cassock') {
+      if (s.legs) shape(ctx, polyPts([[204, 680], [436, 680], [474, 884], [166, 884]], 3), tc, sd + 39, bt, 8, 1.6);
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(HX, 480 + i * 30, 5, 0, Math.PI * 2); ctx.fill(); }
+      shape(ctx, polyPts([[298, 424], [342, 424], [338, 470], [302, 470]], 2), '#f6f3fc', sd + 43, bt, 6, 0.8); // white collar tab
     }
     if (look.apron) {
       shape(ctx, polyPts([[246, 548], [394, 548], [420, 694], [220, 694]], 3), look.apron, sd + 36, bt, 7, 1.4);
@@ -394,7 +459,50 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     shape(ctx, circlePts(HX, HY, HR, HR - 2, 44), g, sd + 53, bt, 10, 2.4);
 
     drawHairFront();
+    if (look.beard) {
+      shape(ctx, polyPts([[204, 318], [228, 376], [320, 412], [412, 376], [436, 318], [414, 352], [320, 372], [226, 352]], 3), look.beard, sd + 60, bt, 7, 1.2);
+    }
     drawFace();
+    drawHat();
+    ctx.restore();
+  };
+
+  /* v7 hats (head space: centre HX,HY radius HR, crown at y = 100) */
+  const drawHat = () => {
+    const h = look.hat; if (!h) return;
+    const hc = look.hatColor ?? '#d9d2c0';
+    const dk = shadeCol(hc.startsWith('#') ? hc : '#888888', 0.72);
+    const stroke = () => { ctx.lineWidth = 9 * INK_K; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke(); };
+    const fillPath = (c: string) => { ctx.fillStyle = c; ctx.fill(); stroke(); };
+    ctx.save();
+    if (h === 'chef') {
+      [[246, 82, 46], [320, 56, 54], [394, 82, 46]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); fillPath(hc); });
+      ctx.beginPath(); ctx.roundRect(226, 96, 188, 52, 10); fillPath(hc);
+      ctx.strokeStyle = 'rgba(40,30,70,0.16)'; ctx.lineWidth = 4;
+      [270, 320, 370].forEach((x) => { ctx.beginPath(); ctx.moveTo(x, 106); ctx.lineTo(x, 140); ctx.stroke(); });
+    } else if (h === 'cop') {
+      ctx.beginPath(); ctx.moveTo(178, 156); ctx.quadraticCurveTo(176, 56, 320, 56); ctx.quadraticCurveTo(464, 56, 462, 156); ctx.closePath(); fillPath(hc);
+      ctx.beginPath(); ctx.ellipse(320, 160, 168, 24, 0, 0, Math.PI * 2); fillPath(dk);
+      ctx.beginPath(); ctx.arc(320, 112, 15, 0, Math.PI * 2); ctx.fillStyle = '#e8c25a'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+    } else if (h === 'sun') {
+      ctx.beginPath(); ctx.moveTo(214, 134); ctx.quadraticCurveTo(220, 40, 320, 40); ctx.quadraticCurveTo(420, 40, 426, 134); ctx.closePath(); fillPath(hc);
+      ctx.beginPath(); ctx.ellipse(320, 138, 206, 30, 0, 0, Math.PI * 2); fillPath(hc);
+      ctx.beginPath(); ctx.roundRect(218, 104, 204, 26, 6); fillPath(look.topColor);
+    } else if (h === 'beret') {
+      ctx.save(); ctx.translate(312, 112); ctx.rotate(-0.12);
+      ctx.beginPath(); ctx.ellipse(0, 0, 158, 54, 0, 0, Math.PI * 2); fillPath(hc);
+      ctx.beginPath(); ctx.roundRect(-8, -78, 20, 30, 6); fillPath(dk);
+      ctx.restore();
+    } else if (h === 'helmet') {
+      ctx.beginPath(); ctx.moveTo(160, 214); ctx.quadraticCurveTo(150, 40, 320, 40); ctx.quadraticCurveTo(490, 40, 480, 214); ctx.lineTo(160, 214); ctx.closePath(); fillPath(hc);
+      ctx.beginPath(); ctx.roundRect(172, 150, 296, 56, 18); ctx.fillStyle = '#1d1a28'; ctx.fill(); stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.roundRect(196, 160, 120, 10, 5); ctx.fill();
+      ctx.fillStyle = '#f1eef8'; ctx.beginPath(); ctx.roundRect(300, 52, 40, 92, 8); ctx.fill();
+    } else if (h === 'beanie') {
+      ctx.beginPath(); ctx.moveTo(172, 176); ctx.quadraticCurveTo(168, 46, 320, 46); ctx.quadraticCurveTo(472, 46, 468, 176); ctx.closePath(); fillPath(hc);
+      ctx.beginPath(); ctx.roundRect(166, 148, 308, 46, 20); fillPath(dk);
+      ctx.beginPath(); ctx.arc(320, 36, 26, 0, Math.PI * 2); fillPath('#ffffff');
+    }
     ctx.restore();
   };
 
@@ -481,44 +589,61 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     const exA = FACES[s.face];
     const exB = FACES[s.faceB ?? s.face];
     const ft = clamp(s.faceT ?? 0);
+    const pick = ft < 0.5 ? exA : exB;
     const ex: Ex = ft <= 0 ? exA : {
       lid: lerp(exA.lid, exB.lid, ft), browY: lerp(exA.browY, exB.browY, ft), tilt: lerp(exA.tilt, exB.tilt, ft),
-      browR: lerp(exA.browR ?? 0, exB.browR ?? 0, ft), mouth: ft < 0.5 ? exA.mouth : exB.mouth, closed: ft < 0.5 ? exA.closed : exB.closed,
+      browR: lerp(exA.browR ?? 0, exB.browR ?? 0, ft), mouth: pick.mouth, closed: pick.closed,
+      wink: pick.wink, sparkle: pick.sparkle, tears: pick.tears, sweat: pick.sweat, vein: pick.vein,
+      flush: lerp(exA.flush ?? 0, exB.flush ?? 0, ft),
     };
-    const ox = s.lookX * 40;
+    // v7: head yaw = gaze + body facing; features may travel further (3/4 -> near profile) and the face narrows more
+    const lk = clamp(s.lookX + (s.facing ?? 0), -1.5, 1.5);
+    const ox = lk * 46;
     const oy = s.lookY * 20 + 8;
     ctx.save();
     ctx.translate(HX + ox, HY + oy);
-    ctx.scale(1 - Math.abs(s.lookX) * 0.2, 1);
+    ctx.scale(1 - Math.min(Math.abs(lk), 1.5) * 0.2, 1);
     // blink
     const bp = pmod(frame + s.seed * 47, 118);
     const blink = s.blink !== undefined ? clamp(s.blink) : bp < 5 ? Math.abs(bp - 2.5) / 2.5 : 1;
     const lid = ex.lid * blink;
-    if (look.blush) {
-      ctx.fillStyle = 'rgba(255,120,150,0.42)';
-      [[-92, 44], [92, 44]].forEach(([x, y]) => { ctx.beginPath(); ctx.ellipse(x, y, 24, 14, 0, 0, Math.PI * 2); ctx.fill(); });
+    const flush = ex.flush ?? 0;
+    if (look.blush || flush > 0.02) {
+      ctx.fillStyle = `rgba(255,110,145,${(look.blush ? 0.42 : 0.12) + flush * 0.34})`;
+      [[-92, 44], [92, 44]].forEach(([x, y]) => { ctx.beginPath(); ctx.ellipse(x, y, 24 + flush * 6, 14 + flush * 3, 0, 0, Math.PI * 2); ctx.fill(); });
+      if (flush > 0.5) { // comic hatch lines on the cheeks
+        ctx.strokeStyle = 'rgba(214,60,100,0.55)'; ctx.lineWidth = 4;
+        [-92, 92].forEach((x) => { for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x + k * 12 - 5, 52); ctx.lineTo(x + k * 12 + 5, 34); ctx.stroke(); } });
+      }
+    }
+    if (look.freckles) {
+      ctx.fillStyle = 'rgba(150,100,110,0.55)';
+      [[-84, 36], [-70, 46], [-98, 48], [84, 36], [98, 48], [70, 46], [-60, 40], [60, 40]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 3.6, 0, Math.PI * 2); ctx.fill(); });
     }
     ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     // eyes
     [-1, 1].forEach((side) => {
       const x = side * 54;
       const y = 0;
-      if (lid < 0.16) {
+      const winkShut = ex.wink === side;
+      if (lid < 0.16 || winkShut) {
         ctx.lineWidth = 8;
         ctx.beginPath();
-        if (ex.closed === 'up') { ctx.moveTo(x - 24, y + 6); ctx.quadraticCurveTo(x, y - 20, x + 24, y + 6); }
+        if (ex.closed === 'up' || winkShut) { ctx.moveTo(x - 24, y + 6); ctx.quadraticCurveTo(x, y - 20, x + 24, y + 6); }
         else { ctx.moveTo(x - 24, y - 4); ctx.quadraticCurveTo(x, y + 18, x + 24, y - 4); }
         ctx.stroke();
       } else {
         const eh = Math.max(4, 12 * Math.min(lid, 1.2));
         const cy = y + 6;
         ctx.beginPath();
-        ctx.ellipse(x + s.lookX * 3, cy, look.female ? 11 : 9.5, look.female ? eh * 1.12 : eh, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + lk * 3, cy, (look.female ? 11 : 9.5) * (ex.sparkle ? 1.5 : 1), (look.female ? eh * 1.12 : eh) * (ex.sparkle ? 1.2 : 1), 0, 0, Math.PI * 2);
         ctx.fill();
         // glossy specular dot (reference: black bead eyes with a white highlight)
         if (eh > 7) {
           ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.92)';
-          ctx.beginPath(); ctx.arc(x + s.lookX * 3 + 3.5, cy - eh * 0.35, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          ctx.beginPath(); ctx.arc(x + lk * 3 + 3.5, cy - eh * 0.35, ex.sparkle ? 5.5 : 3.4, 0, Math.PI * 2); ctx.fill();
+          if (ex.sparkle) { ctx.beginPath(); ctx.arc(x + lk * 3 - 5, cy + eh * 0.4, 3, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
         }
         ctx.lineWidth = 8;
         ctx.beginPath();
@@ -556,6 +681,23 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     else if (ex.mouth === 'smirk') { ctx.moveTo(-20, my + 2); ctx.quadraticCurveTo(8, my + 16, 34, my - 12); ctx.stroke(); }
     else if (ex.mouth === 'frown') { ctx.moveTo(-24, my + 10); ctx.quadraticCurveTo(0, my - 10, 24, my + 10); ctx.stroke(); }
     else if (ex.mouth === 'o') { ctx.ellipse(0, my + 4, 13, 17, 0, 0, Math.PI * 2); ctx.fillStyle = '#2b1a26'; ctx.fill(); ctx.stroke(); }
+    else if (ex.mouth === 'wavy') { ctx.moveTo(-26, my + 2); for (let k = 1; k <= 4; k++) ctx.lineTo(-26 + k * 13, my + 2 + (k % 2 ? -7 : 5) + Math.sin(frame * 0.5 + k) * 1.5); ctx.stroke(); }
+    else if (ex.mouth === 'grimace') {
+      ctx.moveTo(-30, my - 4); ctx.lineTo(30, my - 4); ctx.lineTo(26, my + 18); ctx.lineTo(-26, my + 18); ctx.closePath();
+      ctx.fillStyle = '#f6f3fc'; ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-30, my + 7); ctx.lineTo(30, my + 7); [-10, 10].forEach((x) => { ctx.moveTo(x, my - 4); ctx.lineTo(x, my + 18); }); ctx.stroke();
+    }
+    else if (ex.mouth === 'wail') {
+      const o = 6 + Math.abs(Math.sin(frame * 0.6)) * 8;
+      ctx.moveTo(-34, my + 26); ctx.quadraticCurveTo(0, my - 22 - o, 34, my + 26); ctx.quadraticCurveTo(0, my + 10, -34, my + 26);
+      ctx.fillStyle = '#2b1a26'; ctx.fill(); ctx.stroke();
+    }
+    else if (ex.mouth === 'shout') {
+      const o = 22 + Math.abs(Math.sin(frame * 0.8)) * 10;
+      ctx.ellipse(0, my + 10, 34, o, 0, 0, Math.PI * 2); ctx.fillStyle = '#2b1a26'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e0607a'; ctx.beginPath(); ctx.ellipse(0, my + 10 + o * 0.55, 20, o * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    else if (ex.mouth === 'pout') { ctx.moveTo(-14, my + 2); ctx.quadraticCurveTo(0, my - 8, 14, my + 2); ctx.quadraticCurveTo(0, my + 12, -14, my + 2); ctx.stroke(); }
     else if (ex.mouth === 'laugh') {
       const o = 8 + Math.abs(Math.sin(frame * 0.7)) * 12;
       ctx.moveTo(-40, my - 14); ctx.lineTo(40, my - 14); ctx.quadraticCurveTo(34, my + 14 + o, 0, my + 18 + o); ctx.quadraticCurveTo(-34, my + 14 + o, -40, my - 14);
@@ -574,6 +716,42 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.fillStyle = 'rgba(255,255,255,0.12)';
       [-54, 54].forEach((x) => { ctx.beginPath(); ctx.arc(x, 2, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
       ctx.beginPath(); ctx.moveTo(-20, -2); ctx.quadraticCurveTo(0, -12, 20, -2); ctx.stroke();
+    }
+    if (look.sunglasses) {
+      ctx.fillStyle = '#16121f'; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+      // v7: strong feelings (tears, sparkle, wink, sweat, vein) push the sunglasses up onto the forehead so the eyes can act
+      const up = ex.tears || ex.sparkle || ex.wink || ex.sweat || ex.vein ? -96 : 0;
+      [-54, 54].forEach((x) => { ctx.beginPath(); ctx.roundRect(x - 40, -22 + up, 80, 54, 22); ctx.fill(); ctx.stroke(); });
+      ctx.beginPath(); ctx.moveTo(-14, -6 + up); ctx.lineTo(14, -6 + up); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(-70, -6 + up, 6, 11, 0.5, 0, Math.PI * 2); ctx.ellipse(38, -6 + up, 6, 11, 0.5, 0, Math.PI * 2); ctx.fill();
+    }
+    // v7 nose nub: appears only once the head turns (front view stays nose-less like the film, 3/4 and profile gain a bridge)
+    const nz = clamp((Math.abs(lk) - 0.45) / 0.5);
+    if (nz > 0.02) {
+      const sg = Math.sign(lk) || 1;
+      ctx.save(); ctx.globalAlpha = nz; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(sg * 3, 20); ctx.quadraticCurveTo(sg * (12 + nz * 9), 36, sg * 4, 46); ctx.stroke(); ctx.restore();
+    }
+    if (ex.tears) {
+      ctx.fillStyle = 'rgba(160,214,255,0.9)'; ctx.strokeStyle = 'rgba(40,70,140,0.7)'; ctx.lineWidth = 3;
+      [-1, 1].forEach((sd2) => {
+        const flow = (frame * 3 + (sd2 > 0 ? 14 : 0)) % 60;
+        ctx.beginPath(); ctx.moveTo(sd2 * 54 - 14, 30); ctx.quadraticCurveTo(sd2 * 54 - 26 - flow * 0.1, 70, sd2 * 54 - 12, 118 + flow * 0.3);
+        ctx.quadraticCurveTo(sd2 * 54 + 8, 70, sd2 * 54 + 8, 30); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(sd2 * 54 - 10, 128 + flow * 0.5, 8, 11, 0, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    if (ex.sweat) {
+      ctx.fillStyle = 'rgba(170,220,255,0.95)'; ctx.strokeStyle = 'rgba(40,70,140,0.8)'; ctx.lineWidth = 4;
+      const dy = Math.sin(frame * 0.12) * 4;
+      ctx.beginPath(); ctx.moveTo(122, -64 + dy); ctx.quadraticCurveTo(142, -22 + dy, 122, -6 + dy); ctx.quadraticCurveTo(100, -22 + dy, 122, -64 + dy); ctx.fill(); ctx.stroke();
+    }
+    if (ex.vein) {
+      ctx.strokeStyle = '#d63c4a'; ctx.lineWidth = 7;
+      const k = 1 + Math.sin(frame * 0.5) * 0.08;
+      ctx.save(); ctx.translate(-104, -86); ctx.scale(k, k);
+      [[-12, -4, -2, -4, -4, -14], [12, -4, 2, -4, 4, -14], [-12, 4, -2, 4, -4, 14], [12, 4, 2, 4, 4, 14]].forEach(([a, b, c, d, e, f]) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo(c, d, e, f); ctx.stroke(); });
+      ctx.restore();
     }
     ctx.restore();
   };

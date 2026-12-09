@@ -9,6 +9,7 @@ import {LightFx} from '../characterCanvas';
 import {GlowPlane, Shaft, Dust, Steam} from '../fx';
 import {checkerTex, chalkTex, cobbleTex, facadeTex, lockerTex, radialTex, vGradTex, windowTex} from '../textures';
 import {useStage} from '../stageCtx';
+import {Trattoria, Mercato, Stazione, Vespa, Cat, Pigeon, Bicycle} from './italy2';
 
 type V = [number, number, number];
 
@@ -240,6 +241,12 @@ const Piazza: React.FC = () => {
           <mesh position={[x, 2.4, z]}><coneGeometry args={[1.5, 0.5, 14]} /><meshLambertMaterial color={i % 2 ? '#a24b4b' : '#4b6aa2'} /></mesh>
         </group>
       ))}
+      {/* v7: foreground life (the orbs shot had 40 % empty cobbles): pigeons, a parked bicycle and Vespa give the lens something soft to look past */}
+      <Pigeon p={[-0.8, 0, -0.6]} seed={6} rotY={0.7} />
+      <Pigeon p={[-0.4, 0, -0.9]} seed={7} rotY={2.2} c="#a49cb8" />
+      <Pigeon p={[1.4, 0, -1.4]} seed={8} rotY={-1.0} />
+      <Bicycle p={[-3.4, 0, -0.8]} rotY={0.4} c="#4f8a54" />
+      <Vespa p={[4.3, 0, -1.6]} rotY={-0.5} c="#d9a35a" />
       <Dust box={[-8, 8, 0.4, 5, -14, 4]} count={110} size={0.045} vel={[0.012, 0.02, 0]} seed={21} />
     </group>
   );
@@ -397,16 +404,13 @@ const Vicolo: React.FC = () => {
           <GlowPlane pos={[sd * 2.2, 0.03, z]} size={[3, 3.4]} color="#ffd9a8" opacity={0.2} />
         </group>
       ))}
-      {/* the Vespa (foreground-right, gives the camera a soft out-of-focus anchor) */}
-      <group position={[2.35, 0, -1.7]} rotation={[0, -0.55, 0]}>
-        <Box p={[0, 0.52, 0]} s={[1.25, 0.46, 0.44]} c="#86c6b4" />
-        <Box p={[-0.58, 0.72, 0]} s={[0.1, 0.9, 0.42]} c="#86c6b4" />
-        <Box p={[0.18, 0.82, 0]} s={[0.55, 0.11, 0.36]} c="#5a3a34" />
-        <Box p={[-0.52, 1.2, 0]} s={[0.06, 0.06, 0.58]} c="#2a2636" />
-        {[-0.55, 0.5].map((x) => <mesh key={x} position={[x, 0.22, 0]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.22, 0.22, 0.13, 18]} /><meshLambertMaterial color="#1f1d2c" /></mesh>)}
-        <mesh position={[-0.68, 0.98, 0]}><sphereGeometry args={[0.09, 12, 10]} /><meshBasicMaterial color={new THREE.Color('#fff2cc').multiplyScalar(2.4)} toneMapped={false} /></mesh>
-        <Glow p={[-0.7, 0.98, 0]} s={0.9} />
-      </group>
+      {/* v7: a real Vespa, a bicycle, a cat on the step and pigeons: the alley is inhabited, not just furnished */}
+      <Vespa p={[2.35, 0, -1.7]} rotY={-0.55} />
+      <Bicycle p={[-2.5, 0, -5.6]} rotY={1.45} c="#4a78b8" />
+      <Cat p={[-2.95, 0.14, -7.1]} rotY={-0.2} />
+      <Pigeon p={[0.5, 0, -2.8]} seed={1} rotY={0.8} />
+      <Pigeon p={[0.9, 0, -3.1]} seed={2} rotY={2.6} c="#a49cb8" />
+      <Pigeon p={[-0.6, 0, -6.2]} seed={3} rotY={-0.7} />
       {/* laundry lines: swaying clothes (pivot at the pegs), a rope that sags */}
       {lines.map(([z, y], k) => (
         <group key={k} position={[0, y, z]}>
@@ -485,6 +489,25 @@ export const ENVS = {
     grade: {tint: [1.0, 0.96, 1.02] as [number, number, number], vignette: 0.66, exposure: 0.76, contrast: 1.1, saturation: 0.9, bloom: 0.68},
     light: {rim: 0.6, shade: '#14143a', shadeAmt: 0.28, lightDir: -1},
     tint: '#f6f0ff',
+  },
+  /* v7 Italian sets */
+  trattoria: {
+    C: Trattoria, bg: '#3e2f44', fog: ['#4a3548', 9, 28],
+    grade: {tint: [1.01, 0.96, 1.0] as [number, number, number], vignette: 0.66, exposure: 0.78, contrast: 1.1, saturation: 0.88, bloom: 0.66},
+    light: {rim: 0.58, shade: '#241238', shadeAmt: 0.28, lightDir: 1},
+    tint: '#fff0e0',
+  },
+  mercato: {
+    C: Mercato, bg: '#4a4070', fog: ['#524a82', 10, 38],
+    grade: {tint: [1.0, 0.96, 1.02] as [number, number, number], vignette: 0.66, exposure: 0.76, contrast: 1.1, saturation: 0.86, bloom: 0.68},
+    light: {rim: 0.6, shade: '#14143a', shadeAmt: 0.28, lightDir: -1},
+    tint: '#f6f0ff',
+  },
+  stazione: {
+    C: Stazione, bg: '#4a4478', fog: ['#524a82', 9, 40],
+    grade: {tint: [0.98, 0.96, 1.03] as [number, number, number], vignette: 0.68, exposure: 0.76, contrast: 1.1, saturation: 0.84, bloom: 0.7},
+    light: {rim: 0.6, shade: '#14143a', shadeAmt: 0.3, lightDir: 1},
+    tint: '#f2eeff',
   },
 } satisfies Record<string, EnvDef>;
 export type EnvName = keyof typeof ENVS;

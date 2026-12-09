@@ -5,7 +5,7 @@ import {LOOKS} from '../style/characterCanvas';
 import {rng, V3, Timeline, K, clamp} from '../style/util';
 import type {CamSpec} from '../style/camera';
 import {act} from '../perform/acting';
-import type {Arms} from '../style/characterCanvas';
+import type {Arms, Face} from '../style/characterCanvas';
 import type {Channel} from '../channel';
 import type {Beat} from './types';
 
@@ -36,24 +36,76 @@ function crowdAt(seed: number, n: number, xs: number[], zr: [number, number], op
 }
 
 /**
- * v6 blocking: background people stand in CONVERSATION GROUPS (2-3, turned toward each other, staggered in depth) instead of a
- * random scatter that landed on one line (v5 caffè: z range 0.4 m -> a symmetric line-up, which our own SKILL rejects).
+ * v7 conversation groups. v6 placed 2-3 people in a cluster but they stood like statues: same neutral face, nobody talking, nobody
+ * turning (every actor was a billboard square to the lens).  Now every group is a SCENE in miniature:
+ *   - members stand 3/4 toward the group centre (`facing`), glance at each other on irregular beats (lookX track)
+ *   - turn-taking: 1.2-2.4 s speaking windows pass between members; the speaker flaps, gestures (Italian hands!), the others
+ *     listen with a different expression each, a nod, a head tilt
+ * Deterministic per seed.
  */
-function groupsAt(seed: number, centers: Array<[number, number]>, pool: string[], opts: Partial<ActorSpec> = {}): ActorSpec[] {
+const BG_FACES: Face[] = ['neutral', 'smile', 'smirk', 'bored', 'worried', 'awe', 'shy', 'smug', 'laugh', 'neutral', 'smile'];
+const BG_SPEAK: Face[] = ['smile', 'smirk', 'neutral', 'worried', 'awe', 'smug', 'shout'];
+const BG_GEST: Arms[] = ['hold', 'purse', 'shrug', 'heart', 'hip', 'up', 'think', 'beckon', 'purse', 'shrug'];
+function groupsAt(seed: number, centers: Array<[number, number]>, pool: string[], dur: number, opts: Partial<ActorSpec> = {}): ActorSpec[] {
   const r = rng(seed * 3 + 1);
   const out: ActorSpec[] = [];
   centers.forEach(([cx, cz], g) => {
     const n = 2 + (r() < 0.35 ? 1 : 0);
+    // speaking windows
+    const wins: Array<[number, number, number]> = [];
+    let t = r() * 0.6, who = Math.floor(r() * n);
+    while (t < dur) { const len = 1.2 + r() * 1.2; wins.push([t, Math.min(dur, t + len), who]); t += len + 0.15 + r() * 0.4; who = (who + 1 + Math.floor(r() * (n - 1))) % n; }
     for (let k = 0; k < n; k++) {
       const off = (k - (n - 1) / 2) * (0.62 + r() * 0.16);
+      const mid = (n - 1) / 2;
+      const speakerFirst = wins[0]?.[2] ?? 0;
+      const sgn = k < mid ? 1 : k > mid ? -1 : (speakerFirst < k ? -1 : 1);
+      const mine = wins.filter((w) => w[2] === k);
+      const gl: Array<[number, number]> = [[0, sgn * (0.35 + r() * 0.3)]];
+      for (let q = 0.8 + r() * 1.4; q < dur; q += 1.4 + r() * 2.4) gl.push([q, sgn * (r() < 0.3 ? -0.15 : 0.1 + r() * 0.5)]);
+      const f0 = BG_FACES[Math.floor(r() * BG_FACES.length)];
+      const faceKeys: Array<[number, Face]> = [[0, f0]];
+      mine.forEach(([a0]) => faceKeys.push([a0, BG_SPEAK[Math.floor(r() * BG_SPEAK.length)]]));
+      if (dur > 2.4) faceKeys.push([dur * (0.5 + r() * 0.3), BG_FACES[Math.floor(r() * BG_FACES.length)]]);
+      faceKeys.sort((x, y) => x[0] - y[0]);
+      const armKeys: Array<[number, Arms]> = [[0, 'rest']];
+      mine.forEach(([a0, a1], q) => { if (a1 - a0 > 0.9 && (q + k) % 2 === 0) armKeys.push([a0 + 0.2, BG_GEST[Math.floor(r() * BG_GEST.length)]], [a1 - 0.1, 'rest']); });
+      const tilt: Array<[number, number]> = [[0, 0]];
+      if (!mine.length && dur > 1.5) { const tq = 0.6 + r() * (dur - 1.2); tilt.push([tq, 0.07 * sgn], [Math.min(dur, tq + 0.9), 0]); }
       out.push({
         look: pool[Math.floor(r() * pool.length)],
-        at: [cx + off, cz + (r() - 0.5) * 0.7], scale: 0.94 + r() * 0.14, res: 0.34, seed: seed + g * 5 + k, face: 'neutral',
-        lookX: k === 0 ? 0.6 : k === n - 1 ? -0.6 : (r() < 0.5 ? 0.3 : -0.3), ...opts,
+        at: [cx + off, cz + (r() - 0.5) * 0.7], scale: 0.94 + r() * 0.14, res: 0.34, seed: seed + g * 5 + k,
+        face: K(faceKeys), facing: sgn * (0.5 + r() * 0.3), lookX: K(gl), arms: K(armKeys), tilt: K(tilt),
+        talk: mine.map(([a0, a1]) => [a0, a1] as [number, number]),
+        ...opts,
       });
     }
   });
   return out;
+}
+
+/**
+ * v7 ambient walkers: a living set has people passing THROUGH it. 'x' lane = cross the frame (piazza, mercato, stazione, caffè),
+ * 'z' lane = walk toward the lens down an alley. Speed 1.0-1.4 m/s so feet and ground do not slide.
+ */
+function walkersAt(seed: number, n: number, dur: number, lane: 'x' | 'z', pool: string[], zs: number[], bounds: [number, number]): ActorSpec[] {
+  const r = rng(seed * 11 + 5);
+  return Array.from({length: n}, (_, i) => {
+    const look = pool[Math.floor(r() * pool.length)];
+    const speed = 1.0 + r() * 0.4;
+    const span = bounds[1] - bounds[0];
+    if (lane === 'z') {
+      const x = (r() < 0.5 ? -1 : 1) * (0.9 + r() * 0.7);
+      const dist = Math.max(1.4, speed * dur);
+      const z0 = zs[0] - r() * 3 - i * 1.6;
+      const z1 = Math.min(zs[1], z0 + dist);
+      return {look, at: [x, z0] as [number, number], walk: {to: [x + (r() - 0.5) * 0.4, z1] as [number, number], t0: 0, t1: dur}, legs: true, res: 0.36, seed: seed + 70 + i, scale: 0.95 + r() * 0.1};
+    }
+    const dir = r() < 0.5 ? 1 : -1;
+    const dist = Math.min(span * 0.9, Math.max(1.4, speed * dur));
+    const x0 = dir > 0 ? bounds[0] + r() * (span - dist) : bounds[1] - r() * (span - dist);
+    return {look, at: [x0, zs[i % zs.length] - r() * 0.8] as [number, number], walk: {to: [x0 + dir * dist, zs[i % zs.length] - r() * 0.8] as [number, number], t0: 0, t1: dur}, legs: true, res: 0.36, seed: seed + 70 + i, scale: 0.95 + r() * 0.1};
+  });
 }
 
 /** shift every key of an acting lookX track toward the partner (+ = viewer-right). Principals now turn to each other (3/4 body), not to the lens. */
@@ -129,7 +181,9 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
   const principals = new Set<string>(b.cast);
   const bgPool = pool.filter((k) => !principals.has(k));
   const crowd = (seed: number, n: number, xs: number[], zr: [number, number], opts: Partial<ActorSpec> = {}) => crowdAt(seed, n, xs, zr, opts, bgPool.length ? bgPool : pool);
-  const groups = (seed: number, centers: Array<[number, number]>, opts: Partial<ActorSpec> = {}) => groupsAt(seed, centers, bgPool.length ? bgPool : pool, opts);
+  const dur0 = Math.max(0.5, b.end - b.start);
+  const groups = (seed: number, centers: Array<[number, number]>, opts: Partial<ActorSpec> = {}) => groupsAt(seed, centers, bgPool.length ? bgPool : pool, dur0, opts);
+  const walkers = (seed: number, n: number, lane: 'x' | 'z', zs: number[], bounds: [number, number]) => walkersAt(seed, n, dur0, lane, bgPool.length ? bgPool : pool, zs, bounds);
   const dur = Math.max(0.5, b.end - b.start);
   const side = (b.side ?? (i % 2 ? 1 : -1)) as 1 | -1;
   const push = 0.5 * (dur / 4); // metres
@@ -152,11 +206,14 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
   const base = {env: b.env, dur, used: [A0.gestureUsed, A1.gestureUsed] as [Arms | undefined, Arms | undefined]};
   const whip = b.transition === 'whip' ? {whipIn: 6, whipOut: 6} : {};
 
+  // v7 audit: Look.size (children 0.72) pushed a child principal's head below the frame (and out of the OTS foreground entirely).
+  // Principals keep the kid's smaller *feel* (0.9 of the adult scale) but are framed like adults.
+  const kidK = (l: string) => { const sz = LOOKS[l]?.size ?? 1; return sz < 1 ? 0.9 / sz : 1; };
   const subjActor = (at: [number, number], extra: Partial<ActorSpec> = {}): ActorSpec => ({
-    look: subj, at, y, ...A0, orb: orbOf(b.orb) != null ? {timer: orbOf(b.orb)} : undefined, seed, ...extra, ...withTilt(A0, extra),
+    look: subj, at, y, ...A0, orb: orbOf(b.orb) != null ? {timer: orbOf(b.orb)} : undefined, seed, ...extra, scale: (extra.scale ?? 1) * kidK(subj), ...withTilt(A0, extra),
   });
   const mateActor = (at: [number, number], extra: Partial<ActorSpec> = {}): ActorSpec => ({
-    look: mate, at, y, ...A1, orb: orbOf(b.orb2) != null ? {timer: orbOf(b.orb2)} : undefined, seed: seed + 1, ...extra, ...withTilt(A1, extra),
+    look: mate, at, y, ...A1, orb: orbOf(b.orb2) != null ? {timer: orbOf(b.orb2)} : undefined, seed: seed + 1, ...extra, scale: (extra.scale ?? 1) * kidK(mate), ...withTilt(A1, extra),
   });
 
   /* ------------------------------------------------------------------ bus: two seats, window mullions */
@@ -214,46 +271,69 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
     };
   }
 
-  /* ------------------------------------------------------------------ v5/v6 Italian sets: caffè (bancone) + piazza (dusk) + vicolo (alley) */
-  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo') {
-    const cf = b.env === 'caffe', vi = b.env === 'vicolo';
-    // conversation groups, staggered in depth (v6) — never one line of identical scale
+  /* ------------------------------------------------------------------ Italian sets: caffè · piazza · vicolo (v5/v6) + trattoria · mercato · stazione (v7) */
+  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione') {
+    const cf = b.env === 'caffe', vi = b.env === 'vicolo', tr = b.env === 'trattoria', me = b.env === 'mercato', stz = b.env === 'stazione';
+    const interior = cf || tr;
+    // conversation groups, staggered in depth — never one line of identical scale
     const centers: Array<[number, number]> = cf
       ? [[-3.7, -1.6], [3.5, -2.2], [-2.0, -2.6], [1.6, -1.5]]
+      : tr ? [[-3.4, -4.8], [3.0, -5.6], [-1.4, -8.0], [1.6, -9.8]]
+      : me ? [[-1.6, -4.2], [1.6, -5.8], [-1.7, -8.0], [1.6, -9.8], [-1.5, -12], [1.5, -13.6]]
+      : stz ? [[-2.4, -4.5], [1.0, -6.8], [-2.2, -9.5], [0.8, -11.5], [-2.0, -14], [0.6, -16]]
       : vi ? [[-1.7, -4.8], [1.7, -7.4], [-1.4, -10.2], [1.5, -12.8]]
       : [[-3.4, -4.2], [3.6, -5.8], [-1.4, -8.6], [1.8, -10.2], [-5, -7], [5.2, -3.4]];
-    const bg = (n: number) => groups(seed, centers.slice(0, Math.max(1, Math.ceil(n / 2.3))), {y: undefined, legs: true});
+    // ambient walkers (v7): the piazza/mercato/stazione/caffè have people crossing; the alley has people walking toward us
+    const walkBounds: [number, number] = stz ? [-3.2, 2.2] : me ? [-2.3, 2.3] : cf ? [-3.5, 3.5] : tr ? [-3, 3] : [-5, 5];
+    const walkZ: number[] = cf ? [-3.4, -4.6] : tr ? [-3.2, -6] : me ? [-3.4, -7] : stz ? [-4, -8] : [-4, -8];
+    const ambient = (n: number) => (vi ? walkers(seed, n, 'z', [-9, -3.2], [-1.6, 1.6]) : walkers(seed, n, 'x', walkZ, walkBounds));
+    const bg = (n: number) => [...groups(seed, centers.slice(0, Math.max(1, Math.ceil(n / 2.3))), {y: undefined, legs: true}), ...ambient(n > 5 ? 2 : 1)];
     const baristaIn = cf && !b.cast.includes('itBarista'); // v6: no second barista behind the one the beat already staged
     const barista: ActorSpec[] = baristaIn ? [{look: 'itBarista', at: [1.5 + (i % 2) * 0.7, -4.35] as [number, number], res: 0.5, seed: seed + 9, face: 'neutral' as const, lookX: -0.3 * side, blinks: undefined}] : [];
-    const fz = cf ? -0.9 : -0.8;
+    const fz = -0.9;
+    // camera rigs per set (every position verified INSIDE the set; v6 audit rule 21)
+    const wideCam = (): CamKey => cf ? {pos: [1.0 * side, 2.0, 3.7], look: [0, 1.2, -4], fov: 46}
+      : tr ? {pos: [0.8 * side, 1.9, 3.6], look: [0, 1.3, -5], fov: 46}
+      : me ? {pos: [0.9 * side, 2.0, 6.0], look: [0, 1.5, -7], fov: 38}
+      : stz ? {pos: [0.8 * side, 1.9, 6.0], look: [-0.5, 1.5, -10], fov: 36}
+      : vi ? {pos: [0.9 * side, 1.9, 6.2], look: [0, 1.7, -7], fov: 36}
+      : {pos: [1.2 * side, 2.4, 7.4], look: [0, 1.2, -5], fov: 38};
+    const orbCam = (): CamKey => cf ? {pos: [0, 1.75, 4.0], look: [0, 1.4, -4], fov: 46}
+      : tr ? {pos: [0, 1.75, 3.8], look: [0, 1.4, -6], fov: 46}
+      : me ? {pos: [0, 1.7, 5.5], look: [0, 1.6, -8], fov: 36}
+      : stz ? {pos: [-0.4, 1.7, 5.5], look: [-0.4, 1.6, -10], fov: 36}
+      : vi ? {pos: [0, 1.7, 5.2], look: [0, 1.6, -8], fov: 36}
+      : {pos: [0, 1.7, 6.5], look: [0, 1.3, -5], fov: 34};
     switch (b.framing) {
       case 'ots': {
         const a: CamKey = {pos: [0.25 * side, 1.45, 3.0], look: [0.2 * side, 1.45, -1], fov: 28, roll: 0.01 * side};
         return {...base, ...whip, cam: {a, b: pushed(a, push), handheld: 0.5, dof: 42, focus: [{t: 0, p: [0.5 * side, 1.45, fz]}]},
-          actors: [mateActor([-0.55 * side, 1.35], {y: -0.25, lookX: 0.9 * side, scale: 1.05}), subjActor([0.55 * side, -0.9], {y: undefined, ...lookBias(A0, -0.35 * side)}), ...barista, ...bg(cf ? 3 : 6)]};
+          // v7: both principals turn toward each other (3/4), the foreground head is the listener
+          actors: [mateActor([-0.55 * side, 1.35], {y: -0.25, lookX: 0.9 * side, scale: 1.05, facing: 0.5 * side}), subjActor([0.55 * side, -0.9], {y: undefined, facing: -0.5 * side, ...lookBias(A0, -0.35 * side)}), ...barista, ...bg(interior ? 3 : 6)]};
       }
       case 'two': {
         const a: CamKey = {pos: [0.15 * side, 1.25, 3.6], look: [0, 1.3, -2], fov: 30};
         return {...base, ...whip, cam: {a, b: pushed(a, push), handheld: 0.4, dof: 28, focus: [{t: 0, p: [-0.5 * side, 1.3, -0.6]}, {t: Math.max(1, dur * 0.6), p: [0.7 * side, 1.3, -0.9]}]},
-          actors: [subjActor([-0.55 * side, -0.6], {y: undefined, legs: true, ...lookBias(A0, 0.45 * side)}), mateActor([0.75 * side, -1.05], {y: undefined, legs: true, ...lookBias(A1, -0.5 * side)}), ...barista, ...bg(cf ? 3 : 6)]};
+          actors: [subjActor([-0.55 * side, -0.6], {y: undefined, legs: true, facing: 0.5 * side, ...lookBias(A0, 0.45 * side)}), mateActor([0.75 * side, -1.05], {y: undefined, legs: true, facing: -0.5 * side, ...lookBias(A1, -0.5 * side)}), ...barista, ...bg(interior ? 3 : 6)]};
       }
       case 'wide': {
-        const a: CamKey = cf ? {pos: [1.0 * side, 2.0, 3.7], look: [0, 1.2, -4], fov: 46} : vi ? {pos: [0.9 * side, 1.9, 6.2], look: [0, 1.7, -7], fov: 36} : {pos: [1.2 * side, 2.4, 7.4], look: [0, 1.2, -5], fov: 38};
+        const a = wideCam();
         return {...base, ...whip, cam: {a, b: pushed(a, push * 1.2), handheld: 0.4, dof: 10, focus: [{t: 0, p: [0, 1.1, -4]}]},
-          actors: [subjActor([-0.75, vi ? -0.4 : -1.5], {y: undefined, legs: true, ...lookBias(A0, 0.35)}), mateActor([0.55, vi ? -1.3 : -1.9], {y: undefined, legs: true, ...lookBias(A1, -0.35)}), ...barista, ...bg(cf ? 4 : 9)]};
+          actors: [subjActor([-0.75, vi ? -0.4 : -1.5], {y: undefined, legs: true, facing: 0.7, ...lookBias(A0, 0.35)}), mateActor([0.55, vi ? -1.3 : -1.9], {y: undefined, legs: true, facing: -0.7, ...lookBias(A1, -0.35)}), ...barista, ...bg(cf ? 4 : 9)]};
       }
       case 'orbs': {
-        const a: CamKey = cf ? {pos: [0, 1.75, 4.0], look: [0, 1.4, -4], fov: 46} : vi ? {pos: [0, 1.7, 5.2], look: [0, 1.6, -8], fov: 36} : {pos: [0, 1.7, 6.5], look: [0, 1.3, -5], fov: 34};
+        const a = orbCam();
         // groups with their orbs (different heights, different depths) instead of one row
-        const oc: Array<[number, number]> = cf ? [[-3.6, -1.2], [3.5, -1.8], [-1.8, -2.4], [1.9, -0.6], [-0.2, -2.9]] : vi ? [[-1.7, -3.6], [1.7, -6.0], [-1.4, -8.8], [1.6, -11.5]] : [[-4.6, -2.2], [4.2, -3.4], [-2.2, -5.8], [2.4, -7.6], [-4.4, -9.4], [3.9, -11.2], [0, -12.8]];
+        const oc: Array<[number, number]> = cf ? [[-3.6, -1.2], [3.5, -1.8], [-1.8, -2.4], [1.9, -0.6], [-0.2, -2.9]] : tr ? centers : vi ? [[-1.7, -3.6], [1.7, -6.0], [-1.4, -8.8], [1.6, -11.5]] : me || stz ? centers : [[-4.6, -2.2], [4.2, -3.4], [-2.2, -5.8], [2.4, -7.6], [-4.4, -9.4], [3.9, -11.2], [0, -12.8]];
         const people = groups(seed, oc, {y: undefined, legs: true, res: 0.4}).map((p, k) => ({...p, orb: {timer: (k * 37 + seed) % 600, size: 0.9}}));
-        return {...base, ...whip, cam: {a, b: pushed(a, push), handheld: 0.4, dof: 12, focus: [{t: 0, p: [0, 1.3, -3]}]}, actors: [subjActor([0.8 * side, -0.4], {y: undefined}), ...people]};
+        // v7: the hero stands to the SIDE (v6: dead centre, her head hid the nearest timer) and turns toward the crowd
+        return {...base, ...whip, cam: {a, b: pushed(a, push), handheld: 0.4, dof: 12, focus: [{t: 0, p: [0, 1.3, -3]}]}, actors: [subjActor([(vi ? 1.45 : 1.7) * side, vi ? -0.9 : -0.8], {y: undefined, facing: -0.45 * side}), ...people, ...ambient(1)]};
       }
       case 'close':
       default: {
         const a: CamKey = {pos: [0.15 * side, 1.52, 2.6], look: [0.05 * side, 1.5, -1], fov: 27, roll: 0.02 * side};
         return {...base, ...whip, cam: {a, b: {...pushed(a, push), roll: 0.006 * side}, handheld: 0.5, dof: 44, focus: [{t: 0, p: [-0.55 * side, 1.5, -0.5]}]},
-          actors: [subjActor([-0.55 * side, -0.5], {y: undefined, ...(b.cast.length > 1 ? lookBias(A0, 0.3 * side) : {})}), ...(b.cast.length > 1 ? [mateActor([0.7 * side, -2.1], {y: undefined, ...lookBias(A1, -0.3 * side)})] : []), ...barista, ...bg(cf ? 3 : 6)]};
+          actors: [subjActor([-0.55 * side, -0.5], {y: undefined, facing: (b.cast.length > 1 ? 0.4 : 0.28) * side, ...(b.cast.length > 1 ? lookBias(A0, 0.3 * side) : {})}), ...(b.cast.length > 1 ? [mateActor([0.7 * side, -2.1], {y: undefined, facing: -0.45 * side, ...lookBias(A1, -0.3 * side)})] : []), ...barista, ...bg(interior ? 3 : 6)]};
       }
     }
   }

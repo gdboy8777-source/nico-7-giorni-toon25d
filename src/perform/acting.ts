@@ -11,13 +11,16 @@
 import type {Face, Arms} from '../style/characterCanvas';
 import {K, Keyed, rng, ease} from '../style/util';
 
-export type Emotion = 'neutral' | 'happy' | 'smug' | 'shy' | 'worried' | 'surprised' | 'sad' | 'bored' | 'laugh' | 'sleepy' | 'sing' | 'sly';
+export type Emotion = 'neutral' | 'happy' | 'smug' | 'shy' | 'worried' | 'surprised' | 'sad' | 'bored' | 'laugh' | 'sleepy' | 'sing' | 'sly'
+  /** v7 */
+  | 'angry' | 'awe' | 'wink' | 'cry' | 'disgust' | 'shout' | 'pout';
 export type Reaction = 'nod' | 'shake' | 'gasp' | 'tilt' | 'none';
 export type Gaze = 'partner' | 'camera' | 'away' | 'down';
 
 export const EMOTION_FACE: Record<Emotion, Face> = {
-  neutral: 'neutral', happy: 'smile', smug: 'smirk', shy: 'smile', worried: 'sad', surprised: 'surprise',
+  neutral: 'neutral', happy: 'smile', smug: 'smug', shy: 'shy', worried: 'worried', surprised: 'surprise',
   sad: 'sad', bored: 'bored', laugh: 'laugh', sleepy: 'sleep', sing: 'sing', sly: 'sly',
+  angry: 'angry', awe: 'awe', wink: 'wink', cry: 'cry', disgust: 'disgust', shout: 'shout', pout: 'pout',
 };
 
 export interface Personality {
@@ -73,6 +76,14 @@ const NOTE = any(tok('study|studies|research|scientist|psycholog\\w*|survey'), /
 /** v5 Italian gesture cues: shrug (boh!), hand on heart, mano a borsa (pinched hand: "ma che vuoi?!") */
 const SHRUG = tok('boh|mah|forse|chissà|magari|vabbè|vabbe|pazienza|che ne so|non lo so|non so');
 const HEART = tok('cuore|amore|mamma|giuro|sinceramente|davvero|ti voglio bene|tesoro');
+const ANGRY = any(tok('angry|furious|hate|enough|stop|shut up'), tok('basta|rabbia|arrabbiato|arrabbiata|furioso|furiosa|odio|smettila|zitto|zitta|vergognati|ma insomma'));
+const AWE = any(tok('wow|amazing|incredible|beautiful|magnificent|unbelievable'), tok('wow|incredibile|meraviglioso|meravigliosa|magnifico|magnifica|bellissimo|bellissima|stupendo|stupenda|che bello|che bella|pazzesco|favoloso'));
+const DISGUST = any(tok('gross|disgusting|yuck|ew'), tok('schifo|schifoso|schifosa|che schifo|bleah|orribile|disgustoso'));
+const CRY = any(tok('cry|crying|tears|sob'), tok('piangere|piango|piange|lacrime|singhiozzo|disperato|disperata'));
+const EMBARRASSED = any(tok('blush|embarrassed|shy'), tok('imbarazzato|imbarazzata|imbarazzante|arrossire|arrossisce|timido|timida|mi piaci|ti piaccio|cotta'));
+const THINK = tok('forse|chissà|mi chiedo|penso|pensa|pensare|ipotesi|perché|perchè|maybe|wonder|think|hmm|mmh|boh');
+const CLAP = tok('bravo|brava|bravi|evviva|applausi|complimenti|congratulazioni|hooray|bravissimo|bravissima');
+const BECKON = tok('vieni|venite|dai|andiamo|su|forza|seguimi|come on|come here|follow');
 const PURSE = tok('ma che|ma come|che vuoi|che cosa|cosa vuoi|perché|perchè|ma dai|insomma|eh');
 
 /** cheap keyword inference — only used when the author gave no `emo`. Author intent always wins. */
@@ -80,6 +91,11 @@ export function inferEmotion(text = ''): Emotion | undefined {
   if (!text) return undefined;
   if (JOY.test(text)) return 'happy';
   if (FEAR.test(text)) return 'worried';
+  if (ANGRY.test(text)) return /!/.test(text) ? 'shout' : 'angry';
+  if (DISGUST.test(text)) return 'disgust';
+  if (CRY.test(text)) return 'cry';
+  if (EMBARRASSED.test(text)) return 'shy';
+  if (AWE.test(text)) return 'awe';
   if (NEG.test(text) && /\?|!/.test(text)) return 'surprised';
   if (NOTE.test(text)) return 'smug';
   return undefined;
@@ -157,7 +173,8 @@ export function act(look: string, inp: ActingInput, dur: number, seed: number, r
   /* --- face arc: neutral -> target (anticipation), long beats drift into a second micro-expression --- */
   const faceKeys: Array<[number, Face]> = onset === 0 || target === 'neutral' ? [[0, target]] : [[0, 'neutral'], [onset, target]];
   if (dur > 3.6 && target !== 'sleep') {
-    const drift: Partial<Record<Face, Face>> = {smile: 'smirk', smirk: 'smile', neutral: 'bored', sad: 'neutral', sly: 'smirk', bored: 'neutral', surprise: 'neutral', laugh: 'smile'};
+    const drift: Partial<Record<Face, Face>> = {smile: 'smirk', smirk: 'smile', neutral: 'bored', sad: 'neutral', sly: 'smirk', bored: 'neutral', surprise: 'neutral', laugh: 'smile',
+      angry: 'disgust', worried: 'sad', awe: 'smile', wink: 'smile', cry: 'sad', shy: 'smile', disgust: 'neutral', shout: 'angry', pout: 'neutral', smug: 'smirk'};
     faceKeys.push([dur * (0.55 + r() * 0.15), drift[target] ?? target]);
   }
   if (!emo && !inp.face && /!/.test(text) && dur > 1.6) faceKeys.splice(1, 0, [0.12, 'surprise'], [0.57, 'neutral']);
@@ -198,6 +215,11 @@ export function act(look: string, inp: ActingInput, dur: number, seed: number, r
     if (emo === 'worried' || emo === 'sad' || emo === 'shy') { w.cross = 2; w.hold = 1.2; }
     if (emo === 'happy' || emo === 'laugh' || emo === 'surprised') w.up = 1.8;
     if (SHRUG.test(text)) w.shrug = 3;
+    if (emo === 'angry' || emo === 'shout' || ANGRY.test(text)) w.fist = 3;
+    if (THINK.test(text) || emo === 'worried') w.think = Math.max(w.think ?? 0, 1.6);
+    if (CLAP.test(text)) w.clap = 3.2;
+    if (BECKON.test(text)) w.beckon = 2.4;
+    if (emo === 'awe' || emo === 'happy') w.clap = Math.max(w.clap ?? 0, 0.5);
     if (HEART.test(text)) w.heart = 2.6;
     if (PURSE.test(text) || q) w.purse = Math.max(w.purse ?? 0, q ? 1.4 : 2.4);
     if (emo === 'worried' || emo === 'sad') w.shrug = (w.shrug ?? 0) + 0.8;
@@ -208,7 +230,22 @@ export function act(look: string, inp: ActingInput, dur: number, seed: number, r
     g = ks[0];
     for (const k of ks) { pick -= w[k] ?? 0; if (pick <= 0) { g = k; break; } }
   }
-  if (g) arms.push([Math.min(0.5, dur * 0.25) + r() * 0.3, g], [Math.max(0.8, dur - 0.55), 'rest']);
+  if (g) {
+    // v7: a 7-9 s beat held ONE pose for its whole length (then dropped to rest). Long beats now chain 2-3 beat-gestures with a
+    // rest/beat between them, never repeating the previous one, like a person who keeps talking with their hands.
+    const t0 = Math.min(0.5, dur * 0.25) + r() * 0.3;
+    arms.push([t0, g]);
+    if (dur > 4.2) {
+      const pool: Arms[] = ['hold', 'hip', 'cross', 'purse', 'shrug', 'heart', 'think', 'up'].filter((k) => k !== g) as Arms[];
+      let tt = t0 + 1.7 + r() * 0.9, prev: Arms = g, n = 0;
+      while (tt < dur - 1.3 && n < 3) {
+        arms.push([tt - 0.35, 'rest']);
+        const nx = pool[Math.floor(r() * pool.length)] === prev ? pool[(pool.indexOf(prev) + 1) % pool.length] : pool[Math.floor(r() * pool.length)];
+        arms.push([tt, nx]); prev = nx; tt += 1.6 + r() * 1.0; n++;
+      }
+      arms.push([Math.max(0.8, dur - 0.55), 'rest']);
+    } else arms.push([Math.max(0.8, dur - 0.55), 'rest']);
+  }
 
   /* --- blinks: irregular intervals, one soon after the cut, one when the gaze moves --- */
   const blinks: number[] = [];

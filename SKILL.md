@@ -3,9 +3,9 @@ name: toon25d-video-reverse-engineering
 description: Reverse-engineer a reference animated video into a Remotion project that mixes 2D inked characters with real 3D (three.js) sets, camera and lens, then author many new videos in that style. Use when asked to "recreate / make more videos in the style of <video>". Evidence-first, measured, whole-film.
 ---
 
-# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v6)
+# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v7)
 
-Read first: `docs/AUDIT_V6.md` (animator pass: acting curves, OTS geometry, blocking, camera variants, vicolo set), `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
+Read first: `docs/AUDIT_V7.md` (20 faces, body yaw, living groups, 3 new sets, 10 new cast), `docs/AUDIT_V6.md` (animator pass: acting curves, OTS geometry, blocking, camera variants, vicolo set), `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
 
 ## 0. Iron rules (each one exists because an earlier run broke it)
 1. **Watch the WHOLE film before concluding anything.** Run `scripts/analyze-video.sh`, then open *every* contact sheet. Sampling every 30 s is not watching. (F1)
@@ -31,6 +31,12 @@ Read first: `docs/AUDIT_V6.md` (animator pass: acting curves, OTS geometry, bloc
 21. **Every camera position must be inside the set.** Check it against the room's walls before you pull a camera back (v6: z 4.8 sat outside the caffè's z 4.2 wall → V 0.161, caught only because the palette gate can fail).
 22. Background people are *groups* (2-3, turned to each other, staggered in depth, scale ±7 %), never a scatter; principals are removed from the extras pool.
 23. UI that can collide must declutter itself (orb labels nearest-first, stamp moves when an orb is on the beat); insert shots receive the same overlays as 3-D shots.
+
+24. **Every emotion in the vocabulary needs its own face.** Aliasing (`shy→smile`, `worried→sad`) means the feeling can never appear; grep `EMOTION_FACE` for duplicate values. (v7 E2)
+25. **A billboard that always faces the lens cannot act.** Body yaw (`facing`) is a separate channel from gaze; two people talking stand 3/4 to each other. (v7 E1)
+26. **Background = scenes, not statues**: speaking windows, glances, a different face per person, ambient walkers and animals. (v7 E3/E5)
+27. **A new accessory/size field must be run through the framing recipes** (child size pushed the head out of frame; a beard polygon covered the mouth; sunglasses hid a cry). Render the stills of every new look in close AND OTS before committing. (v7 R1-R4)
+28. **Props must read as what they are**: if a stranger would call the Vespa a cart, rebuild it. (v7 E7)
 
 ## 1. Collect evidence (≈ 45 min)
 ```bash
