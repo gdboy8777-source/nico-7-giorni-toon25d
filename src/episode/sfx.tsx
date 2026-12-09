@@ -21,7 +21,7 @@ export interface AmbBed {from: number; dur: number; file: string}
 
 const AMBIENCE: Record<string, string> = {
   cafeteria: 'room', hallway: 'room', bus: 'hum', stage: 'room', caffe: 'cafe', piazza: 'piazza', vicolo: 'street', trattoria: 'cafe',
-  mercato: 'piazza', canale: 'water', gelateria: 'cafe', pizzeria: 'cafe', stazione: 'hall', terrazza: 'piazza', lungomare: 'water', enoteca: 'cafe', cucina: 'cafe',
+  mercato: 'piazza', canale: 'water', gelateria: 'cafe', pizzeria: 'cafe', stazione: 'hall', terrazza: 'piazza', lungomare: 'water', enoteca: 'cafe', cucina: 'cafe', palco: 'hall',
 };
 const STING: Partial<Record<string, SfxName>> = {
   awe: 'ding', excited: 'sparkle', proud: 'sparkle', relieved: 'sparkle', dreamy: 'sparkle', giggle: 'sparkle', yum: 'sparkle',

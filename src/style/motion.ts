@@ -80,6 +80,12 @@ export function emoMotion(face: Face, since: number, t: number, seed: number): E
     case 'wistful': return {dx: Math.sin(t * 0.5 + ph) * 0.008, dy: Math.sin(t * 1.0 + ph) * 0.004 - 0.004, rz: Math.sin(t * 0.5 + ph) * 0.02 + 0.015, sx: 1, sy: 1 - 0.01};
     case 'grumpy': { const k = clamp(u / 0.3); return {dx: Math.sin(t * 9 + ph) * 0.003 * k, dy: -0.004 * k, rz: Math.sin(t * 4.5 + ph) * 0.012, sx: 1 + 0.02 * k, sy: 1 - 0.02 * k}; }
     case 'ecstatic': { const j = Math.abs(Math.sin(t * 9 + ph)); const h = hop(u, 0.1); return {dx: Math.sin(t * 4.5 + ph) * 0.01, dy: h.dy + j * 0.022, rz: Math.sin(t * 4.5 + ph) * 0.03, sx: h.sx - j * 0.01, sy: h.sy + j * 0.02}; }
+    // v15
+    case 'operatic': { const sw = Math.pow(Math.max(0, Math.sin(t * 1.3 + ph)), 2); const k = clamp(u / 0.5); return {dx: 0, dy: 0.012 * sw * k, rz: Math.sin(t * 1.1 + ph) * 0.022, sx: 1 + 0.02 * sw, sy: 1 + (0.03 + 0.03 * sw) * k}; } // chest fills, rises on the held note
+    case 'stagefright': { const k = clamp(u / 0.3); const sh = Math.sin(t * 47 + ph) * 0.006 * k; return {dx: sh, dy: -0.006 * k, rz: sh * 0.8 + 0.02 * k, sx: 1 + 0.012 * k, sy: 1 - 0.03 * k}; } // locks up, knees tremble
+    case 'moved': { const k = clamp(u / 0.6); return {dx: 0, dy: Math.sin(t * 1.5 + ph) * 0.004, rz: 0.028 * k + Math.sin(t * 0.8 + ph) * 0.006, sx: 1, sy: 1 - 0.012 * k + Math.pow(Math.max(0, Math.sin(t * 2.6 + ph)), 6) * 0.01}; } // slow breath, a catch in the chest
+    case 'swoon': { const k = clamp(u / 1.1); const e = k * k * (3 - 2 * k); return {dx: -0.03 * e, dy: -0.03 * e, rz: -0.11 * e + Math.sin(t * 2 + ph) * 0.01 * e, sx: 1, sy: 1 - 0.035 * e}; } // sways, leans back, sinks
+    case 'haughty': { const k = clamp(u / 0.4); return {dx: 0, dy: 0.01 * k, rz: 0.038 * k, sx: 1, sy: 1 + 0.03 * k}; } // chin up, spine long
     default: return ID;
   }
 }

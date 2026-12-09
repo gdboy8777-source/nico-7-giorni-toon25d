@@ -47,6 +47,8 @@ export interface ActorSpec {
   focus?: boolean;
   /** v8: handheld prop (cup, phone, gelato, valigia ...). Overrides Look.prop */
   prop?: Keyed<Prop | undefined>;
+  /** v15: seen from behind (OTS foreground head) — hair cap, no face */
+  back?: boolean;
 }
 
 export const PX = 2 / CH; // metres per canvas pixel at scale 1
@@ -130,8 +132,9 @@ export const Actor: React.FC<ActorSpec> = (a) => {
       faceT: faceBlend >= 1 ? 0 : faceBlend,
       mouth: a.mouth ? a.mouth(st.t) : undefined,
       blink: hasBlinks ? blinkOpen : undefined,
-      lookX,
-      facing,
+      lookX: a.back ? 0 : lookX,
+      facing: a.back ? 0 : facing,
+      back: a.back,
       stress: a.mouth ? a.mouth(st.t) : undefined,
       lookY: keyAt(a.lookY ?? 0, st.t).value,
       armsA: armsK.prev,

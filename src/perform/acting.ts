@@ -24,7 +24,9 @@ export type Emotion = 'neutral' | 'happy' | 'smug' | 'shy' | 'worried' | 'surpri
   /** v13 */
   | 'passionate' | 'offended' | 'tipsy' | 'pensive' | 'flirty' | 'nostalgic'
   /** v14 */
-  | 'chefkiss' | 'scandalized' | 'triumphant' | 'skeptical' | 'sheepish' | 'wistful' | 'grumpy' | 'ecstatic';
+  | 'chefkiss' | 'scandalized' | 'triumphant' | 'skeptical' | 'sheepish' | 'wistful' | 'grumpy' | 'ecstatic'
+  /** v15 */
+  | 'operatic' | 'stagefright' | 'moved' | 'swoon' | 'haughty';
 export type Reaction = 'nod' | 'shake' | 'gasp' | 'tilt' | 'none';
 export type Gaze = 'partner' | 'camera' | 'away' | 'down';
 
@@ -40,6 +42,7 @@ export const EMOTION_FACE: Record<Emotion, Face> = {
   eyeroll: 'eyeroll', panic: 'panic', starstruck: 'starstruck', cringe: 'cringe', mischief: 'mischief', freezing: 'freezing', heroic: 'heroic', blissful: 'blissful',
   passionate: 'passionate', offended: 'offended', tipsy: 'tipsy', pensive: 'pensive', flirty: 'flirty', nostalgic: 'nostalgic',
   chefkiss: 'chefkiss', scandalized: 'scandalized', triumphant: 'triumphant', skeptical: 'skeptical', sheepish: 'sheepish', wistful: 'wistful', grumpy: 'grumpy', ecstatic: 'ecstatic',
+  operatic: 'operatic', stagefright: 'stagefright', moved: 'moved', swoon: 'swoon', haughty: 'haughty',
 };
 
 export interface Personality {
@@ -163,6 +166,11 @@ const SKEPTICAL = tok('davvero|ne sei sicur\\w*|non mi convince|dubito|really|ar
 const SHEEPISH = tok('scusa|scusami|perdonami|mi dispiace|ops|oops|sorry|my bad');
 const WISTFUL = tok('mi manca|mi mancano|mancava|peccato|era bello|i miss');
 const GRUMPY = tok('brontol\\w*|mannaggia|accidenti|che seccatura|ma va|grumpy|ugh');
+const OPERATIC = tok('aria|arie|opera|lirica|soprano|tenore|bravissim\\w*|brava|bis|encore|bel canto');
+const STAGEFRIGHT = tok('sipario|tocca a me|mi tremano|le gambe mi tremano|stage fright|my turn|paura del palco');
+const MOVED = tok('commoss\\w*|commovent\\w*|mi commuovo|lacrime di gioia|touching|moved to tears|tears of joy');
+const SWOON = tok('svenire|svengo|sto per svenire|svenut\\w*|mi sento mancare|swoon|faint\\w*');
+const HAUGHTY = tok('ma per favore|volgare|che gente|snob\\w*|che cafon\\w*|how vulgar|darling|ma figurati');
 const ECSTATIC = tok('che gioia|non sto nella pelle|fantastic\\w*|ecstatic|yay|evviva');
 
 /** cheap keyword inference — only used when the author gave no `emo`. Author intent always wins. */
@@ -178,6 +186,11 @@ export function inferEmotion(text = ''): Emotion | undefined {
   if (HEROIC.test(text)) return 'heroic';
   if (STARSTRUCK.test(text)) return 'starstruck';
   if (BLISSFUL.test(text)) return 'blissful';
+  if (SWOON.test(text)) return 'swoon';
+  if (STAGEFRIGHT.test(text)) return 'stagefright';
+  if (HAUGHTY.test(text)) return 'haughty';
+  if (MOVED.test(text)) return 'moved';
+  if (OPERATIC.test(text)) return 'operatic';
   if (ECSTATIC.test(text)) return 'ecstatic';
   if (TRIUMPHANT.test(text)) return 'triumphant';
   if (SCANDALIZED.test(text)) return 'scandalized';
@@ -313,7 +326,8 @@ export function act(look: string, inp: ActingInput, dur: number, seed: number, r
       cheeky: 'smile', kiss: 'love', awkward: 'neutral', stunned: 'surprise', rage: 'angry', sob: 'cry', puppy: 'sad', evil: 'smug', suspicious: 'neutral', giggle: 'smile', dreamy: 'smile', yum: 'smile', whistle: 'smirk',
       eyeroll: 'bored', panic: 'worried', starstruck: 'smile', cringe: 'awkward', mischief: 'smirk', freezing: 'sad', heroic: 'smirk', blissful: 'smile',
       passionate: 'excited', offended: 'worried', tipsy: 'smile', pensive: 'curious', flirty: 'shy', nostalgic: 'smile',
-      chefkiss: 'smile', scandalized: 'worried', triumphant: 'smile', skeptical: 'neutral', sheepish: 'shy', wistful: 'smile', grumpy: 'bored', ecstatic: 'smile'};
+      chefkiss: 'smile', scandalized: 'worried', triumphant: 'smile', skeptical: 'neutral', sheepish: 'shy', wistful: 'smile', grumpy: 'bored', ecstatic: 'smile',
+      operatic: 'sing', stagefright: 'worried', moved: 'smile', swoon: 'dreamy', haughty: 'smirk'};
     faceKeys.push([dur * (0.55 + r() * 0.15), drift[target] ?? target]);
   }
   if (!emo && !inp.face && /!/.test(text) && dur > 1.6) faceKeys.splice(1, 0, [0.12, 'surprise'], [0.57, 'neutral']);

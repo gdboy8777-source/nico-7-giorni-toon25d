@@ -15,6 +15,7 @@ import {Terrazza} from './italy4';
 import {Lungomare} from './italy5';
 import {Enoteca} from './italy6';
 import {Cucina} from './italy7';
+import {Palcoscenico} from './italy8';
 
 type V = [number, number, number];
 
@@ -554,6 +555,13 @@ export const ENVS = {
     grade: {tint: [1.03, 0.99, 0.97] as [number, number, number], vignette: 0.76, exposure: 0.6, contrast: 1.1, saturation: 0.62, bloom: 0.6}, // v14: first cut (exp 1.0 / sat 0.9) FAILED the palette gate: V 0.60-0.67 vs film <= 0.53
     light: {rim: 0.55, shade: '#4a2a30', shadeAmt: 0.26, lightDir: 1},
     tint: '#ffe8c8',
+  },
+  /* v15 Italian set: opera-house stage — spotlight cones, velvet curtains, dust (the film's poster shot) */
+  palco: {
+    C: Palcoscenico, bg: '#1c0f16', fog: ['#2a1620', 12, 50],
+    grade: {tint: [1.03, 0.97, 0.97] as [number, number, number], vignette: 0.74, exposure: 0.92, contrast: 1.1, saturation: 0.72, bloom: 0.85},
+    light: {rim: 0.62, shade: '#2a1030', shadeAmt: 0.3, lightDir: 1},
+    tint: '#ffe6cc',
   },
   stazione: {
     C: Stazione, bg: '#4a4478', fog: ['#524a82', 9, 40],

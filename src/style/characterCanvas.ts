@@ -31,7 +31,9 @@ export type Face = 'neutral' | 'smirk' | 'sly' | 'smile' | 'laugh' | 'surprise' 
   /** v13 faces: Italian-flavoured acting range */
   | 'passionate' | 'offended' | 'tipsy' | 'pensive' | 'flirty' | 'nostalgic'
   /** v14 faces */
-  | 'chefkiss' | 'scandalized' | 'triumphant' | 'skeptical' | 'sheepish' | 'wistful' | 'grumpy' | 'ecstatic';
+  | 'chefkiss' | 'scandalized' | 'triumphant' | 'skeptical' | 'sheepish' | 'wistful' | 'grumpy' | 'ecstatic'
+  /** v15 faces: opera-house range (aria, stage fright, moved to tears, swoon, haughty critic) */
+  | 'operatic' | 'stagefright' | 'moved' | 'swoon' | 'haughty';
 export type Arms = 'rest' | 'wave' | 'cross' | 'hold' | 'point' | 'hip' | 'up'
   /** v5 Italian gesture vocabulary: mano a borsa (pinched hand raised), open-palms shrug, hand on heart */
   | 'purse' | 'shrug' | 'heart'
@@ -174,6 +176,15 @@ export const LOOKS: Record<string, Look> = {
   itBikerBarbuto: {hair: 'spiky', hairColor: '#2a1a1e', top: 'jacket', topColor: '#2a2a34', inner: '#c4443f', pants: '#232637', hat: 'helmet', hatColor: '#c4443f', beard: '#2a1a1e'},
   itTuristaHawaii: {hair: 'swoop', hairColor: '#8a6a3a', top: 'shirt', topColor: '#e8a04a', pants: '#8aa0b8', hat: 'sun', hatColor: '#e8dcb8', sunglasses: true, backpack: true, prop: 'camera'},
   itSarta: {hair: 'bob', hairColor: '#3a2a3a', top: 'vest', topColor: '#6a4a7a', inner: '#f2efe8', pants: '#2a2f45', female: true, glasses: true, scarf: '#e8c04a', pencil: true},
+  /* v15 opera-house cast (8) */
+  itSoprano: {hair: 'long', hairColor: '#2a1418', top: 'cardigan', topColor: '#8a1c3a', inner: '#f2e6d8', pants: '#3a1a2a', female: true, blush: true, scarf: '#e8c04a'},
+  itTenore: {hair: 'swoop', hairColor: '#1c1418', top: 'jacket', topColor: '#1d1a26', inner: '#f6f3fc', pants: '#1d1a26', bowtie: '#c4443f', mustache: '#1c1418'},
+  itMaestro: {hair: 'swoop', hairColor: '#e4e0ea', top: 'jacket', topColor: '#14111a', inner: '#f6f3fc', pants: '#14111a', bowtie: '#14111a', glasses: true, size: 1.02},
+  itBallerina: {hair: 'bun', hairColor: '#8a5a3a', top: 'sweater', topColor: '#f0c8d4', pants: '#f0c8d4', female: true, blush: true, scarf: '#ffffff'},
+  itMacchinista: {hair: 'none', hairColor: '#3a2a2a', top: 'vest', topColor: '#2f3a52', inner: '#c9c1d8', pants: '#2a2a34', hat: 'beanie', hatColor: '#2a2a34', beard: '#3a2a2a', size: 1.04},
+  itCritico: {hair: 'none', hairColor: '#cfcbd9', top: 'jacket', topColor: '#2a2438', inner: '#f6f3fc', pants: '#2a2438', hat: 'tophat', hatColor: '#1c1822', glasses: true, mustache: '#9a96a8', bowtie: '#6a2a3a'},
+  itImpresario: {hair: 'none', hairColor: '#2a1a1e', top: 'vest', topColor: '#6a1c2a', inner: '#f2e6d8', pants: '#1d1a26', mustache: '#2a1a1e', scarf: '#e8c04a', size: 1.05},
+  itSuggeritrice: {hair: 'bob', hairColor: '#b8b0c8', top: 'cardigan', topColor: '#5a4a6a', inner: '#f2efe8', pants: '#2a2f45', female: true, glasses: true, size: 0.98},
   itSindaco: {hair: 'none', hairColor: '#cfc3b0', top: 'vest', topColor: '#7b3f55', inner: '#f2efe8', pants: '#2f2a3d', hat: 'tophat', hatColor: '#2a2630', mustache: '#cfc3b0', bowtie: '#2f8a4a', scarf: '#2f8a4a', skin: '#ecdfd2', size: 1.04},
   bnApu: {hair: 'bun', hairColor: '#241d2e', top: 'jacket', topColor: '#a03e66', inner: '#e8e0d8', pants: '#2d3b55', female: true, blush: true},
 };
@@ -207,6 +218,8 @@ export interface CharState {
   since?: number;
   t?: number;
   prop?: Prop;
+  /** v15: back of the head (OTS foreground): hair cap over the skull, no face / beard — the film's foreground head is never seen from the front */
+  back?: boolean;
   blink?: number;   // 0 = lids shut .. 1 = open; when set it REPLACES the built-in metronome blink
 }
 
@@ -534,6 +547,12 @@ const FACES: Record<Face, Ex> = {
   sheepish: {lid: 0.8, browY: -9, tilt: -0.38, mouth: 'wavy', sweat: true, flush: 0.75, fx: ['sweatdrop']},                      // "scusa..."
   wistful: {lid: 0.5, browY: -8, tilt: -0.42, mouth: 'smile', tears: true, flush: 0.3, eyes: 'side'},                           // bittersweet: smiling AND wet-eyed
   grumpy: {lid: 0.45, browY: 3, tilt: 0.52, mouth: 'frown', vein: true, fx: ['bags']},
+  /** v15 */
+  operatic: {lid: 0, browY: -17, tilt: -0.32, mouth: 'shout', closed: 'up', flush: 0.3, fx: ['notes', 'sparkles', 'glint']},            // full-chest aria, eyes shut, brows lifted
+  stagefright: {lid: 1.1, browY: -14, tilt: -0.55, mouth: 'grimace', eyes: 'tiny', sweat: true, flush: 0.1, fx: ['sweatdrop', 'gloom']},   // frozen in the wings
+  moved: {lid: 0.3, browY: -10, tilt: -0.5, mouth: 'wavy', eyes: 'puppy', tears: true, streams: true, flush: 0.55, fx: ['sparkles']},      // commosso: lip trembling, eyes brimming
+  swoon: {lid: 0, browY: -12, tilt: -0.4, mouth: 'o', closed: 'down', flush: 0.5, fx: ['stars', 'exhale']},                             // the back-of-hand-to-forehead faint
+  haughty: {lid: 0.36, browY: -4, tilt: 0.2, browR: -24, mouth: 'smirk', eyes: 'slit', fx: ['glint']},                                     // the critic: chin up, nose in the air
   ecstatic: {lid: 0, browY: -13, tilt: -0.1, mouth: 'laugh', closed: 'up', tears: true, flush: 0.85, fx: ['sparkles', 'hearts']},
   whistle: {lid: 0.7, browY: -3, tilt: -0.05, mouth: 'kiss', eyes: 'side', fx: ['notes']},
 };
@@ -929,8 +948,8 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     g.addColorStop(1, '#c9c3e2');
     shape(ctx, eggPts(HX, HY, HR, 48), g, sd + 53, bt, 10, 2.4);
 
-    drawHairFront();
-    if (look.beard) {
+    if (s.back) drawBackOfHead(); else drawHairFront();
+    if (look.beard && !s.back) {
       // v11 fuller beard: sideburn-to-chin mass following the new jaw, open mouth window (v10 = thin strap that read as a face mask)
       {
         const bn = look.beard.startsWith('#') ? parseInt(look.beard.slice(1), 16) : 0x444444;
@@ -941,7 +960,7 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         shape(ctx, polyPts([[198, 296], [212, 366], [256, 406], [320, 424], [384, 406], [428, 366], [442, 296], [424, ty[0]], [376, ty[1]], [320, ty[2]], [264, ty[3]], [216, ty[4]]], 3), look.beard, sd + 60, bt, 7, 1.2);
       }
     }
-    drawFace();
+    if (!s.back) drawFace();
     drawHat();
     ctx.restore();
   };
@@ -999,6 +1018,43 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       ctx.beginPath(); ctx.roundRect(166, 148, 308, 46, 20); fillPath(dk);
       ctx.beginPath(); ctx.arc(320, 36, 26, 0, Math.PI * 2); fillPath('#ffffff');
     }
+    ctx.restore();
+  };
+
+  /** v15: the back of a head. A full hair cap (egg-shaped, a touch larger than the skull), a parting swirl + strands that radiate from a crown point,
+   *  a soft shine and a nape shadow. Bald looks get a skin-toned scalp with a few stubble flecks. */
+  const drawBackOfHead = () => {
+    const bald = look.hair === 'none';
+    const base = bald ? (skin.startsWith('#') ? skin : '#d8d2ea') : look.hairColor;
+    const hc = base.startsWith('#') ? base : '#4a3a35';
+    const g2 = ctx.createRadialGradient(HX - 46, HY - 70, 10, HX, HY + 10, HR + 20);
+    g2.addColorStop(0, shadeCol(hc, bald ? 1.06 : 1.45)); g2.addColorStop(0.55, hc); g2.addColorStop(1, shadeCol(hc, 0.66));
+    shape(ctx, eggPts(HX, HY + 4, HR + 5, 48), g2, sd + 70, bt, 10, 2.2);
+    ctx.save();
+    ctx.lineCap = 'round';
+    // strands radiating from the crown whorl
+    const cx = HX + 18, cy = HY - 70;
+    ctx.strokeStyle = bald ? 'rgba(60,45,90,0.10)' : 'rgba(10,5,25,0.30)'; ctx.lineWidth = 5;
+    for (let k = 0; k < 9; k++) {
+      const a0 = (k / 9) * Math.PI * 2 + 0.3;
+      const r1 = 30 + (k % 3) * 8, r2 = 118 + (k % 4) * 10;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a0) * r1, cy + Math.sin(a0) * r1 * 0.8);
+      ctx.quadraticCurveTo(cx + Math.cos(a0 + 0.5) * (r1 + r2) * 0.5, cy + Math.sin(a0 + 0.5) * (r1 + r2) * 0.45, HX + Math.cos(a0) * r2 * 1.05, HY + 10 + Math.sin(a0) * r2 * 0.9);
+      ctx.stroke();
+    }
+    // whorl (the film's hero has a signature curl: it reads from behind too)
+    ctx.strokeStyle = 'rgba(10,5,25,0.55)'; ctx.lineWidth = 6;
+    ctx.beginPath();
+    for (let a = 0; a < 9.5; a += 0.3) { const rr = 3 + a * 3.2; const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr * 0.85; if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+    ctx.stroke();
+    // shine arc
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.arc(HX - 10, HY - 8, HR - 38, Math.PI * 1.12, Math.PI * 1.42); ctx.stroke();
+    // nape shadow
+    const ng2 = ctx.createLinearGradient(0, HY + HR - 70, 0, HY + HR + 8);
+    ng2.addColorStop(0, 'rgba(0,0,0,0)'); ng2.addColorStop(1, 'rgba(20,10,40,0.38)');
+    ctx.fillStyle = ng2; ctx.beginPath(); ctx.ellipse(HX, HY + HR - 30, HR - 22, 52, 0, 0, Math.PI); ctx.fill();
     ctx.restore();
   };
 

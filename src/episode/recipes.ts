@@ -271,7 +271,9 @@ export function compileBeat(b: Beat, i: number, ctx: CompileCtx = {}): CompiledS
 
 function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
   const lang = ctx.ch?.lang;
-  const pool = (lang && POOLS[lang]) || EXTRAS;
+  // v15: backstage people for the opera stage (a stage full of street extras = wrong place)
+  const OPERA = ['itMacchinista', 'itBallerina', 'itSuggeritrice', 'itMaestro', 'itCritico', 'itSoprano', 'itTenore', 'itImpresario'];
+  const pool = b.env === 'palco' ? OPERA : (lang && POOLS[lang]) || EXTRAS;
   const boost = ctx.ch?.acting?.gestureBoost;
   // v6: principals never appear a second time in the background (v5 stills showed the hero's clone standing next to him)
   const principals = new Set<string>(b.cast);
@@ -309,7 +311,9 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
     look: subj, at, y, focus: true, ...A0, orb: orbOf(b.orb) != null ? {timer: orbOf(b.orb)} : undefined, seed, ...extra, scale: (extra.scale ?? 1) * kidK(subj), ...withTilt(A0, extra),
   });
   const mateActor = (at: [number, number], extra: Partial<ActorSpec> = {}): ActorSpec => ({
-    look: mate, at, y, ...A1, orb: orbOf(b.orb2) != null ? {timer: orbOf(b.orb2)} : undefined, seed: seed + 1, ...extra, scale: (extra.scale ?? 1) * kidK(mate), ...withTilt(A1, extra),
+    look: mate, at, y, ...A1, orb: orbOf(b.orb2) != null ? {timer: orbOf(b.orb2)} : undefined, seed: seed + 1,
+    // v15: an OTS foreground head is a back-lit silhouette in the film (dark, soft rim) — never a bright disc that competes with the speaker
+    ...(extra.back && !extra.tint ? {tint: '#8f88aa'} : {}), ...extra, scale: (extra.scale ?? 1) * kidK(mate), ...withTilt(A1, extra),
   });
 
   /* ------------------------------------------------------------------ bus: two seats, window mullions */
@@ -361,17 +365,17 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
       cam: {a, b: pushed(a, push), handheld: 0.5, dof: 36, focus: [{t: 0, p: [0, 1.45, -0.4]}]},
       actors: [
         subjActor([0, -0.4], {y: undefined, lookX: 0.5 * side}),
-        ...(b.framing === 'ots' ? [mateActor([-0.5 * side, 1.2], {y: undefined, lookX: 0.9 * side})] : []),
+        ...(b.framing === 'ots' ? [mateActor([-0.5 * side, 1.2], {y: undefined, lookX: 0.9 * side, back: true})] : []),
         ...crowd(seed, 4, [-1.3, 1.3], [-4, -9], {y: undefined, legs: true}),
       ],
     };
   }
 
   /* ------------------------------------------------------------------ Italian sets: caffè · piazza · vicolo (v5/v6) + trattoria · mercato · stazione (v7) */
-  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione' || b.env === 'canale' || b.env === 'gelateria' || b.env === 'pizzeria' || b.env === 'terrazza' || b.env === 'lungomare' || b.env === 'enoteca' || b.env === 'cucina') {
+  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione' || b.env === 'canale' || b.env === 'gelateria' || b.env === 'pizzeria' || b.env === 'terrazza' || b.env === 'lungomare' || b.env === 'enoteca' || b.env === 'cucina' || b.env === 'palco') {
     const cf = b.env === 'caffe', vi = b.env === 'vicolo', tr = b.env === 'trattoria', me = b.env === 'mercato', stz = b.env === 'stazione';
     // v8 sets: each carries its own staging numbers (all positions verified inside the set bounds)
-    const ca = b.env === 'canale', ge = b.env === 'gelateria', pz = b.env === 'pizzeria', te = b.env === 'terrazza', lm = b.env === 'lungomare', en = b.env === 'enoteca', cu = b.env === 'cucina';
+    const ca = b.env === 'canale', ge = b.env === 'gelateria', pz = b.env === 'pizzeria', te = b.env === 'terrazza', lm = b.env === 'lungomare', en = b.env === 'enoteca', cu = b.env === 'cucina', pa = b.env === 'palco';
     const ov = ca ? {
       centers: [[-4.8, -1.0], [4.6, 1.0], [-2.6, 2.6], [2.4, -0.2]] as Array<[number, number]>, wb: [-5, 5] as [number, number], wz: [-0.9, -0.2],
       wide: {pos: [1.0 * side, 2.1, 6.4], look: [0, 1.3, -6], fov: 40} as CamKey, orb: {pos: [0, 1.7, 5.4], look: [0, 1.5, -6], fov: 38} as CamKey,
@@ -397,8 +401,12 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
       // v14 cucina: room x +-5.1, z -6.1 .. 5.6, ceiling 3.4; table (1.2,-1.4) 2.7 x 1.1, stove (-3.2,-5.55): groups keep to the open floor
       centers: [[-3.6, 0.6], [3.8, 0.8], [-3.4, -2.4], [0.2, -4.4]] as Array<[number, number]>, wb: [-3.4, 3.4] as [number, number], wz: [0.2, 0.8],
       wide: {pos: [1.0 * side, 1.9, 4.6], look: [0, 1.3, -4], fov: 46} as CamKey, orb: {pos: [0, 1.7, 4.6], look: [0, 1.4, -4], fov: 44} as CamKey,
+    } : pa ? {
+      // v15 palco: stage x +-5.4, z -6.6 .. 5.6; piano (-3.7,-3.3), crates (3.9,-4.3), ghost light (2.3,-0.4): groups keep clear of them
+      centers: [[-3.6, -0.6], [3.7, -1.6], [-0.8, -4.6], [1.0, -5.2]] as Array<[number, number]>, wb: [-3.4, 3.4] as [number, number], wz: [-0.8, -1.6],
+      wide: {pos: [1.0 * side, 1.9, 5.0], look: [0, 1.4, -4.5], fov: 46} as CamKey, orb: {pos: [0, 1.7, 4.6], look: [0, 1.5, -4.5], fov: 44} as CamKey,
     } : null;
-    const interior = cf || tr || ge || pz || en || cu;
+    const interior = cf || tr || ge || pz || en || cu || pa;
     // conversation groups, staggered in depth — never one line of identical scale
     const centers: Array<[number, number]> = ov ? ov.centers : cf
       ? [[-3.7, -1.6], [3.5, -2.2], [-2.0, -2.6], [1.6, -1.5]]
@@ -412,7 +420,7 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
     const walkZ: number[] = ov ? ov.wz : cf ? [-3.4, -4.6] : tr ? [-3.2, -6] : me ? [-3.4, -7] : stz ? [-4, -8] : [-4, -8];
     const ambient = (n: number) => (vi ? walkers(seed, n, 'z', [-9, -3.2], [-1.6, 1.6]) : walkers(seed, n, 'x', walkZ, walkBounds));
     // v14 (S2): a HOME kitchen is not a plaza -- at most one family group of 2-3, no passers-by
-    const bg = (n: number) => cu ? groups(seed, centers.slice(2, 3), {y: undefined, legs: true}).slice(0, 2) : [...groups(seed, centers.slice(0, Math.max(1, Math.ceil(n / 2.3))), {y: undefined, legs: true}), ...ambient(n > 5 ? 2 : 1)];
+    const bg = (n: number) => (cu || pa) ? groups(seed, centers.slice(2, 3), {y: undefined, legs: true}).slice(0, 2) : [...groups(seed, centers.slice(0, Math.max(1, Math.ceil(n / 2.3))), {y: undefined, legs: true}), ...ambient(n > 5 ? 2 : 1)];
     const baristaIn = cf && !b.cast.includes('itBarista'); // v6: no second barista behind the one the beat already staged
     const barista: ActorSpec[] = baristaIn ? [{look: 'itBarista', at: [1.5 + (i % 2) * 0.7, -4.35] as [number, number], res: 0.5, seed: seed + 9, face: 'neutral' as const, lookX: -0.3 * side, blinks: undefined}] : [];
     const fz = -0.9;
@@ -434,7 +442,7 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
         const a: CamKey = {pos: [0.25 * side, 1.45, 3.0], look: [0.2 * side, 1.45, -1], fov: 28, roll: 0.01 * side};
         return {...base, ...whip, cam: {a, b: pushed(a, push), handheld: 0.5, dof: 42, focus: [{t: 0, p: [0.5 * side, 1.45, fz]}]},
           // v7: both principals turn toward each other (3/4), the foreground head is the listener
-          actors: [mateActor([-0.55 * side, 1.35], {y: -0.25, lookX: 0.9 * side, scale: 1.05, facing: 0.5 * side}), subjActor([0.55 * side, -0.9], {y: undefined, facing: -0.5 * side, ...lookBias(A0, -0.35 * side)}), ...barista, ...bg(interior ? 3 : 6)]};
+          actors: [mateActor([-0.55 * side, 1.35], {y: -0.25, lookX: 0.9 * side, scale: 1.05, facing: 0.5 * side, back: true}), subjActor([0.55 * side, -0.9], {y: undefined, facing: -0.5 * side, ...lookBias(A0, -0.35 * side)}), ...barista, ...bg(interior ? 3 : 6)]};
       }
       case 'two': {
         const a: CamKey = {pos: [0.15 * side, 1.25, 3.6], look: [0, 1.3, -2], fov: 30};
@@ -480,7 +488,7 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
         ...base, ...whip,
         cam: {a, b: pushed(a, push), handheld: 0.5, dof: 42, focus: [{t: 0, p: [0.5 * side, 1.45, -0.9]}]},
         actors: [
-          mateActor([-0.55 * side, 1.35], {y: -0.3, lookX: 0.9 * side, scale: 1.05}), // out-of-focus foreground head
+          mateActor([-0.55 * side, 1.35], {y: -0.3, lookX: 0.9 * side, scale: 1.05, back: true}), // out-of-focus foreground head
           subjActor([0.55 * side, -0.9], {y: -0.2}),
           ...crowd(seed, 10, [-4, -2.9, 2.9, 4], [-4, -9], {y: -0.42}),
         ],
