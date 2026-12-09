@@ -5,7 +5,7 @@
  "beats": [
   {
    "start": 0,
-   "end": 4.53,
+   "end": 1.49,
    "text": "Venerdì, sono le undici e cinquantatré di sera.",
    "env": "casa_party",
    "framing": "wide",
@@ -20,7 +20,65 @@
    "tag": "23:53"
   },
   {
+   "start": 1.49,
+   "end": 4.53,
+   "text": "Venerdì, sono le undici e cinquantatré di sera.",
+   "env": "casa_party",
+   "framing": "close",
+   "cast": [
+    "matteo",
+    "nicoAfterPhone"
+   ],
+   "emo": "laugh",
+   "emo2": "nervous",
+   "gaze": "away",
+   "gesture": "propUp",
+   "side": 1,
+   "seed": 307,
+   "react": "nod"
+  },
+  {
    "start": 4.53,
+   "end": 7.43,
+   "text": "Ti restano sette minuti. Sette minuti prima che il tuo viso torni esattamente com'era una settimana fa.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "card",
+    "big": "07:00",
+    "lines": [
+     "Trasformazione in scadenza",
+     "Tempo rimanente"
+    ],
+    "glow": "alert"
+   }
+  },
+  {
+   "start": 7.43,
+   "end": 10.04,
+   "text": "Ti restano sette minuti. Sette minuti prima che il tuo viso torni esattamente com'era una settimana fa.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "card",
+    "big": "07:00",
+    "lines": [
+     "Trasformazione in scadenza",
+     "Tempo rimanente"
+    ],
+    "glow": "alert"
+   }
+  },
+  {
+   "start": 10.04,
    "end": 12.79,
    "text": "Ti restano sette minuti. Sette minuti prima che il tuo viso torni esattamente com'era una settimana fa.",
    "env": "camera_nico",
@@ -61,7 +119,7 @@
   },
   {
    "start": 15.93,
-   "end": 23.45,
+   "end": 17.42,
    "text": "È Sofia. La ragazza più popolare del liceo. Nel video sta ridendo con le sue amiche.",
    "env": "casa_party",
    "framing": "close",
@@ -75,8 +133,43 @@
    "gaze": "partner"
   },
   {
+   "start": 17.42,
+   "end": 20.76,
+   "text": "È Sofia. La ragazza più popolare del liceo. Nel video sta ridendo con le sue amiche.",
+   "env": "casa_party",
+   "framing": "ots",
+   "cast": [
+    "amicaGiada",
+    "sofia"
+   ],
+   "emo": "happy",
+   "emo2": "laugh",
+   "videoFrame": true,
+   "gaze": "partner",
+   "side": 1,
+   "seed": 349,
+   "react": "nod"
+  },
+  {
+   "start": 20.76,
+   "end": 23.45,
+   "text": "È Sofia. La ragazza più popolare del liceo. Nel video sta ridendo con le sue amiche.",
+   "env": "casa_party",
+   "framing": "two",
+   "cast": [
+    "sofia",
+    "amicaGiada"
+   ],
+   "emo": "laugh",
+   "emo2": "happy",
+   "videoFrame": true,
+   "gaze": "partner",
+   "side": -1,
+   "seed": 356
+  },
+  {
    "start": 23.45,
-   "end": 29.94,
+   "end": 27.35,
    "text": "No, ragazze, ma secondo voi mi piace davvero Nico? Era solo per far ingelosire Lorenzo.",
    "env": "casa_party",
    "framing": "close",
@@ -90,8 +183,25 @@
    "speaker": 0
   },
   {
+   "start": 27.35,
+   "end": 29.94,
+   "text": "No, ragazze, ma secondo voi mi piace davvero Nico? Era solo per far ingelosire Lorenzo.",
+   "env": "casa_party",
+   "framing": "ots",
+   "cast": [
+    "sofia",
+    "amicaMia"
+   ],
+   "emo": "smug",
+   "emo2": "laugh",
+   "videoFrame": true,
+   "speaker": 0,
+   "side": 1,
+   "seed": 370
+  },
+  {
    "start": 29.94,
-   "end": 35.45,
+   "end": 31.89,
    "text": "Qualcuno ride. Il video è già stato condiviso decine di volte.",
    "env": "casa_party",
    "framing": "close",
@@ -103,8 +213,23 @@
    "gesture": "propUp"
   },
   {
+   "start": 31.89,
+   "end": 35.45,
+   "text": "Qualcuno ride. Il video è già stato condiviso decine di volte.",
+   "env": "casa_party",
+   "framing": "close",
+   "cast": [
+    "nicoAfterPhone"
+   ],
+   "emo": "gloom",
+   "gaze": "down",
+   "gesture": "propUp",
+   "side": 1,
+   "seed": 384
+  },
+  {
    "start": 35.45,
-   "end": 40.19,
+   "end": 37.88,
    "text": "E la cosa peggiore è che, per qualche giorno, ci avevi creduto anche tu.",
    "env": "casa_party",
    "framing": "close",
@@ -115,8 +240,22 @@
    "gaze": "down"
   },
   {
+   "start": 37.88,
+   "end": 40.19,
+   "text": "E la cosa peggiore è che, per qualche giorno, ci avevi creduto anche tu.",
+   "env": "casa_party",
+   "framing": "close",
+   "cast": [
+    "nicoAfterPhone"
+   ],
+   "emo": "embarrassed",
+   "gaze": "down",
+   "side": 1,
+   "seed": 398
+  },
+  {
    "start": 40.19,
-   "end": 48,
+   "end": 44.98,
    "text": "Ma per capire come sei arrivato a questo punto, bisogna tornare a sette giorni prima. Quando eri ancora praticamente invisibile.",
    "env": "liceo_aula",
    "framing": "wide",
@@ -135,8 +274,30 @@
    "tod": "day"
   },
   {
+   "start": 44.98,
+   "end": 48,
+   "text": "Ma per capire come sei arrivato a questo punto, bisogna tornare a sette giorni prima. Quando eri ancora praticamente invisibile.",
+   "env": "liceo_aula",
+   "framing": "close",
+   "cast": [
+    "leo",
+    "nicoBefore"
+   ],
+   "emo": "happy",
+   "emo2": "wistful",
+   "sit": [
+    1,
+    0
+   ],
+   "gaze": "away",
+   "tod": "day",
+   "side": 1,
+   "seed": 412,
+   "react": "nod"
+  },
+  {
    "start": 48,
-   "end": 53.66,
+   "end": 50.84,
    "text": "Hai diciassette anni. Ti chiami Nico e frequenti la quarta superiore.",
    "env": "liceo_aula",
    "framing": "close",
@@ -154,8 +315,30 @@
    "tod": "day"
   },
   {
+   "start": 50.84,
+   "end": 53.66,
+   "text": "Hai diciassette anni. Ti chiami Nico e frequenti la quarta superiore.",
+   "env": "liceo_aula",
+   "framing": "ots",
+   "cast": [
+    "leo",
+    "nicoBefore"
+   ],
+   "emo": "happy",
+   "emo2": "pensive",
+   "sit": [
+    1,
+    0
+   ],
+   "gaze": "away",
+   "tod": "day",
+   "side": 1,
+   "seed": 426,
+   "react": "nod"
+  },
+  {
    "start": 53.66,
-   "end": 61.93,
+   "end": 57.15,
    "text": "Non sei uno sfigato. Non sei nemmeno particolarmente antipatico. Semplicemente, non sei uno di quelli che attirano l'attenzione.",
    "env": "liceo_aula",
    "framing": "ots",
@@ -172,8 +355,29 @@
    "tod": "day"
   },
   {
+   "start": 57.15,
+   "end": 61.93,
+   "text": "Non sei uno sfigato. Non sei nemmeno particolarmente antipatico. Semplicemente, non sei uno di quelli che attirano l'attenzione.",
+   "env": "liceo_aula",
+   "framing": "close",
+   "cast": [
+    "amicaMia",
+    "nicoBefore"
+   ],
+   "emo": "happy",
+   "emo2": "shy",
+   "sit": [
+    1
+   ],
+   "gaze": "away",
+   "tod": "day",
+   "side": 1,
+   "seed": 440,
+   "react": "nod"
+  },
+  {
    "start": 61.93,
-   "end": 74.69,
+   "end": 67.62,
    "text": "A scuola hai qualche amico, ma quando arriva il fine settimana nessuno pensa davvero di invitarti. Le ragazze ti parlano quando devono chiederti gli appunti. I ragazzi ti cercano quando hanno bisogno di una mano con qualcosa.",
    "env": "liceo_aula",
    "framing": "two",
@@ -190,8 +394,29 @@
    "tod": "day"
   },
   {
+   "start": 67.62,
+   "end": 74.69,
+   "text": "A scuola hai qualche amico, ma quando arriva il fine settimana nessuno pensa davvero di invitarti. Le ragazze ti parlano quando devono chiederti gli appunti. I ragazzi ti cercano quando hanno bisogno di una mano con qualcosa.",
+   "env": "liceo_aula",
+   "framing": "close",
+   "cast": [
+    "leo",
+    "nicoBefore"
+   ],
+   "emo": "happy",
+   "emo2": "sad",
+   "sit": [
+    1,
+    0
+   ],
+   "tod": "day",
+   "side": 1,
+   "seed": 454,
+   "react": "nod"
+  },
+  {
    "start": 74.69,
-   "end": 84.78,
+   "end": 76.72,
    "text": "E poi c'è Sofia. La conosci da quasi due anni. Ha migliaia di follower, esce sempre con le persone giuste e sembra conoscere tutti.",
    "env": "liceo_corridor",
    "framing": "two",
@@ -203,6 +428,24 @@
    "emo2": "happy",
    "gesture": "propUp",
    "tod": "day"
+  },
+  {
+   "start": 76.72,
+   "end": 84.78,
+   "text": "E poi c'è Sofia. La conosci da quasi due anni. Ha migliaia di follower, esce sempre con le persone giuste e sembra conoscere tutti.",
+   "env": "liceo_corridor",
+   "framing": "close",
+   "cast": [
+    "amicaGiada",
+    "sofiaPhone"
+   ],
+   "emo": "happy",
+   "emo2": "smug",
+   "gesture": "propUp",
+   "tod": "day",
+   "side": 1,
+   "seed": 468,
+   "react": "nod"
   },
   {
    "start": 84.78,
@@ -226,7 +469,7 @@
   },
   {
    "start": 87.24,
-   "end": 91.71,
+   "end": 89.37,
    "text": "Ha visualizzato il messaggio. Non ha mai risposto.",
    "env": "liceo_corridor",
    "framing": "two",
@@ -240,8 +483,26 @@
    "tod": "day"
   },
   {
+   "start": 89.37,
+   "end": 91.71,
+   "text": "Ha visualizzato il messaggio. Non ha mai risposto.",
+   "env": "liceo_corridor",
+   "framing": "close",
+   "cast": [
+    "sofia",
+    "nicoBefore"
+   ],
+   "emo": "bored",
+   "emo2": "sad",
+   "gaze": "away",
+   "tod": "day",
+   "side": 1,
+   "seed": 489,
+   "react": "nod"
+  },
+  {
    "start": 91.71,
-   "end": 100.16,
+   "end": 96.82,
    "text": "Venerdì sera sei a casa, sdraiato sul letto, mentre scorri Instagram. Ti compare una pubblicità piuttosto strana.",
    "env": "camera_nico",
    "framing": "close",
@@ -257,7 +518,46 @@
    "tod": "night"
   },
   {
+   "start": 96.82,
+   "end": 100.16,
+   "text": "Venerdì sera sei a casa, sdraiato sul letto, mentre scorri Instagram. Ti compare una pubblicità piuttosto strana.",
+   "env": "camera_nico",
+   "framing": "close",
+   "cast": [
+    "nicoBeforePhone"
+   ],
+   "emo": "tired",
+   "sit": [
+    0
+   ],
+   "gesture": "propUp",
+   "gaze": "down",
+   "tod": "night",
+   "side": 1,
+   "seed": 503
+  },
+  {
    "start": 100.16,
+   "end": 103.94,
+   "text": "Vuoi diventare la persona più attraente della tua scuola? Sotto c'è un pulsante. Prova gratuita. Sette giorni.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "ad",
+    "lines": [
+     "Vuoi diventare la persona più attraente della tua scuola?",
+     "Prova gratuita · 7 giorni"
+    ],
+    "cta": "Prova gratuita · 7 giorni",
+    "glow": "cool"
+   }
+  },
+  {
+   "start": 103.94,
    "end": 110.1,
    "text": "Vuoi diventare la persona più attraente della tua scuola? Sotto c'è un pulsante. Prova gratuita. Sette giorni.",
    "env": "camera_nico",
@@ -294,6 +594,25 @@
   },
   {
    "start": 113.45,
+   "end": 115.55,
+   "text": "Ma poi leggi un'altra frase. Scopri cosa succede quando nessuno riesce più a ignorarti.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "ad",
+    "lines": [
+     "Scopri cosa succede quando nessuno riesce più a ignorarti."
+    ],
+    "cta": "",
+    "glow": "warm"
+   }
+  },
+  {
+   "start": 115.55,
    "end": 120.61,
    "text": "Ma poi leggi un'altra frase. Scopri cosa succede quando nessuno riesce più a ignorarti.",
    "env": "camera_nico",
@@ -313,6 +632,25 @@
   },
   {
    "start": 120.61,
+   "end": 122.76,
+   "text": "Carichi una tua foto. L'app analizza il tuo viso.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "card",
+    "scan": true,
+    "lines": [
+     "Analisi del viso in corso…"
+    ],
+    "glow": "cool"
+   }
+  },
+  {
+   "start": 122.76,
    "end": 125.8,
    "text": "Carichi una tua foto. L'app analizza il tuo viso.",
    "env": "camera_nico",
@@ -368,6 +706,46 @@
   },
   {
    "start": 133.55,
+   "end": 136.06,
+   "text": "Lo schermo diventa nero. E non succede assolutamente niente. Almeno, per qualche ora.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "card",
+    "big": "00:00",
+    "lines": [
+     "Trasformazione programmata",
+     "Attivazione a mezzanotte"
+    ],
+    "glow": "cool"
+   }
+  },
+  {
+   "start": 136.06,
+   "end": 138.64,
+   "text": "Lo schermo diventa nero. E non succede assolutamente niente. Almeno, per qualche ora.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "card",
+    "big": "00:00",
+    "lines": [
+     "Trasformazione programmata",
+     "Attivazione a mezzanotte"
+    ],
+    "glow": "cool"
+   }
+  },
+  {
+   "start": 138.64,
    "end": 140.71,
    "text": "Lo schermo diventa nero. E non succede assolutamente niente. Almeno, per qualche ora.",
    "env": "camera_nico",
@@ -388,7 +766,7 @@
   },
   {
    "start": 140.71,
-   "end": 148.13,
+   "end": 144.82,
    "text": "La mattina successiva ti svegli e vai in bagno. Ti guardi allo specchio. Ti blocchi.",
    "env": "bagno_nico",
    "framing": "close",
@@ -400,8 +778,23 @@
    "gesture": "rest"
   },
   {
+   "start": 144.82,
+   "end": 148.13,
+   "text": "La mattina successiva ti svegli e vai in bagno. Ti guardi allo specchio. Ti blocchi.",
+   "env": "bagno_nico",
+   "framing": "close",
+   "cast": [
+    "nicoBefore"
+   ],
+   "emo": "tired",
+   "gaze": "camera",
+   "gesture": "rest",
+   "side": 1,
+   "seed": 601
+  },
+  {
    "start": 148.13,
-   "end": 154.56,
+   "end": 151.41,
    "text": "Il tuo viso è completamente diverso. I capelli sembrano appena usciti da un salone.",
    "env": "bagno_nico",
    "framing": "close",
@@ -413,8 +806,23 @@
    "react": "tilt"
   },
   {
+   "start": 151.41,
+   "end": 154.56,
+   "text": "Il tuo viso è completamente diverso. I capelli sembrano appena usciti da un salone.",
+   "env": "bagno_nico",
+   "framing": "close",
+   "cast": [
+    "nicoAfter"
+   ],
+   "emo": "freezing",
+   "gaze": "camera",
+   "react": "tilt",
+   "side": 1,
+   "seed": 615
+  },
+  {
    "start": 154.56,
-   "end": 164.7,
+   "end": 160.07,
    "text": "La pelle è perfetta. I tuoi lineamenti sono cambiati, ma sei ancora riconoscibile. Sembri una versione di te stesso che non è mai esistita.",
    "env": "bagno_nico",
    "framing": "close",
@@ -426,7 +834,42 @@
    "gesture": "think"
   },
   {
+   "start": 160.07,
+   "end": 164.7,
+   "text": "La pelle è perfetta. I tuoi lineamenti sono cambiati, ma sei ancora riconoscibile. Sembri una versione di te stesso che non è mai esistita.",
+   "env": "bagno_nico",
+   "framing": "close",
+   "cast": [
+    "nicoAfter"
+   ],
+   "emo": "awe",
+   "gaze": "camera",
+   "gesture": "think",
+   "side": 1,
+   "seed": 629
+  },
+  {
    "start": 164.7,
+   "end": 168.32,
+   "text": "Prendi il telefono. L'app è ancora aperta. Sei giorni e ventitré ore rimanenti.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "card",
+    "big": "6g 23h",
+    "lines": [
+     "La tua trasformazione è attiva",
+     "Tempo rimanente"
+    ],
+    "glow": "cool"
+   }
+  },
+  {
+   "start": 168.32,
    "end": 170.94,
    "text": "Prendi il telefono. L'app è ancora aperta. Sei giorni e ventitré ore rimanenti.",
    "env": "camera_nico",
@@ -447,7 +890,7 @@
   },
   {
    "start": 170.94,
-   "end": 174.88,
+   "end": 172.64,
    "text": "Pensi sia impossibile. Ma hai altro a cui pensare.",
    "env": "bagno_nico",
    "framing": "close",
@@ -458,8 +901,22 @@
    "gaze": "camera"
   },
   {
+   "start": 172.64,
+   "end": 174.88,
+   "text": "Pensi sia impossibile. Ma hai altro a cui pensare.",
+   "env": "bagno_nico",
+   "framing": "close",
+   "cast": [
+    "nicoAfter"
+   ],
+   "emo": "worried",
+   "gaze": "camera",
+   "side": 1,
+   "seed": 657
+  },
+  {
    "start": 174.88,
-   "end": 180.55,
+   "end": 178.35,
    "text": "Arrivi a scuola. Mentre attraversi il corridoio, due ragazze smettono di parlare.",
    "env": "liceo_corridor",
    "framing": "wide",
@@ -471,6 +928,23 @@
    "emo2": "suspicious",
    "tod": "day",
    "transition": "whip"
+  },
+  {
+   "start": 178.35,
+   "end": 180.55,
+   "text": "Arrivi a scuola. Mentre attraversi il corridoio, due ragazze smettono di parlare.",
+   "env": "liceo_corridor",
+   "framing": "close",
+   "cast": [
+    "ragazzaA",
+    "nicoAfter"
+   ],
+   "emo": "suspicious",
+   "emo2": "shy",
+   "tod": "day",
+   "side": 1,
+   "seed": 671,
+   "react": "nod"
   },
   {
    "start": 180.55,
@@ -710,7 +1184,7 @@
   },
   {
    "start": 205.3,
-   "end": 215.7,
+   "end": 209.93,
    "text": "Per la prima volta da quando la conosci, è lei a iniziare una conversazione. E tu non vuoi che finisca.",
    "env": "liceo_aula",
    "framing": "close",
@@ -726,6 +1200,28 @@
     1
    ],
    "tod": "day"
+  },
+  {
+   "start": 209.93,
+   "end": 215.7,
+   "text": "Per la prima volta da quando la conosci, è lei a iniziare una conversazione. E tu non vuoi che finisca.",
+   "env": "liceo_aula",
+   "framing": "ots",
+   "cast": [
+    "leo",
+    "nicoAfter"
+   ],
+   "emo": "suspicious",
+   "emo2": "shy",
+   "gaze": "away",
+   "sit": [
+    1,
+    0
+   ],
+   "tod": "day",
+   "side": 1,
+   "seed": 783,
+   "react": "nod"
   },
   {
    "start": 215.7,
@@ -783,7 +1279,7 @@
   },
   {
    "start": 225.42,
-   "end": 229.37,
+   "end": 226.73,
    "text": "Durante l'intervallo, una ragazza di un'altra classe si avvicina.",
    "env": "liceo_corridor",
    "framing": "two",
@@ -794,6 +1290,23 @@
    "emo": "happy",
    "emo2": "shy",
    "tod": "day"
+  },
+  {
+   "start": 226.73,
+   "end": 229.37,
+   "text": "Durante l'intervallo, una ragazza di un'altra classe si avvicina.",
+   "env": "liceo_corridor",
+   "framing": "close",
+   "cast": [
+    "nicoAfter",
+    "ragazzaA"
+   ],
+   "emo": "shy",
+   "emo2": "happy",
+   "tod": "day",
+   "side": 1,
+   "seed": 818,
+   "react": "nod"
   },
   {
    "start": 229.37,
@@ -812,7 +1325,7 @@
   },
   {
    "start": 231.97,
-   "end": 236.14,
+   "end": 233.87,
    "text": "Non hai idea di chi sia. Eppure lei conosce già il tuo nome.",
    "env": "liceo_corridor",
    "framing": "ots",
@@ -826,7 +1339,47 @@
    "tod": "day"
   },
   {
+   "start": 233.87,
+   "end": 236.14,
+   "text": "Non hai idea di chi sia. Eppure lei conosce già il tuo nome.",
+   "env": "liceo_corridor",
+   "framing": "close",
+   "cast": [
+    "ragazzaA",
+    "nicoAfter"
+   ],
+   "emo": "happy",
+   "emo2": "awkward",
+   "gaze": "partner",
+   "tod": "day",
+   "side": 1,
+   "seed": 839,
+   "react": "nod"
+  },
+  {
    "start": 236.14,
+   "end": 240.98,
+   "text": "Nel frattempo, il tuo profilo passa da poche centinaia a migliaia di follower. Sofia comincia a mettere like alle tue storie.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "followers",
+    "from": 312,
+    "to": 4820,
+    "lines": [
+     "Sofia ha messo mi piace alla tua storia",
+     "Beatrice ha iniziato a seguirti",
+     "Giorgia ha iniziato a seguirti"
+    ],
+    "glow": "cool"
+   }
+  },
+  {
+   "start": 240.98,
    "end": 243.91,
    "text": "Nel frattempo, il tuo profilo passa da poche centinaia a migliaia di follower. Sofia comincia a mettere like alle tue storie.",
    "env": "camera_nico",
@@ -1019,7 +1572,7 @@
   },
   {
    "start": 263.37,
-   "end": 267.6,
+   "end": 264.39,
    "text": "Niente. Solo che fino alla settimana scorsa non ti rispondeva nemmeno.",
    "env": "liceo_aula",
    "framing": "close",
@@ -1038,8 +1591,30 @@
    "speaker": 0
   },
   {
+   "start": 264.39,
+   "end": 267.6,
+   "text": "Niente. Solo che fino alla settimana scorsa non ti rispondeva nemmeno.",
+   "env": "liceo_aula",
+   "framing": "ots",
+   "cast": [
+    "leo",
+    "nicoAfterPhone"
+   ],
+   "emo": "skeptical",
+   "emo2": "deadpan",
+   "sit": [
+    0,
+    1
+   ],
+   "gesture": "shrug",
+   "tod": "day",
+   "speaker": 0,
+   "side": 1,
+   "seed": 930
+  },
+  {
    "start": 267.6,
-   "end": 275.02,
+   "end": 269.4,
    "text": "Non gli dai importanza. Adesso hai finalmente l'attenzione che volevi. E non hai nessuna intenzione di rinunciarci.",
    "env": "liceo_aula",
    "framing": "close",
@@ -1057,8 +1632,51 @@
    "tod": "day"
   },
   {
+   "start": 269.4,
+   "end": 272.14,
+   "text": "Non gli dai importanza. Adesso hai finalmente l'attenzione che volevi. E non hai nessuna intenzione di rinunciarci.",
+   "env": "liceo_aula",
+   "framing": "ots",
+   "cast": [
+    "leo",
+    "nicoAfter"
+   ],
+   "emo": "sad",
+   "emo2": "smug",
+   "gaze": "away",
+   "sit": [
+    1,
+    0
+   ],
+   "tod": "day",
+   "side": 1,
+   "seed": 944,
+   "react": "nod"
+  },
+  {
+   "start": 272.14,
+   "end": 275.02,
+   "text": "Non gli dai importanza. Adesso hai finalmente l'attenzione che volevi. E non hai nessuna intenzione di rinunciarci.",
+   "env": "liceo_aula",
+   "framing": "two",
+   "cast": [
+    "nicoAfter",
+    "leo"
+   ],
+   "emo": "smug",
+   "emo2": "sad",
+   "gaze": "away",
+   "sit": [
+    0,
+    1
+   ],
+   "tod": "day",
+   "side": -1,
+   "seed": 951
+  },
+  {
    "start": 275.02,
-   "end": 279.88,
+   "end": 276.88,
    "text": "Sabato sera arrivi alla festa. Ci sono praticamente tutti quelli del liceo.",
    "env": "casa_party",
    "framing": "wide",
@@ -1070,6 +1688,22 @@
    "emo2": "laugh",
    "transition": "whip",
    "tag": "Sabato · 22:40"
+  },
+  {
+   "start": 276.88,
+   "end": 279.88,
+   "text": "Sabato sera arrivi alla festa. Ci sono praticamente tutti quelli del liceo.",
+   "env": "casa_party",
+   "framing": "close",
+   "cast": [
+    "matteo",
+    "nicoAfter"
+   ],
+   "emo": "laugh",
+   "emo2": "nervous",
+   "side": 1,
+   "seed": 965,
+   "react": "nod"
   },
   {
    "start": 279.88,
@@ -1114,7 +1748,7 @@
   },
   {
    "start": 287.23,
-   "end": 293.82,
+   "end": 290.77,
    "text": "Parlate, ridete e fate qualche foto. A un certo punto ti prende sottobraccio.",
    "env": "casa_party",
    "framing": "two",
@@ -1124,6 +1758,22 @@
    ],
    "emo": "laugh",
    "emo2": "happy"
+  },
+  {
+   "start": 290.77,
+   "end": 293.82,
+   "text": "Parlate, ridete e fate qualche foto. A un certo punto ti prende sottobraccio.",
+   "env": "casa_party",
+   "framing": "close",
+   "cast": [
+    "sofia",
+    "nicoAfter"
+   ],
+   "emo": "happy",
+   "emo2": "laugh",
+   "side": 1,
+   "seed": 1000,
+   "react": "nod"
   },
   {
    "start": 293.82,
@@ -1170,7 +1820,7 @@
   },
   {
    "start": 299.85,
-   "end": 307.12,
+   "end": 301.64,
    "text": "Certo che lo conosci. Era il ragazzo più popolare della scuola prima che tutti iniziassero a parlare di te. Ed è anche l'ex di Sofia.",
    "env": "casa_party",
    "framing": "close",
@@ -1182,6 +1832,41 @@
    "emo2": "laugh",
    "gaze": "away",
    "gesture": "propUp"
+  },
+  {
+   "start": 301.64,
+   "end": 305.33,
+   "text": "Certo che lo conosci. Era il ragazzo più popolare della scuola prima che tutti iniziassero a parlare di te. Ed è anche l'ex di Sofia.",
+   "env": "casa_party",
+   "framing": "ots",
+   "cast": [
+    "matteo",
+    "lorenzoPhone"
+   ],
+   "emo": "laugh",
+   "emo2": "smug",
+   "gaze": "away",
+   "gesture": "propUp",
+   "side": 1,
+   "seed": 1035,
+   "react": "nod"
+  },
+  {
+   "start": 305.33,
+   "end": 307.12,
+   "text": "Certo che lo conosci. Era il ragazzo più popolare della scuola prima che tutti iniziassero a parlare di te. Ed è anche l'ex di Sofia.",
+   "env": "casa_party",
+   "framing": "two",
+   "cast": [
+    "lorenzoPhone",
+    "matteo"
+   ],
+   "emo": "smug",
+   "emo2": "laugh",
+   "gaze": "away",
+   "gesture": "propUp",
+   "side": -1,
+   "seed": 1042
   },
   {
    "start": 307.12,
@@ -1198,7 +1883,7 @@
   },
   {
    "start": 308.67,
-   "end": 315.02,
+   "end": 311.95,
    "text": "Mi sta scrivendo di nuovo. Non lo sopporto. Continua a comportarsi come se fossi ancora interessata a lui.",
    "env": "casa_party",
    "framing": "close",
@@ -1209,6 +1894,22 @@
    "emo": "pout",
    "emo2": "awkward",
    "speaker": 0
+  },
+  {
+   "start": 311.95,
+   "end": 315.02,
+   "text": "Mi sta scrivendo di nuovo. Non lo sopporto. Continua a comportarsi come se fossi ancora interessata a lui.",
+   "env": "casa_party",
+   "framing": "ots",
+   "cast": [
+    "sofia",
+    "nicoAfter"
+   ],
+   "emo": "pout",
+   "emo2": "awkward",
+   "speaker": 0,
+   "side": 1,
+   "seed": 1063
   },
   {
    "start": 315.02,
@@ -1239,7 +1940,7 @@
   },
   {
    "start": 318.69,
-   "end": 323.15,
+   "end": 320.92,
    "text": "Potresti aiutarmi a fargli capire che sono andata avanti.",
    "env": "casa_party",
    "framing": "close",
@@ -1251,6 +1952,23 @@
    "emo2": "worried",
    "gesture": "purse",
    "speaker": 0
+  },
+  {
+   "start": 320.92,
+   "end": 323.15,
+   "text": "Potresti aiutarmi a fargli capire che sono andata avanti.",
+   "env": "casa_party",
+   "framing": "ots",
+   "cast": [
+    "sofia",
+    "nicoAfter"
+   ],
+   "emo": "happy",
+   "emo2": "worried",
+   "gesture": "purse",
+   "speaker": 0,
+   "side": 1,
+   "seed": 1091
   },
   {
    "start": 323.15,
@@ -1283,7 +2001,7 @@
   },
   {
    "start": 328.16,
-   "end": 332.78,
+   "end": 330.73,
    "text": "Solo per stasera. Dai, che problema c'è?",
    "env": "casa_party",
    "framing": "close",
@@ -1297,8 +2015,25 @@
    "speaker": 0
   },
   {
+   "start": 330.73,
+   "end": 332.78,
+   "text": "Solo per stasera. Dai, che problema c'è?",
+   "env": "casa_party",
+   "framing": "ots",
+   "cast": [
+    "sofia",
+    "nicoAfter"
+   ],
+   "emo": "happy",
+   "emo2": "awkward",
+   "gesture": "shrug",
+   "speaker": 0,
+   "side": 1,
+   "seed": 1119
+  },
+  {
    "start": 332.78,
-   "end": 338.4,
+   "end": 335.96,
    "text": "Dovresti rifiutare. Ma guardi la sala. Tutti vi stanno osservando.",
    "env": "casa_party",
    "framing": "ots",
@@ -1311,8 +2046,25 @@
    "gaze": "away"
   },
   {
+   "start": 335.96,
+   "end": 338.4,
+   "text": "Dovresti rifiutare. Ma guardi la sala. Tutti vi stanno osservando.",
+   "env": "casa_party",
+   "framing": "close",
+   "cast": [
+    "sofia",
+    "nicoAfter"
+   ],
+   "emo": "happy",
+   "emo2": "worried",
+   "gaze": "away",
+   "side": 1,
+   "seed": 1133,
+   "react": "nod"
+  },
+  {
    "start": 338.4,
-   "end": 343.6,
+   "end": 340.98,
    "text": "Lorenzo è dall'altra parte della stanza. E sta guardando proprio voi due.",
    "env": "casa_party",
    "framing": "close",
@@ -1323,6 +2075,23 @@
    "emo": "jealous",
    "emo2": "laugh",
    "gaze": "away"
+  },
+  {
+   "start": 340.98,
+   "end": 343.6,
+   "text": "Lorenzo è dall'altra parte della stanza. E sta guardando proprio voi due.",
+   "env": "casa_party",
+   "framing": "ots",
+   "cast": [
+    "matteo",
+    "lorenzo"
+   ],
+   "emo": "laugh",
+   "emo2": "jealous",
+   "gaze": "away",
+   "side": 1,
+   "seed": 1147,
+   "react": "nod"
   },
   {
    "start": 343.6,
@@ -1340,7 +2109,7 @@
   },
   {
    "start": 345.41,
-   "end": 349.53,
+   "end": 347.98,
    "text": "Sofia pubblica una storia. Una vostra foto.",
    "env": "casa_party",
    "framing": "two",
@@ -1351,6 +2120,23 @@
    "emo": "happy",
    "emo2": "happy",
    "gesture": "propUp"
+  },
+  {
+   "start": 347.98,
+   "end": 349.53,
+   "text": "Sofia pubblica una storia. Una vostra foto.",
+   "env": "casa_party",
+   "framing": "close",
+   "cast": [
+    "nicoAfter",
+    "sofiaPhone"
+   ],
+   "emo": "happy",
+   "emo2": "happy",
+   "gesture": "propUp",
+   "side": 1,
+   "seed": 1168,
+   "react": "nod"
   },
   {
    "start": 349.53,
@@ -1413,7 +2199,7 @@
   },
   {
    "start": 360.16,
-   "end": 366.74,
+   "end": 362.54,
    "text": "Sofia guarda il telefono e sorride. Tu pensi che stia sorridendo per te. Non è così.",
    "env": "casa_party",
    "framing": "two",
@@ -1427,8 +2213,26 @@
    "gesture": "propUp"
   },
   {
+   "start": 362.54,
+   "end": 366.74,
+   "text": "Sofia guarda il telefono e sorride. Tu pensi che stia sorridendo per te. Non è così.",
+   "env": "casa_party",
+   "framing": "close",
+   "cast": [
+    "nicoAfter",
+    "sofiaPhone"
+   ],
+   "emo": "shy",
+   "emo2": "smug",
+   "gaze": "down",
+   "gesture": "propUp",
+   "side": 1,
+   "seed": 1203,
+   "react": "nod"
+  },
+  {
    "start": 366.74,
-   "end": 377.66,
+   "end": 369.37,
    "text": "Lunedì mattina sei in corridoio. Sofia è vicino alle macchinette con due sue amiche. Ti avvicini per salutarla. Ma prima di raggiungerle, senti una conversazione.",
    "env": "liceo_corridor",
    "framing": "wide",
@@ -1440,6 +2244,56 @@
    "emo2": "smug",
    "transition": "whip",
    "tod": "day"
+  },
+  {
+   "start": 369.37,
+   "end": 372.08,
+   "text": "Lunedì mattina sei in corridoio. Sofia è vicino alle macchinette con due sue amiche. Ti avvicini per salutarla. Ma prima di raggiungerle, senti una conversazione.",
+   "env": "liceo_corridor",
+   "framing": "close",
+   "cast": [
+    "sofiaPhone",
+    "nicoAfter"
+   ],
+   "emo": "smug",
+   "emo2": "happy",
+   "tod": "day",
+   "side": 1,
+   "seed": 1217,
+   "react": "nod"
+  },
+  {
+   "start": 372.08,
+   "end": 374.23,
+   "text": "Lunedì mattina sei in corridoio. Sofia è vicino alle macchinette con due sue amiche. Ti avvicini per salutarla. Ma prima di raggiungerle, senti una conversazione.",
+   "env": "liceo_corridor",
+   "framing": "two",
+   "cast": [
+    "nicoAfter",
+    "sofiaPhone"
+   ],
+   "emo": "happy",
+   "emo2": "smug",
+   "tod": "day",
+   "side": -1,
+   "seed": 1224
+  },
+  {
+   "start": 374.23,
+   "end": 377.66,
+   "text": "Lunedì mattina sei in corridoio. Sofia è vicino alle macchinette con due sue amiche. Ti avvicini per salutarla. Ma prima di raggiungerle, senti una conversazione.",
+   "env": "liceo_corridor",
+   "framing": "close",
+   "cast": [
+    "sofiaPhone",
+    "nicoAfter"
+   ],
+   "emo": "smug",
+   "emo2": "happy",
+   "tod": "day",
+   "side": 1,
+   "seed": 1231,
+   "react": "nod"
   },
   {
    "start": 377.66,
@@ -1502,7 +2356,7 @@
   },
   {
    "start": 386.37,
-   "end": 391.2,
+   "end": 388.86,
    "text": "Mi serviva solo per far ingelosire Lorenzo. E ha funzionato benissimo.",
    "env": "liceo_corridor",
    "framing": "close",
@@ -1514,6 +2368,23 @@
    "emo2": "laugh",
    "tod": "day",
    "speaker": 0
+  },
+  {
+   "start": 388.86,
+   "end": 391.2,
+   "text": "Mi serviva solo per far ingelosire Lorenzo. E ha funzionato benissimo.",
+   "env": "liceo_corridor",
+   "framing": "ots",
+   "cast": [
+    "sofia",
+    "amicaMia"
+   ],
+   "emo": "smug",
+   "emo2": "laugh",
+   "tod": "day",
+   "speaker": 0,
+   "side": 1,
+   "seed": 1273
   },
   {
    "start": 391.2,
@@ -1561,7 +2432,7 @@
   },
   {
    "start": 397.14,
-   "end": 401.88,
+   "end": 399.58,
    "text": "Non senti più il resto. Ti allontani senza farti vedere.",
    "env": "liceo_corridor",
    "framing": "close",
@@ -1573,7 +2444,41 @@
    "tod": "day"
   },
   {
+   "start": 399.58,
+   "end": 401.88,
+   "text": "Non senti più il resto. Ti allontani senza farti vedere.",
+   "env": "liceo_corridor",
+   "framing": "close",
+   "cast": [
+    "nicoAfter"
+   ],
+   "emo": "gloom",
+   "gaze": "down",
+   "tod": "day",
+   "side": 1,
+   "seed": 1308
+  },
+  {
    "start": 401.88,
+   "end": 404.9,
+   "text": "Dopo qualche minuto Sofia ti scrive. Ehi, stasera ci sei?",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "chat",
+    "lines": [
+     "#Sofia",
+     "Ehi, stasera ci sei?"
+    ],
+    "glow": "cool"
+   }
+  },
+  {
+   "start": 404.9,
    "end": 407.09,
    "text": "Dopo qualche minuto Sofia ti scrive. Ehi, stasera ci sei?",
    "env": "camera_nico",
@@ -1593,7 +2498,7 @@
   },
   {
    "start": 407.09,
-   "end": 411.12,
+   "end": 409.31,
    "text": "La fissi per qualche secondo. Poi rispondi:",
    "env": "liceo_corridor",
    "framing": "close",
@@ -1604,6 +2509,22 @@
    "gesture": "propUp",
    "gaze": "down",
    "tod": "day"
+  },
+  {
+   "start": 409.31,
+   "end": 411.12,
+   "text": "La fissi per qualche secondo. Poi rispondi:",
+   "env": "liceo_corridor",
+   "framing": "close",
+   "cast": [
+    "nicoAfterPhone"
+   ],
+   "emo": "gloom",
+   "gesture": "propUp",
+   "gaze": "down",
+   "tod": "day",
+   "side": 1,
+   "seed": 1336
   },
   {
    "start": 411.12,
@@ -1627,6 +2548,27 @@
   },
   {
    "start": 412.51,
+   "end": 414.03,
+   "text": "Lei visualizza. Ma che ti prende? Lo sai benissimo.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "chat",
+    "lines": [
+     "#Sofia",
+     ">Lascia perdere.",
+     "Ma che ti prende?",
+     ">Lo sai benissimo."
+    ],
+    "glow": "cool"
+   }
+  },
+  {
+   "start": 414.03,
    "end": 417.7,
    "text": "Lei visualizza. Ma che ti prende? Lo sai benissimo.",
    "env": "camera_nico",
@@ -1661,6 +2603,26 @@
   },
   {
    "start": 419.88,
+   "end": 423.13,
+   "text": "Nico, non ti ho mai detto che stavamo insieme. Non montarti la testa.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "chat",
+    "lines": [
+     "#Sofia",
+     ">Lo sai benissimo.",
+     "Nico, non ti ho mai detto che stavamo insieme. Non montarti la testa."
+    ],
+    "glow": "alert"
+   }
+  },
+  {
+   "start": 423.13,
    "end": 425.43,
    "text": "Nico, non ti ho mai detto che stavamo insieme. Non montarti la testa.",
    "env": "camera_nico",
@@ -1695,7 +2657,7 @@
   },
   {
    "start": 427.17,
-   "end": 432.06,
+   "end": 429.76,
    "text": "Ma non è finita. Poco dopo, Lorenzo ti ferma in corridoio.",
    "env": "liceo_corridor",
    "framing": "ots",
@@ -1706,6 +2668,23 @@
    "emo": "worried",
    "emo2": "smug",
    "tod": "day"
+  },
+  {
+   "start": 429.76,
+   "end": 432.06,
+   "text": "Ma non è finita. Poco dopo, Lorenzo ti ferma in corridoio.",
+   "env": "liceo_corridor",
+   "framing": "close",
+   "cast": [
+    "lorenzo",
+    "nicoAfter"
+   ],
+   "emo": "smug",
+   "emo2": "worried",
+   "tod": "day",
+   "side": 1,
+   "seed": 1399,
+   "react": "nod"
   },
   {
    "start": 432.06,
@@ -1783,7 +2762,7 @@
   },
   {
    "start": 439.79,
-   "end": 444.21,
+   "end": 442.2,
    "text": "Per avermi fatto capire quanto facilmente Sofia possa usare qualcuno.",
    "env": "liceo_corridor",
    "framing": "close",
@@ -1795,6 +2774,23 @@
    "emo2": "worried",
    "tod": "day",
    "speaker": 0
+  },
+  {
+   "start": 442.2,
+   "end": 444.21,
+   "text": "Per avermi fatto capire quanto facilmente Sofia possa usare qualcuno.",
+   "env": "liceo_corridor",
+   "framing": "ots",
+   "cast": [
+    "lorenzo",
+    "nicoAfter"
+   ],
+   "emo": "deadpan",
+   "emo2": "worried",
+   "tod": "day",
+   "speaker": 0,
+   "side": 1,
+   "seed": 1448
   },
   {
    "start": 444.21,
@@ -1812,7 +2808,7 @@
   },
   {
    "start": 445.89,
-   "end": 452.55,
+   "end": 448.45,
    "text": "Non sai cosa ti dà più fastidio. Che Sofia ti abbia usato? O che Lorenzo abbia ragione?",
    "env": "liceo_corridor",
    "framing": "close",
@@ -1824,8 +2820,23 @@
    "tod": "day"
   },
   {
+   "start": 448.45,
+   "end": 452.55,
+   "text": "Non sai cosa ti dà più fastidio. Che Sofia ti abbia usato? O che Lorenzo abbia ragione?",
+   "env": "liceo_corridor",
+   "framing": "close",
+   "cast": [
+    "nicoAfter"
+   ],
+   "emo": "sad",
+   "gaze": "away",
+   "tod": "day",
+   "side": 1,
+   "seed": 1469
+  },
+  {
    "start": 452.55,
-   "end": 456.96,
+   "end": 453.92,
    "text": "Martedì. La tua foto alla festa è ancora in giro.",
    "env": "liceo_aula",
    "framing": "close",
@@ -1842,7 +2853,64 @@
    "tod": "day"
   },
   {
+   "start": 453.92,
+   "end": 456.96,
+   "text": "Martedì. La tua foto alla festa è ancora in giro.",
+   "env": "liceo_aula",
+   "framing": "close",
+   "cast": [
+    "nicoAfterPhone"
+   ],
+   "emo": "worried",
+   "gesture": "propUp",
+   "sit": [
+    0
+   ],
+   "gaze": "down",
+   "tod": "day",
+   "side": 1,
+   "seed": 1483
+  },
+  {
    "start": 456.96,
+   "end": 461.11,
+   "text": "Qualcuno crea un meme con una tua vecchia fotografia e quella nuova. La didascalia dice: Aggiornamento disponibile: Nico due punto zero.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "meme",
+    "lines": [
+     "Aggiornamento disponibile: Nico 2.0",
+     "312 condivisioni"
+    ],
+    "glow": "cool"
+   }
+  },
+  {
+   "start": 461.11,
+   "end": 464.23,
+   "text": "Qualcuno crea un meme con una tua vecchia fotografia e quella nuova. La didascalia dice: Aggiornamento disponibile: Nico due punto zero.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "meme",
+    "lines": [
+     "Aggiornamento disponibile: Nico 2.0",
+     "312 condivisioni"
+    ],
+    "glow": "cool"
+   }
+  },
+  {
+   "start": 464.23,
    "end": 466.01,
    "text": "Qualcuno crea un meme con una tua vecchia fotografia e quella nuova. La didascalia dice: Aggiornamento disponibile: Nico due punto zero.",
    "env": "camera_nico",
@@ -1878,6 +2946,25 @@
   },
   {
    "start": 468.55,
+   "end": 473.15,
+   "text": "Poi iniziano i commenti. C'è chi dice che sei un'altra persona. Chi sostiene che usi filtri.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "comments",
+    "lines": [
+     "È un'altra persona?",
+     "Secondo me usa i filtri."
+    ],
+    "glow": "cool"
+   }
+  },
+  {
+   "start": 473.15,
    "end": 475.08,
    "text": "Poi iniziano i commenti. C'è chi dice che sei un'altra persona. Chi sostiene che usi filtri.",
    "env": "camera_nico",
@@ -1897,6 +2984,26 @@
   },
   {
    "start": 475.08,
+   "end": 476.77,
+   "text": "Chi vuole sapere cosa hai fatto. E chi continua a chiederti se Sofia sia davvero la tua ragazza.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "comments",
+    "lines": [
+     "Cosa ha fatto per cambiare?",
+     "Ma Sofia è davvero la sua ragazza?",
+     "Aggiornamento riuscito."
+    ],
+    "glow": "alert"
+   }
+  },
+  {
+   "start": 476.77,
    "end": 480.99,
    "text": "Chi vuole sapere cosa hai fatto. E chi continua a chiederti se Sofia sia davvero la tua ragazza.",
    "env": "camera_nico",
@@ -1917,7 +3024,7 @@
   },
   {
    "start": 480.99,
-   "end": 489.34,
+   "end": 485.24,
    "text": "A scuola, ogni volta che entri in una stanza, qualcuno ha già il telefono in mano. Non puoi più fare una cosa senza che diventi una storia.",
    "env": "liceo_corridor",
    "framing": "wide",
@@ -1931,8 +3038,26 @@
    "tod": "day"
   },
   {
+   "start": 485.24,
+   "end": 489.34,
+   "text": "A scuola, ogni volta che entri in una stanza, qualcuno ha già il telefono in mano. Non puoi più fare una cosa senza che diventi una storia.",
+   "env": "liceo_corridor",
+   "framing": "close",
+   "cast": [
+    "ragazzaAPhone",
+    "nicoAfter"
+   ],
+   "emo": "smug",
+   "emo2": "nervous",
+   "gaze": "down",
+   "tod": "day",
+   "side": 1,
+   "seed": 1553,
+   "react": "nod"
+  },
+  {
    "start": 489.34,
-   "end": 494.9,
+   "end": 492.26,
    "text": "Leo non ti scrive da due giorni. Alla fine lo trovi fuori da scuola.",
    "env": "piazza",
    "framing": "two",
@@ -1944,6 +3069,23 @@
    "emo2": "sad",
    "tod": "day",
    "transition": "whip"
+  },
+  {
+   "start": 492.26,
+   "end": 494.9,
+   "text": "Leo non ti scrive da due giorni. Alla fine lo trovi fuori da scuola.",
+   "env": "piazza",
+   "framing": "close",
+   "cast": [
+    "leo",
+    "nicoAfter"
+   ],
+   "emo": "sad",
+   "emo2": "worried",
+   "tod": "day",
+   "side": 1,
+   "seed": 1567,
+   "react": "nod"
   },
   {
    "start": 494.9,
@@ -2007,7 +3149,7 @@
   },
   {
    "start": 502.27,
-   "end": 509.21,
+   "end": 503.84,
    "text": "Non faccio così. È che quando ti cercavo io, non avevi tempo. Adesso che ti stanno tutti dietro, hai bisogno di un amico?",
    "env": "piazza",
    "framing": "close",
@@ -2022,8 +3164,44 @@
    "speaker": 0
   },
   {
+   "start": 503.84,
+   "end": 506.65,
+   "text": "Non faccio così. È che quando ti cercavo io, non avevi tempo. Adesso che ti stanno tutti dietro, hai bisogno di un amico?",
+   "env": "piazza",
+   "framing": "ots",
+   "cast": [
+    "leo",
+    "nicoAfter"
+   ],
+   "emo": "sad",
+   "emo2": "gloom",
+   "gaze": "away",
+   "tod": "day",
+   "speaker": 0,
+   "side": 1,
+   "seed": 1609
+  },
+  {
+   "start": 506.65,
+   "end": 509.21,
+   "text": "Non faccio così. È che quando ti cercavo io, non avevi tempo. Adesso che ti stanno tutti dietro, hai bisogno di un amico?",
+   "env": "piazza",
+   "framing": "two",
+   "cast": [
+    "leo",
+    "nicoAfter"
+   ],
+   "emo": "sad",
+   "emo2": "gloom",
+   "gaze": "away",
+   "tod": "day",
+   "speaker": 0,
+   "side": -1,
+   "seed": 1616
+  },
+  {
    "start": 509.21,
-   "end": 513.24,
+   "end": 511.52,
    "text": "Rimani in silenzio. Lui prende lo zaino.",
    "env": "piazza",
    "framing": "ots",
@@ -2034,6 +3212,23 @@
    "emo": "gloom",
    "emo2": "sad",
    "tod": "day"
+  },
+  {
+   "start": 511.52,
+   "end": 513.24,
+   "text": "Rimani in silenzio. Lui prende lo zaino.",
+   "env": "piazza",
+   "framing": "close",
+   "cast": [
+    "leo",
+    "nicoAfter"
+   ],
+   "emo": "sad",
+   "emo2": "gloom",
+   "tod": "day",
+   "side": 1,
+   "seed": 1630,
+   "react": "nod"
   },
   {
    "start": 513.24,
@@ -2066,7 +3261,7 @@
   },
   {
    "start": 516.27,
-   "end": 520.8,
+   "end": 518.35,
    "text": "Quella sera torni a casa. L'app è ancora sul telefono.",
    "env": "camera_nico",
    "framing": "close",
@@ -2080,6 +3275,25 @@
    "gesture": "propUp",
    "gaze": "down",
    "tod": "night"
+  },
+  {
+   "start": 518.35,
+   "end": 520.8,
+   "text": "Quella sera torni a casa. L'app è ancora sul telefono.",
+   "env": "camera_nico",
+   "framing": "close",
+   "cast": [
+    "nicoBeforePhone"
+   ],
+   "emo": "tired",
+   "sit": [
+    0
+   ],
+   "gesture": "propUp",
+   "gaze": "down",
+   "tod": "night",
+   "side": 1,
+   "seed": 1658
   },
   {
    "start": 520.8,
@@ -2119,7 +3333,7 @@
   },
   {
    "start": 527.71,
-   "end": 534.42,
+   "end": 531.78,
    "text": "Venerdì sera. Sono quasi le undici e cinquantatré. Sei di nuovo alla festa di Matteo.",
    "env": "casa_party",
    "framing": "wide",
@@ -2135,8 +3349,26 @@
    "tag": "23:53"
   },
   {
+   "start": 531.78,
+   "end": 534.42,
+   "text": "Venerdì sera. Sono quasi le undici e cinquantatré. Sei di nuovo alla festa di Matteo.",
+   "env": "casa_party",
+   "framing": "close",
+   "cast": [
+    "matteo",
+    "nicoAfterPhone"
+   ],
+   "emo": "laugh",
+   "emo2": "gloom",
+   "gaze": "away",
+   "gesture": "propUp",
+   "side": 1,
+   "seed": 1686,
+   "react": "nod"
+  },
+  {
    "start": 534.42,
-   "end": 540.64,
+   "end": 538.32,
    "text": "Sofia è lì. Ti vede, ma non viene a salutarti. È impegnata a parlare con Lorenzo.",
    "env": "casa_party",
    "framing": "two",
@@ -2147,6 +3379,22 @@
    "emo": "happy",
    "emo2": "smug",
    "tag": "23:55"
+  },
+  {
+   "start": 538.32,
+   "end": 540.64,
+   "text": "Sofia è lì. Ti vede, ma non viene a salutarti. È impegnata a parlare con Lorenzo.",
+   "env": "casa_party",
+   "framing": "close",
+   "cast": [
+    "lorenzo",
+    "sofia"
+   ],
+   "emo": "smug",
+   "emo2": "happy",
+   "side": 1,
+   "seed": 1700,
+   "react": "nod"
   },
   {
    "start": 540.64,
@@ -2176,7 +3424,7 @@
   },
   {
    "start": 545.65,
-   "end": 551.24,
+   "end": 547.36,
    "text": "Guardi il telefono. Il video di cui abbiamo parlato all'inizio è appena stato pubblicato.",
    "env": "casa_party",
    "framing": "close",
@@ -2187,6 +3435,21 @@
    "gaze": "down",
    "gesture": "propUp",
    "tag": "23:57"
+  },
+  {
+   "start": 547.36,
+   "end": 551.24,
+   "text": "Guardi il telefono. Il video di cui abbiamo parlato all'inizio è appena stato pubblicato.",
+   "env": "casa_party",
+   "framing": "close",
+   "cast": [
+    "nicoAfterPhone"
+   ],
+   "emo": "gloom",
+   "gaze": "down",
+   "gesture": "propUp",
+   "side": 1,
+   "seed": 1728
   },
   {
    "start": 551.24,
@@ -2258,7 +3521,7 @@
   },
   {
    "start": 563.79,
-   "end": 568.3,
+   "end": 565.91,
    "text": "Il tuo telefono vibra. Ti restano trenta secondi.",
    "env": "casa_party",
    "framing": "close",
@@ -2269,6 +3532,21 @@
    "gesture": "propUp",
    "gaze": "down",
    "tag": "23:59"
+  },
+  {
+   "start": 565.91,
+   "end": 568.3,
+   "text": "Il tuo telefono vibra. Ti restano trenta secondi.",
+   "env": "casa_party",
+   "framing": "close",
+   "cast": [
+    "nicoAfterPhone"
+   ],
+   "emo": "nervous",
+   "gesture": "propUp",
+   "gaze": "down",
+   "side": 1,
+   "seed": 1770
   },
   {
    "start": 568.3,
@@ -2285,7 +3563,7 @@
   },
   {
    "start": 571.38,
-   "end": 579.18,
+   "end": 575.33,
    "text": "Per sette giorni hai avuto tutto quello che volevi. Eppure, in quel momento, vorresti soltanto tornare indietro.",
    "env": "bagno_nico",
    "framing": "close",
@@ -2294,6 +3572,20 @@
    ],
    "emo": "sad",
    "gaze": "camera"
+  },
+  {
+   "start": 575.33,
+   "end": 579.18,
+   "text": "Per sette giorni hai avuto tutto quello che volevi. Eppure, in quel momento, vorresti soltanto tornare indietro.",
+   "env": "bagno_nico",
+   "framing": "close",
+   "cast": [
+    "nicoAfter"
+   ],
+   "emo": "sad",
+   "gaze": "camera",
+   "side": 1,
+   "seed": 1791
   },
   {
    "start": 579.18,
@@ -2385,7 +3677,7 @@
   },
   {
    "start": 586.42,
-   "end": 591.59,
+   "end": 589.63,
    "text": "Lo specchio ti restituisce il tuo vecchio volto. La trasformazione è finita.",
    "env": "bagno_nico",
    "framing": "close",
@@ -2394,6 +3686,20 @@
    ],
    "emo": "sad",
    "gaze": "camera"
+  },
+  {
+   "start": 589.63,
+   "end": 591.59,
+   "text": "Lo specchio ti restituisce il tuo vecchio volto. La trasformazione è finita.",
+   "env": "bagno_nico",
+   "framing": "close",
+   "cast": [
+    "nicoBefore"
+   ],
+   "emo": "sad",
+   "gaze": "camera",
+   "side": 1,
+   "seed": 1840
   },
   {
    "start": 591.59,
@@ -2450,7 +3756,7 @@
   },
   {
    "start": 600.05,
-   "end": 604.49,
+   "end": 602.31,
    "text": "Sofia ti osserva per un secondo. Poi torna a parlare con Lorenzo.",
    "env": "casa_party",
    "framing": "two",
@@ -2463,8 +3769,25 @@
    "gaze": "partner"
   },
   {
+   "start": 602.31,
+   "end": 604.49,
+   "text": "Sofia ti osserva per un secondo. Poi torna a parlare con Lorenzo.",
+   "env": "casa_party",
+   "framing": "close",
+   "cast": [
+    "lorenzo",
+    "sofia"
+   ],
+   "emo": "smug",
+   "emo2": "neutral",
+   "gaze": "partner",
+   "side": 1,
+   "seed": 1882,
+   "react": "nod"
+  },
+  {
    "start": 604.49,
-   "end": 611.35,
+   "end": 606.15,
    "text": "Nessuno ti ferma. Nessuno ti chiede cosa sia successo. La festa continua come se niente fosse.",
    "env": "casa_party",
    "framing": "wide",
@@ -2475,6 +3798,39 @@
    "emo": "gloom",
    "emo2": "laugh",
    "gaze": "down"
+  },
+  {
+   "start": 606.15,
+   "end": 608.6,
+   "text": "Nessuno ti ferma. Nessuno ti chiede cosa sia successo. La festa continua come se niente fosse.",
+   "env": "casa_party",
+   "framing": "close",
+   "cast": [
+    "matteo",
+    "nicoBefore"
+   ],
+   "emo": "laugh",
+   "emo2": "gloom",
+   "gaze": "down",
+   "side": 1,
+   "seed": 1896,
+   "react": "nod"
+  },
+  {
+   "start": 608.6,
+   "end": 611.35,
+   "text": "Nessuno ti ferma. Nessuno ti chiede cosa sia successo. La festa continua come se niente fosse.",
+   "env": "casa_party",
+   "framing": "two",
+   "cast": [
+    "nicoBefore",
+    "matteo"
+   ],
+   "emo": "gloom",
+   "emo2": "laugh",
+   "gaze": "down",
+   "side": -1,
+   "seed": 1903
   },
   {
    "start": 611.35,
@@ -2497,6 +3853,26 @@
   },
   {
    "start": 615.21,
+   "end": 617.87,
+   "text": "Il tuo profilo Instagram sta perdendo follower. Il video di Sofia ha superato centomila visualizzazioni.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "followers",
+    "from": 4820,
+    "to": 3377,
+    "lines": [
+     "Il video di Sofia: oltre 100.000 visualizzazioni"
+    ],
+    "glow": "alert"
+   }
+  },
+  {
+   "start": 617.87,
    "end": 621.66,
    "text": "Il tuo profilo Instagram sta perdendo follower. Il video di Sofia ha superato centomila visualizzazioni.",
    "env": "camera_nico",
@@ -2517,7 +3893,7 @@
   },
   {
    "start": 621.66,
-   "end": 625.58,
+   "end": 624.26,
    "text": "Leo è seduto dall'altra parte dell'aula. Non vi parlate più.",
    "env": "liceo_aula",
    "framing": "ots",
@@ -2533,8 +3909,28 @@
    "tod": "day"
   },
   {
+   "start": 624.26,
+   "end": 625.58,
+   "text": "Leo è seduto dall'altra parte dell'aula. Non vi parlate più.",
+   "env": "liceo_aula",
+   "framing": "close",
+   "cast": [
+    "leo",
+    "nicoBefore"
+   ],
+   "emo": "sad",
+   "emo2": "gloom",
+   "sit": [
+    1
+   ],
+   "tod": "day",
+   "side": 1,
+   "seed": 1938,
+   "react": "nod"
+  },
+  {
    "start": 625.58,
-   "end": 630.04,
+   "end": 627.58,
    "text": "Tutto è tornato come prima. O almeno, quasi tutto.",
    "env": "liceo_aula",
    "framing": "close",
@@ -2549,8 +3945,26 @@
    "tod": "day"
   },
   {
+   "start": 627.58,
+   "end": 630.04,
+   "text": "Tutto è tornato come prima. O almeno, quasi tutto.",
+   "env": "liceo_aula",
+   "framing": "close",
+   "cast": [
+    "nicoBeforePhone"
+   ],
+   "emo": "sad",
+   "sit": [
+    0
+   ],
+   "gesture": "propUp",
+   "tod": "day",
+   "side": 1,
+   "seed": 1952
+  },
+  {
    "start": 630.04,
-   "end": 634.55,
+   "end": 633.35,
    "text": "Mentre stai per spegnere il telefono, ricevi una notifica. È l'app.",
    "env": "liceo_aula",
    "framing": "close",
@@ -2564,6 +3978,25 @@
    "gesture": "propUp",
    "gaze": "down",
    "tod": "day"
+  },
+  {
+   "start": 633.35,
+   "end": 634.55,
+   "text": "Mentre stai per spegnere il telefono, ricevi una notifica. È l'app.",
+   "env": "liceo_aula",
+   "framing": "close",
+   "cast": [
+    "nicoBeforePhone"
+   ],
+   "emo": "worried",
+   "sit": [
+    0
+   ],
+   "gesture": "propUp",
+   "gaze": "down",
+   "tod": "day",
+   "side": 1,
+   "seed": 1966
   },
   {
    "start": 634.55,
@@ -2585,6 +4018,25 @@
   },
   {
    "start": 637.06,
+   "end": 639.17,
+   "text": "Sotto appare una nuova domanda. Vuoi assegnare la prossima trasformazione a qualcun altro?",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "card",
+    "lines": [
+     "Vuoi assegnare la prossima trasformazione a qualcun altro?"
+    ],
+    "cta": "ASSEGNA",
+    "glow": "alert"
+   }
+  },
+  {
+   "start": 639.17,
    "end": 642.55,
    "text": "Sotto appare una nuova domanda. Vuoi assegnare la prossima trasformazione a qualcun altro?",
    "env": "camera_nico",
@@ -2621,7 +4073,7 @@
   },
   {
    "start": 645.76,
-   "end": 653.74,
+   "end": 651.48,
    "text": "Ma, qualche banco più avanti, un ragazzo del primo anno sta fissando il proprio telefono. È uno di quelli che nessuno nota.",
    "env": "liceo_aula",
    "framing": "ots",
@@ -2637,7 +4089,68 @@
    "tod": "day"
   },
   {
+   "start": 651.48,
+   "end": 653.74,
+   "text": "Ma, qualche banco più avanti, un ragazzo del primo anno sta fissando il proprio telefono. È uno di quelli che nessuno nota.",
+   "env": "liceo_aula",
+   "framing": "close",
+   "cast": [
+    "nicoBefore",
+    "primoAnnoPhone"
+   ],
+   "emo": "tired",
+   "sit": [
+    1
+   ],
+   "gaze": "down",
+   "tod": "day",
+   "side": 1,
+   "seed": 2008,
+   "emo2": "tired",
+   "react": "nod"
+  },
+  {
    "start": 653.74,
+   "end": 655.44,
+   "text": "Apre una pubblicità. La stessa che avevi visto tu. Vuoi diventare il ragazzo più attraente della scuola?",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "ad",
+    "lines": [
+     "Vuoi diventare il ragazzo più attraente della scuola?",
+     "Prova gratuita · 7 giorni"
+    ],
+    "cta": "Prova gratuita · 7 giorni",
+    "glow": "cool"
+   }
+  },
+  {
+   "start": 655.44,
+   "end": 657.71,
+   "text": "Apre una pubblicità. La stessa che avevi visto tu. Vuoi diventare il ragazzo più attraente della scuola?",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "ad",
+    "lines": [
+     "Vuoi diventare il ragazzo più attraente della scuola?",
+     "Prova gratuita · 7 giorni"
+    ],
+    "cta": "Prova gratuita · 7 giorni",
+    "glow": "cool"
+   }
+  },
+  {
+   "start": 657.71,
    "end": 660.89,
    "text": "Apre una pubblicità. La stessa che avevi visto tu. Vuoi diventare il ragazzo più attraente della scuola?",
    "env": "camera_nico",
@@ -2658,7 +4171,7 @@
   },
   {
    "start": 660.89,
-   "end": 665.99,
+   "end": 662.12,
    "text": "Esita. Poi guarda i suoi compagni. Nessuno lo sta guardando.",
    "env": "liceo_aula",
    "framing": "close",
@@ -2672,6 +4185,25 @@
    "gesture": "propUp",
    "gaze": "away",
    "tod": "day"
+  },
+  {
+   "start": 662.12,
+   "end": 665.99,
+   "text": "Esita. Poi guarda i suoi compagni. Nessuno lo sta guardando.",
+   "env": "liceo_aula",
+   "framing": "close",
+   "cast": [
+    "primoAnnoPhone"
+   ],
+   "emo": "nervous",
+   "sit": [
+    0
+   ],
+   "gesture": "propUp",
+   "gaze": "away",
+   "tod": "day",
+   "side": 1,
+   "seed": 2043
   },
   {
    "start": 665.99,
@@ -2691,6 +4223,24 @@
   },
   {
    "start": 667.69,
+   "end": 671.52,
+   "text": "Lo schermo diventa nero. E compare una nuova scritta. Nuova trasformazione attivata.",
+   "env": "camera_nico",
+   "framing": "insert",
+   "cast": [
+    "nicoBefore"
+   ],
+   "insert": {
+    "kind": "phone",
+    "ui": "card",
+    "lines": [
+     "Nuova trasformazione attivata."
+    ],
+    "glow": "cool"
+   }
+  },
+  {
+   "start": 671.52,
    "end": 674.07,
    "text": "Lo schermo diventa nero. E compare una nuova scritta. Nuova trasformazione attivata.",
    "env": "camera_nico",
@@ -2709,7 +4259,7 @@
   },
   {
    "start": 674.07,
-   "end": 678.94,
+   "end": 676.86,
    "text": "Perché, a quanto pare, non eri il primo. E non sarai nemmeno l'ultimo.",
    "env": "liceo_aula",
    "framing": "close",
@@ -2725,8 +4275,27 @@
    "tod": "day"
   },
   {
+   "start": 676.86,
+   "end": 678.94,
+   "text": "Perché, a quanto pare, non eri il primo. E non sarai nemmeno l'ultimo.",
+   "env": "liceo_aula",
+   "framing": "close",
+   "cast": [
+    "primoAnnoPhone"
+   ],
+   "emo": "deadpan",
+   "sit": [
+    0
+   ],
+   "gesture": "propUp",
+   "gaze": "camera",
+   "tod": "day",
+   "side": 1,
+   "seed": 2078
+  },
+  {
    "start": 678.94,
-   "end": 687.63,
+   "end": 685.82,
    "text": "E tu? Accetteresti di diventare il ragazzo più attraente della scuola, sapendo che tutto potrebbe finire così? Scrivi la tua risposta nei commenti.",
    "env": "liceo_aula",
    "framing": "close",
@@ -2739,6 +4308,24 @@
     0
    ],
    "tod": "day"
+  },
+  {
+   "start": 685.82,
+   "end": 687.63,
+   "text": "E tu? Accetteresti di diventare il ragazzo più attraente della scuola, sapendo che tutto potrebbe finire così? Scrivi la tua risposta nei commenti.",
+   "env": "liceo_aula",
+   "framing": "close",
+   "cast": [
+    "nicoBefore"
+   ],
+   "emo": "deadpan",
+   "gaze": "camera",
+   "sit": [
+    0
+   ],
+   "tod": "day",
+   "side": 1,
+   "seed": 2092
   }
  ]
 }

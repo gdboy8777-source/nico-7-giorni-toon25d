@@ -57,8 +57,8 @@ const Phone: React.FC<{p: V; rot?: V; glow?: string}> = ({p, rot, glow = '#9ad0f
 
 /* ===================================================== LICEO · AULA ===================================================== */
 export const LiceoAula: React.FC = () => {
-  const wall = paintTex('aula-wall', '#c3c8c0', 0.06);
-  const dado = paintTex('aula-dado', '#7d8a86', 0.07);
+  const wall = paintTex('aula-wall', '#d2c8a2', 0.06);
+  const dado = paintTex('aula-dado', '#6f9484', 0.07);
   const floor = canvasTex('aula-floor', 256, 256, (ctx, w, h) => {
     ctx.fillStyle = '#9a9588'; ctx.fillRect(0, 0, w, h);
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { ctx.fillStyle = (x + y) % 2 ? '#a39e90' : '#928d80'; ctx.fillRect(x * 64 + 1, y * 64 + 1, 62, 62); }
@@ -90,9 +90,9 @@ export const LiceoAula: React.FC = () => {
       <directionalLight position={[7, 4.5, 1]} color="#f2efe6" intensity={1.5} />
       <pointLight position={[0, 3.1, -1]} color="#e8f0ff" intensity={9} distance={11} decay={2} />
       <pointLight position={[-3.5, 3.0, -3.5]} color="#e8f0ff" intensity={6} distance={9} decay={2} />
-      <Shell x={[-5.4, 5.4]} z={[-6, 6]} h={3.4} wall="#c3c8c0" wallMap={wall} side="#b8bdb6" floor="#9a9588" floorMap={floor} ceil="#d6d8de" />
-      <Bx p={[0, 0.55, -5.96]} s={[10.8, 1.1, 0.06]} c="#7d8a86" map={dado} />
-      <Bx p={[-5.36, 0.55, 0]} s={[0.06, 1.1, 12]} c="#7d8a86" />
+      <Shell x={[-5.4, 5.4]} z={[-6, 6]} h={3.4} wall="#d2c8a2" wallMap={wall} side="#c2b896" floor="#9a9588" floorMap={floor} ceil="#d6d8de" />
+      <Bx p={[0, 0.55, -5.96]} s={[10.8, 1.1, 0.06]} c="#6f9484" map={dado} />
+      <Bx p={[-5.36, 0.55, 0]} s={[0.06, 1.1, 12]} c="#6f9484" />
       {/* lavagna */}
       <Bx p={[-1.0, 1.75, -5.93]} s={[3.8, 1.25, 0.05]} c="#26332f" map={board} />
       <Bx p={[-1.0, 1.1, -5.9]} s={[3.8, 0.05, 0.1]} c="#7a6a52" />
@@ -143,7 +143,7 @@ export const LiceoCorridor: React.FC = () => {
     ctx.strokeStyle = 'rgba(40,40,50,0.35)'; ctx.lineWidth = 2; ctx.strokeRect(0, 0, w, h);
   }, {srgb: true});
   terrazzo.wrapS = terrazzo.wrapT = THREE.RepeatWrapping; terrazzo.repeat.set(5, 9);
-  const wall = paintTex('corr-wall', '#c9c6c2', 0.06);
+  const wall = paintTex('corr-wall', '#d9c8a8', 0.06);
   const win = windowTex('corr-win', 5, 1, '#dfe8ff', '#b4c4ec');
   const bacheca = canvasTex('corr-bacheca', 256, 160, (ctx, w, h) => {
     ctx.fillStyle = '#b3865a'; ctx.fillRect(0, 0, w, h);
@@ -162,10 +162,10 @@ export const LiceoCorridor: React.FC = () => {
       {/* key = daylight through the window wall (right, cool); fill = ceiling LED panels */}
       <directionalLight position={[8, 4.5, -1]} color="#eef0f6" intensity={1.35} />
       {lamps.map((z) => <pointLight key={z} position={[0, 3.0, z]} color="#eaf0ff" intensity={9 * flicker} distance={9} decay={2} />)}
-      <Shell x={[-4.2, 4.2]} z={[-9, 7]} h={3.4} wall="#c9c6c2" wallMap={wall} side="#c0bdb8" floor="#a7a2a0" floorMap={terrazzo} ceil="#dcdde6" />
-      <Bx p={[0, 0.55, -8.96]} s={[8.4, 1.1, 0.06]} c="#7a8688" />
-      <Bx p={[-4.16, 0.55, -1]} s={[0.06, 1.1, 16]} c="#7a8688" />
-      <Bx p={[4.16, 0.55, -1]} s={[0.06, 1.1, 16]} c="#7a8688" />
+      <Shell x={[-4.2, 4.2]} z={[-9, 7]} h={3.4} wall="#d9c8a8" wallMap={wall} side="#cdbd9c" floor="#a7a2a0" floorMap={terrazzo} ceil="#dcdde6" />
+      <Bx p={[0, 0.55, -8.96]} s={[8.4, 1.1, 0.06]} c="#6a8f86" />
+      <Bx p={[-4.16, 0.55, -1]} s={[0.06, 1.1, 16]} c="#6a8f86" />
+      <Bx p={[4.16, 0.55, -1]} s={[0.06, 1.1, 16]} c="#6a8f86" />
       {/* left wall: classroom doors with wired-glass lites, number plates, bacheca, extinguisher */}
       {doorZ.map((z) => (
         <group key={z}>

@@ -9,7 +9,7 @@ import type {PhoneInsertSpec} from '../episode/types';
  * and a generic social UI (no real brand, no real logo). All text is real CSS text (crisp at 1080p). Light stays LOCAL: a soft cool/warm pool
  * around the handset, the rest of the frame is dark bokeh — the phone never floods the room.
  */
-const BG: Record<string, [string, string]> = {cool: ['#25356e', '#070a1c'], warm: ['#4a2a46', '#0b0612'], alert: ['#4a1f34', '#0a0510']};
+const BG: Record<string, [string, string]> = {cool: ['#7a86ac', '#343a5c'], warm: ['#9a7a88', '#3c2c3c'], alert: ['#a86a7c', '#40222e']};
 const ACC: Record<string, string> = {cool: '#7fd0ff', warm: '#ffc27a', alert: '#ff7a8e'};
 const SANS = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 
@@ -29,7 +29,7 @@ export const PhoneInsert: React.FC<{spec: PhoneInsertSpec; dur: number; overlay?
   const u = Math.min(1, t / Math.max(0.5, dur));
   const g = spec.glow ?? 'cool';
   const acc = ACC[g];
-  const rotY = -16 + u * 9, rotX = 7 - u * 3, rotZ = -3 + u * 2.2, scale = 0.94 + u * 0.1;
+  const rotY = -16 + u * 9, rotX = 7 - u * 3, rotZ = -3 + u * 2.2, scale = 0.78 + u * 0.07;
   const line = (i: number) => interpolate(t, [0.25 + i * 0.32, 0.55 + i * 0.32], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const counter = spec.from != null && spec.to != null ? Math.round(interpolate(t, [0.3, Math.max(0.9, dur * 0.85)], [spec.from, spec.to], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})) : null;
   const scanY = spec.scan ? interpolate(t, [0.4, Math.max(1.2, dur * 0.7)], [0, 100], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : -10;
@@ -47,8 +47,8 @@ export const PhoneInsert: React.FC<{spec: PhoneInsertSpec; dur: number; overlay?
     const name = spec.lines[0]?.startsWith('#') ? spec.lines[0].slice(1) : 'Messaggi';
     const msgs = spec.lines[0]?.startsWith('#') ? spec.lines.slice(1) : spec.lines;
     screen = (
-      <div style={{height: '100%', background: '#10121f', fontFamily: SANS}}>
-        <div style={{display: 'flex', alignItems: 'center', gap: 14, padding: '38px 24px 16px', borderBottom: '1px solid #2a2e48'}}>
+      <div style={{height: '100%', background: '#2c3358', fontFamily: SANS}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 14, padding: '38px 24px 16px', borderBottom: '1px solid #4a5388'}}>
           <Avatar c="#8e3a56" hair="#5a2e24" s={52} /><div style={{color: '#f2f4ff', fontSize: 30, fontWeight: 700}}>{name}</div>
         </div>
         <div style={{padding: '26px 22px', display: 'flex', flexDirection: 'column', gap: 18}}>
@@ -56,7 +56,7 @@ export const PhoneInsert: React.FC<{spec: PhoneInsertSpec; dur: number; overlay?
             const out = m.startsWith('>');
             const txt = out ? m.slice(1).trim() : m;
             return (
-              <div key={i} style={{alignSelf: out ? 'flex-end' : 'flex-start', maxWidth: '80%', padding: '16px 22px', borderRadius: 26, borderBottomRightRadius: out ? 8 : 26, borderBottomLeftRadius: out ? 26 : 8, background: out ? '#5b52e0' : '#2a2e48', color: '#fff', fontSize: 31, lineHeight: 1.22, opacity: line(i), transform: `translateY(${(1 - line(i)) * 24}px)`}}>{txt}</div>
+              <div key={i} style={{alignSelf: out ? 'flex-end' : 'flex-start', maxWidth: '80%', padding: '16px 22px', borderRadius: 26, borderBottomRightRadius: out ? 8 : 26, borderBottomLeftRadius: out ? 26 : 8, background: out ? '#5b52e0' : '#4a5388', color: '#fff', fontSize: 31, lineHeight: 1.22, opacity: line(i), transform: `translateY(${(1 - line(i)) * 24}px)`}}>{txt}</div>
             );
           })}
         </div>
@@ -64,7 +64,7 @@ export const PhoneInsert: React.FC<{spec: PhoneInsertSpec; dur: number; overlay?
     );
   } else if (spec.ui === 'followers') {
     screen = (
-      <div style={{height: '100%', background: '#0f1120', fontFamily: SANS, color: '#fff'}}>
+      <div style={{height: '100%', background: '#2c3358', fontFamily: SANS, color: '#fff'}}>
         <div style={{padding: '40px 28px 10px', display: 'flex', gap: 22, alignItems: 'center'}}>
           <Avatar c="#3f7480" s={110} />
           <div><div style={{fontSize: 34, fontWeight: 700}}>nico.marchetti</div><div style={{fontSize: 22, color: '#8a90b8'}}>4ªB · liceo</div></div>
@@ -75,7 +75,7 @@ export const PhoneInsert: React.FC<{spec: PhoneInsertSpec; dur: number; overlay?
         </div>
         <div style={{padding: '30px 26px', display: 'flex', flexDirection: 'column', gap: 16}}>
           {spec.lines.map((l, i) => (
-            <div key={i} style={{display: 'flex', alignItems: 'center', gap: 16, opacity: line(i), background: '#1a1d36', borderRadius: 22, padding: '14px 18px', fontSize: 25}}>
+            <div key={i} style={{display: 'flex', alignItems: 'center', gap: 16, opacity: line(i), background: '#3c4577', borderRadius: 22, padding: '14px 18px', fontSize: 25}}>
               <Avatar c={['#8e3a56', '#4f9a8a', '#d9667a', '#6a58b8'][i % 4]} hair={['#5a2e24', '#1b1626', '#3a2318', '#2d2433'][i % 4]} s={52} />{l}
             </div>
           ))}
@@ -84,9 +84,9 @@ export const PhoneInsert: React.FC<{spec: PhoneInsertSpec; dur: number; overlay?
     );
   } else if (spec.ui === 'meme') {
     screen = (
-      <div style={{height: '100%', background: '#0f1120', fontFamily: SANS, color: '#fff'}}>
+      <div style={{height: '100%', background: '#2c3358', fontFamily: SANS, color: '#fff'}}>
         <div style={{display: 'flex', alignItems: 'center', gap: 12, padding: '38px 22px 12px'}}><Avatar c="#6a58b8" s={44} /><div style={{fontSize: 24, color: '#c9ccec'}}>pagina_del_liceo</div></div>
-        <div style={{margin: '0 18px', borderRadius: 18, overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr', background: '#2a2e48', height: 330, opacity: line(0)}}>
+        <div style={{margin: '0 18px', borderRadius: 18, overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr', background: '#4a5388', height: 330, opacity: line(0)}}>
           {[{l: 'PRIMA', h: '#2b2332', k: 0}, {l: 'DOPO', h: '#2b2332', k: 1}].map((p) => (
             <div key={p.l} style={{position: 'relative', background: p.k ? 'linear-gradient(#5a6a9a,#2a3258)' : 'linear-gradient(#4a4a58,#262634)', display: 'grid', placeItems: 'end center'}}>
               <div style={{width: 150, height: 190, borderRadius: p.k ? '46% 46% 40% 40%' : '50% 50% 44% 44%', background: '#e6c3a2', position: 'relative', top: 10}}>
@@ -104,13 +104,13 @@ export const PhoneInsert: React.FC<{spec: PhoneInsertSpec; dur: number; overlay?
     );
   } else if (spec.ui === 'comments') {
     screen = (
-      <div style={{height: '100%', background: '#0f1120', fontFamily: SANS, color: '#fff'}}>
-        <div style={{padding: '40px 26px 14px', fontSize: 28, fontWeight: 700, borderBottom: '1px solid #2a2e48'}}>Commenti</div>
+      <div style={{height: '100%', background: '#2c3358', fontFamily: SANS, color: '#fff'}}>
+        <div style={{padding: '40px 26px 14px', fontSize: 28, fontWeight: 700, borderBottom: '1px solid #4a5388'}}>Commenti</div>
         <div style={{padding: '24px 22px', display: 'flex', flexDirection: 'column', gap: 24}}>
           {spec.lines.map((l, i) => (
             <div key={i} style={{display: 'flex', gap: 16, alignItems: 'flex-start', opacity: line(i), transform: `translateY(${(1 - line(i)) * 20}px)`}}>
               <Avatar c={['#8e3a56', '#4f9a8a', '#d9667a', '#6a58b8', '#b0702f'][i % 5]} hair={['#5a2e24', '#1b1626', '#3a2318', '#2d2433', '#15121b'][i % 5]} s={56} />
-              <div style={{background: '#1c2040', borderRadius: 22, padding: '14px 20px', fontSize: 29, lineHeight: 1.22}}>{l}</div>
+              <div style={{background: '#3c4577', borderRadius: 22, padding: '14px 20px', fontSize: 29, lineHeight: 1.22}}>{l}</div>
             </div>
           ))}
         </div>
@@ -118,7 +118,7 @@ export const PhoneInsert: React.FC<{spec: PhoneInsertSpec; dur: number; overlay?
     );
   } else if (spec.ui === 'ad') {
     screen = (
-      <div style={{height: '100%', background: '#10121f', fontFamily: SANS, color: '#fff'}}>
+      <div style={{height: '100%', background: '#2c3358', fontFamily: SANS, color: '#fff'}}>
         <div style={{display: 'flex', alignItems: 'center', gap: 12, padding: '38px 22px 12px'}}><Avatar c="#3f4a8a" s={44} /><div><div style={{fontSize: 23, fontWeight: 700}}>{spec.handle ?? 'versione.app'}</div><div style={{fontSize: 17, color: '#8a90b8'}}>{spec.sub ?? 'Sponsorizzato'}</div></div></div>
         <div style={{height: 400, background: 'linear-gradient(160deg,#3a2f7a,#c4663a)', position: 'relative', overflow: 'hidden'}}>
           <div style={{position: 'absolute', left: '50%', top: 70, width: 210, height: 270, marginLeft: -105, borderRadius: '46% 46% 42% 42%', background: '#e6c3a2', filter: 'saturate(0.9)'}}>
@@ -135,10 +135,10 @@ export const PhoneInsert: React.FC<{spec: PhoneInsertSpec; dur: number; overlay?
   } else {
     // 'card' = the fictional app
     screen = (
-      <div style={{height: '100%', background: 'linear-gradient(#10132b,#0a0b18)', fontFamily: SANS, color: '#fff', position: 'relative', overflow: 'hidden'}}>
+      <div style={{height: '100%', background: 'linear-gradient(#323a68,#252c52)', fontFamily: SANS, color: '#fff', position: 'relative', overflow: 'hidden'}}>
         {header('VERSIONE')}
         {spec.scan ? (
-          <div style={{margin: '20px 40px', height: 330, borderRadius: 26, background: 'linear-gradient(#2a2f58,#161938)', position: 'relative', overflow: 'hidden'}}>
+          <div style={{margin: '20px 40px', height: 330, borderRadius: 26, background: 'linear-gradient(#2a2f58,#323a68)', position: 'relative', overflow: 'hidden'}}>
             <div style={{position: 'absolute', left: '50%', bottom: -20, width: 190, height: 250, marginLeft: -95, borderRadius: '46% 46% 42% 42%', background: '#e6c3a2'}}>
               <div style={{position: 'absolute', left: -8, right: -8, top: -22, height: 90, borderRadius: '50% 50% 30% 30%', background: '#2b2332'}} />
               <div style={{position: 'absolute', left: 44, top: 108, width: 16, height: 16, borderRadius: '50%', background: '#1c1727'}} /><div style={{position: 'absolute', right: 44, top: 108, width: 16, height: 16, borderRadius: '50%', background: '#1c1727'}} />

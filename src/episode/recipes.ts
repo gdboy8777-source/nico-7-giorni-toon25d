@@ -442,7 +442,7 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
       wide: {pos: [0.5 * side, 1.7, 3.9], look: [0, 1.2, -2], fov: 44} as CamKey, orb: {pos: [0, 1.6, 3.9], look: [0, 1.3, -2], fov: 44} as CamKey,
     } : cp ? {
       // v16 casa_party: room x +-6, z -7 .. 6.5; sofa x<-4.7, coffee table (-3.9,-1.6), island (4.2,-4.6), sideboard z -6.7
-      centers: [[-3.0, -4.4], [3.9, -2.6], [-0.9, -5.4], [2.4, 1.0]] as Array<[number, number]>, wb: [-3.6, 3.6] as [number, number], wz: [-2.2, -3.6],
+      centers: [[-3.6, -3.2], [3.8, -2.6], [0.8, -5.8]] as Array<[number, number]>, wb: [-3.6, 3.6] as [number, number], wz: [-2.2, -3.6],
       wide: {pos: [1.0 * side, 1.9, 5.4], look: [0, 1.3, -4.5], fov: 46} as CamKey, orb: {pos: [0, 1.7, 4.8], look: [0, 1.4, -4.5], fov: 44} as CamKey,
     } : null;
     const interior = cf || tr || ge || pz || en || cu || pa || au || co || cn || bn || cp;
@@ -459,7 +459,7 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
     const walkZ: number[] = ov ? ov.wz : cf ? [-3.4, -4.6] : tr ? [-3.2, -6] : me ? [-3.4, -7] : stz ? [-4, -8] : [-4, -8];
     const ambient = (n: number) => (vi ? walkers(seed, n, 'z', [-9, -3.2], [-1.6, 1.6]) : walkers(seed, n, 'x', walkZ, walkBounds));
     // v14 (S2): a HOME kitchen is not a plaza -- at most one family group of 2-3, no passers-by
-    const bg = (n: number) => (cn || bn) ? [] : au ? groups(seed, centers.slice(0, 2), {y: undefined, legs: true}).slice(0, 4) : (cu || pa) ? groups(seed, centers.slice(2, 3), {y: undefined, legs: true}).slice(0, 2) : [...groups(seed, centers.slice(0, Math.max(1, Math.ceil(n / 2.3))), {y: undefined, legs: true}), ...ambient(n > 5 ? 2 : 1)];
+    const bg = (n: number) => (cn || bn) ? [] : (au || cp) ? groups(seed, centers.slice(0, au ? 2 : 3), {y: undefined, legs: true}).slice(0, au ? 4 : 6) : (cu || pa) ? groups(seed, centers.slice(2, 3), {y: undefined, legs: true}).slice(0, 2) : [...groups(seed, centers.slice(0, Math.max(1, Math.ceil(n / 2.3))), {y: undefined, legs: true}), ...ambient(n > 5 ? 2 : 1)];
     const baristaIn = cf && !b.cast.includes('itBarista'); // v6: no second barista behind the one the beat already staged
     const barista: ActorSpec[] = baristaIn ? [{look: 'itBarista', at: [1.5 + (i % 2) * 0.7, -4.35] as [number, number], res: 0.5, seed: seed + 9, face: 'neutral' as const, lookX: -0.3 * side, blinks: undefined}] : [];
     const fz = -0.9;

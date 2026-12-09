@@ -249,6 +249,36 @@ for (let k = 0; k < plan.length; k++) {
   if (insert) beat.insert = insert;
   beats.push(beat);
 }
+// ---- pre-split at STT word gaps so the RAW storyboard already obeys the channel grammar (median 1.6-3.4 s, max 5 s)
+const FR2 = {close: ['ots', 'two', 'close'], two: ['close', 'ots'], ots: ['close', 'two'], wide: ['close', 'two']};
+const cutPoints = (s0, e0, n) => {
+  const w = words.filter((x) => x.s >= s0 - 0.05 && x.e <= e0 + 0.05); const cuts = [];
+  for (let k = 1; k < n; k++) {
+    const ideal = s0 + ((e0 - s0) * k) / n; let best = null;
+    for (let i = 0; i + 1 < w.length; i++) { const mid = (w[i].e + w[i + 1].s) / 2, sc2 = (w[i + 1].s - w[i].e) - 0.12 * Math.abs(mid - ideal); if (!best || sc2 > best.sc) best = {sc: sc2, t: mid}; }
+    cuts.push(best ? best.t : ideal);
+  }
+  return [...new Set(cuts)].sort((a, b) => a - b);
+};
+const out = [];
+for (const b of beats) {
+  const d = b.end - b.start;
+  if (b.framing === 'insert' ? d <= 5 : d <= 3.9) { out.push(b); continue; }
+  const n = Math.ceil(d / 3.3), cs = [b.start, ...cutPoints(b.start, b.end, n), b.end];
+  for (let k = 0; k + 1 < cs.length; k++) {
+    const ws = words.filter((x) => x.s >= cs[k] - 0.02 && x.e <= cs[k + 1] + 0.05).map((x) => x.t);
+    const nb = {...b, start: +cs[k].toFixed(3), end: +cs[k + 1].toFixed(3)};
+    if (k > 0 && b.framing !== 'insert') {
+      nb.framing = (FR2[b.framing] || ['close'])[(k - 1) % 3] || 'close';
+      if (b.cast.length < 2 && (nb.framing === 'ots' || nb.framing === 'two')) nb.framing = b.framing === 'wide' ? 'close' : 'close';
+      nb.side = k % 2 ? 1 : -1; nb.seed = 300 + out.length * 7;
+      delete nb.transition; delete nb.tag;
+      if (b.speaker === undefined && b.cast.length > 1 && k % 2) { nb.cast = [b.cast[1], b.cast[0], ...b.cast.slice(2)]; nb.emo = b.emo2 ?? b.emo; nb.emo2 = b.emo; if (b.sit) nb.sit = b.sit.map((q) => 1 - q); nb.react = 'nod'; }
+    }
+    out.push(nb);
+  }
+}
+beats.length = 0; beats.push(...out);
 const sb = {title: 'E se diventassi il ragazzo più attraente della scuola… per 7 giorni?', channel: 'italiano', captions: false, beats}; // no `audio`: the narration is private media, it is muxed in the private repo (see README)
 fs.writeFileSync(outF, JSON.stringify(sb, null, 1));
 const bad = beats.filter((x) => x.end - x.start < 0.5);
