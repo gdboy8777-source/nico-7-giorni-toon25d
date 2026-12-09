@@ -4,6 +4,8 @@ import type {CamKey} from '../style/camera';
 import {LOOKS} from '../style/characterCanvas';
 import {rng, V3, Timeline, K} from '../style/util';
 import {act} from '../perform/acting';
+import type {Arms} from '../style/characterCanvas';
+import type {Channel} from '../channel';
 import type {Beat} from './types';
 
 /**
@@ -14,12 +16,14 @@ import type {Beat} from './types';
  *   - asymmetric: the subject sits off-centre, the partner/foreground is out of focus
  *   - shallow DOF, focus on the subject (rack focus only when the beat names two people)
  */
-const EXTRAS = Object.keys(LOOKS);
+const EXTRAS = Object.keys(LOOKS).filter((k) => !/^(it|bn)/.test(k)); // generic pool (v5: no longer mixes Italian/Bangla specials into other channels' crowds)
+const ITALIAN = Object.keys(LOOKS).filter((k) => k.startsWith('it'));
+const POOLS: Record<string, string[]> = {it: ITALIAN, bn: Object.keys(LOOKS).filter((k) => /^bn/.test(k)).concat(EXTRAS.slice(0, 4))};
 
-function crowd(seed: number, n: number, xs: number[], zr: [number, number], opts: Partial<ActorSpec> = {}): ActorSpec[] {
+function crowdAt(seed: number, n: number, xs: number[], zr: [number, number], opts: Partial<ActorSpec> = {}, pool: string[] = EXTRAS): ActorSpec[] {
   const r = rng(seed);
   return Array.from({length: n}, (_, i) => ({
-    look: EXTRAS[Math.floor(r() * EXTRAS.length)],
+    look: pool[Math.floor(r() * pool.length)],
     at: [xs[Math.floor(r() * xs.length)] + (r() - 0.5) * 0.5, zr[0] + r() * (zr[1] - zr[0])] as [number, number],
     res: 0.32,
     seed: seed + i,
@@ -39,7 +43,31 @@ function pushed(k: CamKey, d: number): CamKey {
 const mirrorX = (v: V3, s: number): V3 => [v[0] * s, v[1], v[2]];
 const flipKey = (k: CamKey, s: number): CamKey => ({...k, pos: mirrorX(k.pos, s), look: mirrorX(k.look, s)});
 
-export function compileBeat(b: Beat, i: number): ShotSpec {
+export interface CompileCtx {
+  ch?: Channel;
+  /** gestures used by the previous beat for [subject, partner] (filled by compileEpisode) */
+  last?: [Arms | undefined, Arms | undefined];
+}
+export type CompiledShot = ShotSpec & {used?: [Arms | undefined, Arms | undefined]};
+
+/** compile a whole storyboard, threading per-actor gesture memory from beat to beat (so the same gesture is not repeated back-to-back) */
+export function compileEpisode(beats: Beat[], ch?: Channel): CompiledShot[] {
+  const out: CompiledShot[] = [];
+  beats.forEach((b, i) => out.push(compileBeat(b, i, {ch, last: out[i - 1]?.used})));
+  return out;
+}
+
+export function compileBeat(b: Beat, i: number, ctx: CompileCtx = {}): CompiledShot {
+  const shot = compileShot(b, i, ctx);
+  const seed = b.seed ?? 100 + i * 7;
+  return {...shot, cam: {...shot.cam, seed}};
+}
+
+function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
+  const lang = ctx.ch?.lang;
+  const pool = (lang && POOLS[lang]) || EXTRAS;
+  const boost = ctx.ch?.acting?.gestureBoost;
+  const crowd = (seed: number, n: number, xs: number[], zr: [number, number], opts: Partial<ActorSpec> = {}) => crowdAt(seed, n, xs, zr, opts, pool);
   const dur = Math.max(0.5, b.end - b.start);
   const side = (b.side ?? (i % 2 ? 1 : -1)) as 1 | -1;
   const push = 0.5 * (dur / 4); // metres
@@ -49,8 +77,8 @@ export function compileBeat(b: Beat, i: number): ShotSpec {
   const orbOf = (v: Beat['orb']) => (typeof v === 'number' ? v : undefined); // 'cont' is resolved in Episode (resolveOrbs)
   const side0 = side;
   // v4 acting: one performance track per principal; crowd extras keep the rig's own idle
-  const A0 = act(subj, {text: b.text, emo: b.emo, face: b.face, speaking: b.speaker === 0, react: b.react, gaze: b.gaze, gesture: b.gesture}, dur, seed, 0, side0);
-  const A1 = act(mate, {text: undefined, emo: b.emo2, speaking: b.speaker === 1, react: b.react2}, dur, seed + 1, 1, side0);
+  const A0 = act(subj, {text: b.text, emo: b.emo, face: b.face, speaking: b.speaker === 0, react: b.react, gaze: b.gaze, gesture: b.gesture}, dur, seed, 0, side0, {lastGesture: ctx.last?.[0], boost});
+  const A1 = act(mate, {text: undefined, emo: b.emo2, speaking: b.speaker === 1, react: b.react2}, dur, seed + 1, 1, side0, {lastGesture: ctx.last?.[1], boost});
   // a recipe may add a static seat lean (`tilt: number`); fold it into the acting tilt track instead of killing the reaction
   const withTilt = (A: typeof A0, extra: Partial<ActorSpec>): Partial<ActorSpec> => {
     if (typeof extra.tilt !== 'number' || !(A.tilt instanceof Timeline)) return {};
@@ -59,7 +87,7 @@ export function compileBeat(b: Beat, i: number): ShotSpec {
   };
   const seated = b.env === 'cafeteria';
   const y = seated ? -0.4 : undefined;
-  const base: Pick<ShotSpec, 'env' | 'dur'> = {env: b.env, dur};
+  const base = {env: b.env, dur, used: [A0.gestureUsed, A1.gestureUsed] as [Arms | undefined, Arms | undefined]};
   const whip = b.transition === 'whip' ? {whipIn: 6, whipOut: 6} : {};
 
   const subjActor = (at: [number, number], extra: Partial<ActorSpec> = {}): ActorSpec => ({
@@ -122,6 +150,44 @@ export function compileBeat(b: Beat, i: number): ShotSpec {
         ...crowd(seed, 4, [-1.3, 1.3], [-4, -9], {y: undefined, legs: true}),
       ],
     };
+  }
+
+  /* ------------------------------------------------------------------ v5 Italian sets: caffè (bancone) + piazza (dusk) */
+  if (b.env === 'caffe' || b.env === 'piazza') {
+    const cf = b.env === 'caffe';
+    const crowdXs = cf ? [-3.4, -1.9, 1.9, 3.4] : [-4.5, -2.6, 2.6, 4.5];
+    const crowdZ: [number, number] = cf ? [-2.0, -2.4] : [-4, -10];
+    const bg = (n: number) => crowd(seed, n, crowdXs, crowdZ, {y: undefined, legs: true, res: 0.34});
+    const barista: ActorSpec[] = cf ? [{look: 'itBarista', at: [1.5 + (i % 2) * 0.7, -4.35] as [number, number], res: 0.5, seed: seed + 9, face: 'neutral' as const, lookX: -0.3 * side}] : [];
+    const fz = cf ? -0.9 : -0.8;
+    switch (b.framing) {
+      case 'ots': {
+        const a: CamKey = {pos: [0.25 * side, 1.45, 3.0], look: [0.2 * side, 1.45, -1], fov: 28, roll: 0.01 * side};
+        return {...base, ...whip, cam: {a, b: pushed(a, push), handheld: 0.5, dof: 42, focus: [{t: 0, p: [0.5 * side, 1.45, fz]}]},
+          actors: [mateActor([-0.95 * side, 1.35], {y: -0.25, lookX: 0.9 * side, scale: 1.05}), subjActor([0.55 * side, -0.9], {y: undefined}), ...barista, ...bg(cf ? 3 : 6)]};
+      }
+      case 'two': {
+        const a: CamKey = {pos: [0.15 * side, 1.25, 3.6], look: [0, 1.3, -2], fov: 30};
+        return {...base, ...whip, cam: {a, b: pushed(a, push), handheld: 0.4, dof: 28, focus: [{t: 0, p: [-0.5 * side, 1.3, -0.6]}, {t: Math.max(1, dur * 0.6), p: [0.7 * side, 1.3, -0.9]}]},
+          actors: [subjActor([-0.5 * side, -0.6], {y: undefined, legs: true}), mateActor([0.7 * side, -0.9], {y: undefined, legs: true}), ...barista, ...bg(cf ? 3 : 6)]};
+      }
+      case 'wide': {
+        const a: CamKey = cf ? {pos: [1.0 * side, 2.0, 3.7], look: [0, 1.2, -4], fov: 46} : {pos: [1.2 * side, 2.4, 7.4], look: [0, 1.2, -5], fov: 38};
+        return {...base, ...whip, cam: {a, b: pushed(a, push * 1.2), handheld: 0.4, dof: 10, focus: [{t: 0, p: [0, 1.1, -4]}]},
+          actors: [subjActor([-0.6, -1.5], {y: undefined, legs: true, lookX: 0.3}), mateActor([0.5, -1.9], {y: undefined, legs: true, lookX: -0.3}), ...barista, ...bg(cf ? 4 : 9)]};
+      }
+      case 'orbs': {
+        const a: CamKey = cf ? {pos: [0, 1.7, 3.5], look: [0, 1.4, -4], fov: 44} : {pos: [0, 1.7, 6.5], look: [0, 1.3, -5], fov: 34};
+        const people = crowd(seed, cf ? 8 : 16, cf ? [-4, -2.5, -1, 1, 2.5, 4] : [-5.9, -2.9, 0, 2.9, 5.9], cf ? [-1, -3] : [-1.5, -10], {y: undefined, legs: true, res: 0.4}).map((p, k) => ({...p, orb: {timer: (k * 37 + seed) % 600, size: 0.9}, lookX: 0}));
+        return {...base, ...whip, cam: {a, b: pushed(a, push), handheld: 0.4, dof: 12, focus: [{t: 0, p: [0, 1.3, -3]}]}, actors: [subjActor([0.8 * side, -0.4], {y: undefined}), ...people]};
+      }
+      case 'close':
+      default: {
+        const a: CamKey = {pos: [0.15 * side, 1.52, 2.6], look: [0.05 * side, 1.5, -1], fov: 27, roll: 0.02 * side};
+        return {...base, ...whip, cam: {a, b: {...pushed(a, push), roll: 0.006 * side}, handheld: 0.5, dof: 44, focus: [{t: 0, p: [-0.55 * side, 1.5, -0.5]}]},
+          actors: [subjActor([-0.55 * side, -0.5], {y: undefined}), ...(b.cast.length > 1 ? [mateActor([0.7 * side, -2.1], {y: undefined})] : []), ...barista, ...bg(cf ? 3 : 6)]};
+      }
+    }
   }
 
   /* ------------------------------------------------------------------ cafeteria (default set) */

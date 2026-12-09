@@ -17,6 +17,8 @@ export interface CamSpec {
   focus?: Array<{t: number; p: V3 | number}>;
   /** aperture in px (at 1080p). 0 = everything sharp */
   dof?: number;
+  /** v5: handheld noise seed. Without it EVERY shot started with the identical shake phase (hx/hy/... sampled from t=0) -> cuts looked like the same take */
+  seed?: number;
 }
 export interface CamState {
   pos: V3;
@@ -44,10 +46,11 @@ export function evalCam(c: CamSpec, t: number, dur: number): CamState {
 
   const hh = c.handheld ?? 0;
   if (hh > 0) {
-    pos = [pos[0] + n2('hx', t * 0.8, 1) * 0.035 * hh, pos[1] + n2('hy', t * 0.9, 2) * 0.03 * hh, pos[2] + n2('hz', t * 0.7, 3) * 0.03 * hh];
-    look[0] += n2('lx', t * 0.6, 4) * 0.05 * hh;
-    look[1] += n2('ly', t * 0.7, 5) * 0.04 * hh;
-    roll += n2('hr', t * 0.5, 6) * 0.006 * hh;
+    const sd = c.seed ?? 0;
+    pos = [pos[0] + n2('hx' + sd, t * 0.8, 1) * 0.035 * hh, pos[1] + n2('hy' + sd, t * 0.9, 2) * 0.03 * hh, pos[2] + n2('hz' + sd, t * 0.7, 3) * 0.03 * hh];
+    look[0] += n2('lx' + sd, t * 0.6, 4) * 0.05 * hh;
+    look[1] += n2('ly' + sd, t * 0.7, 5) * 0.04 * hh;
+    roll += n2('hr' + sd, t * 0.5, 6) * 0.006 * hh;
   }
 
   let focusDist = Math.hypot(look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]);

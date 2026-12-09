@@ -3,9 +3,9 @@ name: toon25d-video-reverse-engineering
 description: Reverse-engineer a reference animated video into a Remotion project that mixes 2D inked characters with real 3D (three.js) sets, camera and lens, then author many new videos in that style. Use when asked to "recreate / make more videos in the style of <video>". Evidence-first, measured, whole-film.
 ---
 
-# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v4)
+# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v5)
 
-Read first: `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (the new Bangla channel = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
+Read first: `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
 
 ## 0. Iron rules (each one exists because an earlier run broke it)
 1. **Watch the WHOLE film before concluding anything.** Run `scripts/analyze-video.sh`, then open *every* contact sheet. Sampling every 30 s is not watching. (F1)
@@ -23,6 +23,10 @@ Read first: `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/
 13. **Author feelings, not frames**: use `emo / gaze / react / gesture / speaker` (src/perform/acting.ts). Never hand-key blinks or mouth flaps.
 14. **One source of truth for numbers**: `channels/<id>.json` feeds runtime, lint and palette. Never copy a threshold into a doc or script.
 15. A Bangla channel means Bangla *everywhere*: STT model (`--lang bn`, not `.en`), fonts with Bengali glyphs, numerals, keyword pack, cast styling. Test with real Bangla text before claiming support.
+16. **Any non-English channel = test the regexes with real accented/Indic text.** JS `\b` is ASCII-only: use `tok()` (Unicode look-arounds) in `acting.ts` / `storyboard-from-transcript.mjs`. (v5 C2)
+17. **A documented behaviour needs a caller.** If SKILL/CHANNEL_STYLE says "never twice in a row", grep for who passes the memory. (v5 C1)
+18. **Per-shot randomness must be seeded per shot** (camera handheld, blinks, crowd). A constant seed makes every cut look like the same take. (v5 C3)
+19. **Culture lives in sets, cast accessories and gesture vocabulary — never in a different art style.** The user's own engine (Drive 1) is a source of *discipline*, the reference film (Drive 2) is the source of *pixels*.
 
 ## 1. Collect evidence (≈ 45 min)
 ```bash
@@ -128,3 +132,10 @@ Narration: keep it local and `.gitignore`d (`public/audio/*`), mount with `story
 * Rig channels (optional, backwards compatible): `faceB/faceT` blend, `mouth`, `blink`; Actor adds saccades (0.14 s) and 0.2 s face blends; textures are disposed.
 * `npm run check` = tsc + storyboard lint on both demo episodes. `episodes/bn-demo.json` is the Bangla reference episode (stills: `docs/preview/v4_bn_grid.jpg`).
 * Linux without root: `source scripts/setup-linux-libs.sh` (same shell; it no longer changes directory).
+
+## 11. v5 — Italian channel (`channels/italiano.json`, read `docs/AUDIT_V5.md`)
+* New sets `caffe`, `piazza`; cast `it*`; rig accessories `cap mustache apron scarf`; arm poses `purse shrug heart`.
+* Beat env names: `caffe` `piazza` (+ `bus stage hallway cafeteria`). Storyboard `"channel":"italiano"`.
+* `compileEpisode(beats, channel)` replaces per-beat `compileBeat` in `Episode` (gesture memory, language crowd pools, camera seed).
+* Pipeline: `transcribe.py --lang it --model medium` → `storyboard-from-transcript.mjs --channel=italiano` → art-direct → `npm run check` → stills → `palette.mjs --channel=italiano` → CI render → `scripts/mux-audio.sh` to put the narration back.
+* Try it: `npx remotion studio` → `Episode-it-demo`, `Episode-it-cast` (cast test sheet).

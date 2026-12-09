@@ -46,33 +46,38 @@ export const SourceTag: React.FC<{text: string; start?: number}> = ({text, start
 };
 
 /** Big "3 YEARS · 2 MONTHS · 11 DAYS" stamp with a running clock. */
-export const AgeStamp: React.FC<{y: number; m: number; d: number; left?: string; top?: string; start?: number; size?: number; lang?: 'bn' | 'en'; numerals?: 'bn' | 'latin'}> = ({y, m, d, left = '50%', top = '30%', start = 6, size = 50, lang = 'en', numerals = 'latin'}) => {
+export const AgeStamp: React.FC<{y: number; m: number; d: number; left?: string; top?: string; start?: number; size?: number; lang?: 'bn' | 'en' | 'it'; numerals?: 'bn' | 'latin'}> = ({y, m, d, left = '50%', top = '30%', start = 6, size = 50, lang = 'en', numerals = 'latin'}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const s = spring({frame: f - start, fps, config: {damping: 14}});
   const sec = 55500 + Math.floor(f / fps);
   const clock = `${String(Math.floor(sec / 3600) % 24).padStart(2, '0')}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-  const U = lang === 'bn' ? {years: 'বছর', months: 'মাস', days: 'দিন'} : {years: 'years', months: 'months', days: 'days'};
-  const unit = (n: number, u: string) => (
+  // v5: singular/plural ("1 ANNO", "2 ANNI"; the old stamp printed "1 years")
+  const U: Record<string, Record<'years' | 'months' | 'days', [string, string]>> = {
+    bn: {years: ['বছর', 'বছর'], months: ['মাস', 'মাস'], days: ['দিন', 'দিন']},
+    en: {years: ['year', 'years'], months: ['month', 'months'], days: ['day', 'days']},
+    it: {years: ['anno', 'anni'], months: ['mese', 'mesi'], days: ['giorno', 'giorni']},
+  };
+  const unit = (n: number, k: 'years' | 'months' | 'days') => (
     <>
-      <span style={{fontSize: size}}>{num(n, {numerals})}</span> <span style={{fontSize: size * 0.7, fontVariant: 'small-caps'}}>{u}</span>
+      <span style={{fontSize: size}}>{num(n, {numerals})}</span> <span style={{fontSize: size * 0.7, fontVariant: 'small-caps'}}>{(U[lang] ?? U.en)[k][n === 1 ? 0 : 1]}</span>
     </>
   );
   return (
     <div style={{position: 'absolute', left, top, transform: `translate(-50%,0) scale(${0.85 + 0.15 * s})`, opacity: s, textAlign: 'center', fontFamily: DISPLAY_BN, fontWeight: 800, color: '#fff', WebkitTextStroke: `${size * 0.07}px rgba(20,16,36,0.85)`, paintOrder: 'stroke fill', textShadow: '0 0 28px rgba(255,200,80,0.45)'}}>
-      <div>{unit(y, U.years)} · {unit(m, U.months)} · {unit(d, U.days)}</div>
+      <div>{unit(y, 'years')} · {unit(m, 'months')} · {unit(d, 'days')}</div>
       <div style={{fontSize: size * 0.55, opacity: 0.85, letterSpacing: '0.08em'}}>{num(clock, {numerals})}</div>
     </div>
   );
 };
 
 /** Burned-in captions (Bangla-ready). */
-export const Caption: React.FC<{text: string; start?: number}> = ({text, start = 0}) => {
+export const Caption: React.FC<{text: string; start?: number; lang?: 'bn' | 'en' | 'it'}> = ({text, start = 0, lang = 'bn'}) => {
   const f = useCurrentFrame();
   const o = interpolate(f, [start, start + 6], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
     <div style={{position: 'absolute', left: 0, right: 0, bottom: '8.5%', textAlign: 'center', opacity: o}}>
-      <span style={{fontFamily: FONT_BN, fontWeight: 700, fontSize: 44, color: '#fff', background: 'rgba(12,10,26,0.55)', padding: '6px 22px', borderRadius: 10, boxShadow: '0 4px 20px rgba(0,0,0,0.35)'}}>{text}</span>
+      <span style={{fontFamily: lang === 'bn' ? FONT_BN : FONT_DISPLAY, fontWeight: lang === 'bn' ? 700 : 600, fontSize: lang === 'bn' ? 44 : 40, color: '#fff', background: 'rgba(12,10,26,0.55)', padding: '6px 22px', borderRadius: 10, boxShadow: '0 4px 20px rgba(0,0,0,0.35)'}}>{text}</span>
     </div>
   );
 };

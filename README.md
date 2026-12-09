@@ -18,10 +18,14 @@ The original is **2-D hand-inked sprites standing inside real 3-D sets, filmed w
 >
 > ![v4 Bangla episode](docs/preview/v4_bn_grid.jpg)
 
+> **v5 (Italian channel + audit).** 12 more bugs fixed (a documented-but-unimplemented gesture memory, a Bangla regex that could never match, identical handheld shake on every cut, "1 years", silent CI output …), plus a full **Italian** channel: `caffe` + `piazza` 3-D sets, Italian cast with coppola/baffi/grembiule/sciarpa, Italian hand gestures (mano a borsa, shrug, hand on heart), Italian STT + storyboard pack. See **[docs/AUDIT_V5.md](docs/AUDIT_V5.md)**.
+>
+> ![v5 Italian episode](docs/preview/v5_it_grid.jpg)
+
 ## Make another video in 4 commands
 ```bash
-python3 scripts/transcribe.py narration.mp3 analysis --lang bn            # phrase timings (Bangla)
-node scripts/storyboard-from-transcript.mjs analysis/transcript.tsv episodes/mine.json --lang bn
+python3 scripts/transcribe.py narration.mp3 analysis --lang it --model medium # phrase timings (Italian; use --lang bn for Bangla)
+node scripts/storyboard-from-transcript.mjs analysis/transcript.tsv episodes/mine.json --channel=italiano
 node scripts/storyboard-lint.mjs episodes/mine.json                        # art-direct, then lint
 npx remotion studio                                                        # Episode-mine (register it in src/Root.tsx)
 ```
@@ -29,7 +33,7 @@ npx remotion studio                                                        # Epi
 ## What you get
 | | |
 |---|---|
-| **3-D sets** | cafeteria, hallway, night bus (snow outside), spotlight stage — real geometry, fog, light pools, god-rays |
+| **3-D sets** | cafeteria, hallway, night bus (snow outside), spotlight stage, **caffè, piazza (v5)** — real geometry, fog, light pools, god-rays |
 | **2-D character rig** | Canvas2D procedural: egg head, heavy-lid eyes, 10 expressions, 7 arm poses, walk cycle, 12 cast presets, ink *line-boil*, white halo, scene-driven shading, contact shadow |
 | **Real camera** | dolly · orbit · crane · handheld · dutch · rack-focus (focus targets in world space) |
 | **Lens/post (one shader)** | depth-buffer bokeh DOF, HDR bloom (gold orbs/lamps), whip-pan blur + chroma split, tone-map, grade, vignette, grain, 6.5 % letterbox |

@@ -40,3 +40,21 @@ node scripts/storyboard-from-transcript.mjs analysis/transcript.tsv episodes/min
 npm run check && node scripts/stills.mjs 30 170 290 --comp=Episode-mine && node scripts/palette.mjs out/stills/*.png
 ```
 Cast presets with Bangladeshi styling: `bnSchoolGirl bnSchoolBoy bnShopkeeper bnNani bnRickshaw bnApu` (+ the 12 generic ones).
+
+
+## Italian channel — `italiano` (v5)
+Same rule: **art style + animation = the reference film**; only language, sets, cast and gesture culture change.
+| Layer | Italian choice |
+|---|---|
+| Language | `lang: it`, Latin numerals, units `anno/anni · mese/mesi · giorno/giorni` (AgeStamp pluralises), STT `--lang it --model medium` |
+| Sets | `caffe` (bancone, macchina espresso, bottiglie, finestra sulla piazza), `piazza` (ora blu, palazzi con persiane, campanile, festoni, fontana) + generic bus/stage/hallway |
+| Cast | `itNonna itNonno itBarista itRagazza itRagazzo itMamma itTifoso itNerd` (coppola, baffi, grembiule, sciarpa as rig accessories) |
+| Acting | gesture rate ×1.6; `purse` (mano a borsa), `shrug`, `heart`; cues from the Italian text ("boh", "cuore", "ma che…?") |
+| Light | dim violet dusk key + warm amber lamps/orbs — inside the reference palette band |
+```bash
+python3 scripts/transcribe.py narrazione.mp3 analysis --lang it --model medium
+node scripts/storyboard-from-transcript.mjs analysis/transcript.tsv episodes/mio.json --channel=italiano
+# art-direct emo / gesture / orb:"cont" / insert, register in src/Root.tsx
+npm run check && node scripts/stills.mjs 30 120 220 --comp=Episode-mio && node scripts/palette.mjs out/stills/Episode-mio*.png --channel=italiano
+```
+Do **not** copy from the user's Bangla engine: flat scene cards, speech bubbles, flat uniform sprites. Do copy its *discipline*: acting by meaning, validators that fail, seeds, language-first details.

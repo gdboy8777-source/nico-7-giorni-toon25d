@@ -4,11 +4,11 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      comp: {description: 'Composition id (Showcase, Episode-bn-demo, Episode-<yours>)', default: 'Episode-bn-demo'}
+      comp: {description: 'Composition id (Showcase, Episode-it-demo, Episode-bn-demo, Episode-<yours>)', default: 'Episode-it-demo'}
       scale: {description: 'Render scale (0.5 = 960x540)', default: '1'}
       chunks: {description: 'Number of parallel chunks (matrix below is fixed at 4)', default: '4'}
 env:
-  COMP: ${{ github.event.inputs.comp || 'Episode-bn-demo' }}
+  COMP: ${{ github.event.inputs.comp || 'Episode-it-demo' }}
   APT_LIBS: libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg
 jobs:
   check:            # fast gate on every push/PR: types, storyboard lint, still palette gate (all can FAIL)
@@ -20,8 +20,11 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y $APT_LIBS
       - run: npm ci
       - run: npm run check
+      # each channel is gated against ITS OWN band (v4 gated every episode against the default channel)
+      - run: node scripts/stills.mjs 30 120 220 330 --comp=Episode-it-demo --scale=0.5
+      - run: node scripts/palette.mjs out/stills/Episode-it-demo*.png --channel=italiano
       - run: node scripts/stills.mjs 20 90 150 --comp=Episode-bn-demo --scale=0.5
-      - run: node scripts/palette.mjs out/stills/*.png
+      - run: node scripts/palette.mjs out/stills/Episode-bn-demo*.png --channel=night-toon
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: stills, path: out/stills}
@@ -57,5 +60,6 @@ jobs:
           sudo apt-get install -y ffmpeg
           for f in $(ls chunk-*/chunk*.mp4 | sort -V); do echo "file '$f'" >> list.txt; done
           ffmpeg -f concat -safe 0 -i list.txt -c copy video_muted.mp4
+          # narration is git-ignored, so CI output is silent: add it locally with  bash scripts/mux-audio.sh video_muted.mp4 narration.mp3 final.mp4
       - uses: actions/upload-artifact@v4
         with: {name: video-muted, path: video_muted.mp4}

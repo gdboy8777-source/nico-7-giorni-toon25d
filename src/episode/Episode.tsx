@@ -2,7 +2,7 @@ import React, {useMemo} from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile} from 'remotion';
 import {Stage, ShotSpec} from '../style/Stage';
 import {AgeStamp, Caption, NotebookInsert, SourceTag, Title} from '../style/Overlays';
-import {compileBeat} from './recipes';
+import {compileEpisode} from './recipes';
 import {resolveOrbs, validateStoryboard} from './validate';
 import {channelOf} from '../channel';
 import type {Channel} from '../channel';
@@ -25,7 +25,7 @@ function overlayFor(b: Beat, ch: Channel, captions: boolean): React.ReactNode {
   if (b.tag) parts.push(<SourceTag key="tag" text={b.tag} start={4} />);
   if (b.stamp) parts.push(<AgeStamp key="stamp" y={b.stamp.y} m={b.stamp.m} d={b.stamp.d} top="12%" size={44} start={4} lang={ch.lang} numerals={ch.numerals} />);
   if (b.title) parts.push(<Title key="title" words={b.title.words} hi={b.title.hi} start={6} top="46%" size={44} />);
-  if (captions && b.caption) parts.push(<Caption key="cap" text={b.caption} start={2} />);
+  if (captions && b.caption) parts.push(<Caption key="cap" text={b.caption} start={2} lang={ch.lang} />);
   return parts.length ? <>{parts}</> : undefined;
 }
 
@@ -39,6 +39,7 @@ export const Episode: React.FC<{sb: Storyboard}> = ({sb}) => {
   if (errors.length) throw new Error('Storyboard invalid:\n' + errors.map((e) => `  beat ${e.beat ?? '-'}: ${e.msg}`).join('\n'));
   const beats = useMemo(() => resolveOrbs(sb.beats), [sb]);
   const captions = sb.captions ?? ch.captions;
+  const shots = useMemo(() => compileEpisode(beats, ch), [beats, ch]);
   return (
     <AbsoluteFill style={{background: '#000'}}>
       {sb.audio ? <Audio src={staticFile(sb.audio)} startFrom={Math.round((sb.beats[0]?.start ?? 0) * fps)} /> : null}
@@ -49,7 +50,7 @@ export const Episode: React.FC<{sb: Storyboard}> = ({sb}) => {
             {b.framing === 'insert' && b.insert ? (
               <NotebookInsert lines={b.insert.lines} dur={d / fps} />
             ) : (
-              <Stage shot={{...compileBeat(b, i), dur: d / fps, bar: ch.letterbox, numerals: ch.numerals, overlay: overlayFor(b, ch, captions)} as ShotSpec} />
+              <Stage shot={{...shots[i], dur: d / fps, bar: ch.letterbox, numerals: ch.numerals, overlay: overlayFor(b, ch, captions)} as ShotSpec} />
             )}
           </Sequence>
         );

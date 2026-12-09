@@ -40,18 +40,40 @@ export const PERSONALITIES: Record<string, Partial<Personality>> = {
   glassesKid: {gestureRate: 0.35, blink: [1.8, 4.2]},
   bnNani: {gestureRate: 0.25, blink: [3, 6.5], reaction: 0.5},
   bnShopkeeper: {gestureRate: 0.7},
+  itNonna: {gestureRate: 0.5, blink: [3, 6.5], reaction: 0.5},
+  itNonno: {gestureRate: 0.55, blink: [3, 6], reaction: 0.45},
+  itBarista: {gestureRate: 0.8, glance: 0.5},
+  itMamma: {gestureRate: 0.75, nodder: 0.6},
+  itTifoso: {gestureRate: 0.85, reaction: 0.2},
+  itRagazza: {gestureRate: 0.65, glance: 0.6},
+  itRagazzo: {gestureRate: 0.5, nodder: 0.6},
+  itNerd: {gestureRate: 0.4, blink: [1.8, 4.2]},
 };
 
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 
-/* ----------------------------------------------------------- text understanding (Bangla + English) */
-const DIGIT = /[0-9০-৯]|\b(one|two|three|four|five|six|seven|eight|nine|ten|hundred)\b|এক|দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ|শত|হাজার|বছর|মাস/i;
-const SELF = /\b(i|me|my|we|our)\b|আমি|আমার|আমাকে|আমরা/i;
-const GREET = /\b(hi|hello|hey|bye|wave)\b|হ্যালো|সালাম|নমস্কার|বিদায়/i;
-const NEG = /\b(no|never|not|didn't|can't|nobody|nothing|alone)\b|না\b|কখনো|কেউ না|একা|নেই/i;
-const JOY = /\b(love|happy|win|won|laugh|lucky|finally)\b|ভালোবাস|খুশি|জিত|হাসি|অবশেষে/i;
-const FEAR = /\b(afraid|scared|nervous|worry|secret|lie|lied|wrong)\b|ভয়|চিন্তা|গোপন|মিথ্যা|ভুল/i;
-const NOTE = /\b(study|studies|research|scientist|psycholog|survey)\b|গবেষণা|বিজ্ঞানী|সমীক্ষা/i;
+/* ----------------------------------------------------------- text understanding (Bangla + English + Italian) */
+/**
+ * v5: JS `\b` is ASCII-only. Two consequences found in the audit:
+ *   - the Bangla pattern `না\b` could NEVER match (Bengali letters are not \w, so there is no boundary after them);
+ *   - Italian words with accents (è, città, perché, così) would be cut in the middle by `\b`.
+ * `tok()` uses Unicode-aware look-arounds instead.  Bangla stems stay substring patterns (the language inflects by suffix).
+ */
+const tok = (alts: string) => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(?:${alts})(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
+const any = (...res: RegExp[]) => ({test: (s: string) => res.some((r) => r.test(s))});
+
+const DIGIT = any(/[0-9০-৯]/, tok('one|two|three|four|five|six|seven|eight|nine|ten|hundred'), /এক|দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ|শত|হাজার|বছর|মাস/,
+  tok('uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|cento|mille|anni|anno|mesi|mese|giorni|giorno|secondi|minuti|ore'));
+const SELF = any(tok('i|me|my|we|our'), /আমি|আমার|আমাকে|আমরা/, tok('io|me|mi|mio|mia|miei|mie|noi|nostro|nostra'));
+const GREET = any(tok('hi|hello|hey|bye|wave'), /হ্যালো|সালাম|নমস্কার|বিদায়/, tok('ciao|salve|buongiorno|buonasera|buonanotte|arrivederci|addio'));
+const NEG = any(tok("no|never|not|didn't|can't|nobody|nothing|alone"), /না(?![\p{L}\p{M}])|কখনো|কেউ না|একা|নেই/u, tok('mai|nessuno|nessuna|niente|nulla|solo|sola|da solo|impossibile'));
+const JOY = any(tok('love|happy|win|won|laugh|lucky|finally'), /ভালোবাস|খুশি|জিত|হাসি|অবশেষে/, tok('amo|amore|felice|felici|vinto|vinci|vincere|ridere|fortuna|fortunato|finalmente|evviva|bellissimo|bellissima'));
+const FEAR = any(tok('afraid|scared|nervous|worry|secret|lie|lied|wrong'), /ভয়|চিন্তা|গোপন|মিথ্যা|ভুল/, tok('paura|ansia|ansioso|segreto|bugia|bugie|mentito|sbagliato|sbagliata|nervoso|nervosa|preoccupato|preoccupata|vergogna'));
+const NOTE = any(tok('study|studies|research|scientist|psycholog\\w*|survey'), /গবেষণা|বিজ্ঞানী|সমীক্ষা/, tok('studio|studi|ricerca|ricerche|ricercatori|scienziati|psicolog\\w*|sondaggio|esperimento'));
+/** v5 Italian gesture cues: shrug (boh!), hand on heart, mano a borsa (pinched hand: "ma che vuoi?!") */
+const SHRUG = tok('boh|mah|forse|chissà|magari|vabbè|vabbe|pazienza|che ne so|non lo so|non so');
+const HEART = tok('cuore|amore|mamma|giuro|sinceramente|davvero|ti voglio bene|tesoro');
+const PURSE = tok('ma che|ma come|che vuoi|che cosa|cosa vuoi|perché|perchè|ma dai|insomma|eh');
 
 /** cheap keyword inference — only used when the author gave no `emo`. Author intent always wins. */
 export function inferEmotion(text = ''): Emotion | undefined {
@@ -110,12 +132,21 @@ export interface ActingOut {
   blinks: number[];
   talk?: Array<[number, number]>;
   mouth?: (t: number) => number;
+  /** the arm pose chosen for this beat (the next beat's `lastGesture`) */
+  gestureUsed?: Arms;
 }
 
 const SMOOTH = (t0: number, a: number, b: number, dur: number, steps = 5): Array<[number, number]> =>
   Array.from({length: steps}, (_, i) => [t0 + (dur * (i + 1)) / steps, a + (b - a) * ease.soft((i + 1) / steps)] as [number, number]);
 
-export function act(look: string, inp: ActingInput, dur: number, seed: number, role: 0 | 1, side: 1 | -1, lastGesture?: Arms): ActingOut {
+export interface ActOpts {
+  /** gesture of the previous beat for this actor: repeating it is penalised (v4 documented this, but nothing ever passed it) */
+  lastGesture?: Arms;
+  /** channel.acting.gestureBoost */
+  boost?: number;
+}
+export function act(look: string, inp: ActingInput, dur: number, seed: number, role: 0 | 1, side: 1 | -1, o: ActOpts = {}): ActingOut {
+  const lastGesture = o.lastGesture;
   const p: Personality = {...DEFAULT_PERSONALITY, ...(PERSONALITIES[look] ?? {})};
   const r = rng(hash(`${look}:${seed}:${role}`));
   const text = inp.text ?? '';
@@ -158,7 +189,7 @@ export function act(look: string, inp: ActingInput, dur: number, seed: number, r
   /* --- gestures (arms): meaning + emotion + personality; same gesture twice in a row is penalised --- */
   const arms: Array<[number, Arms]> = [[0, 'rest']];
   let g: Arms | undefined = inp.gesture;
-  if (!g && (inp.speaking || role === 0) && r() < p.gestureRate * (inp.speaking ? 1.5 : 0.6) && dur > 1.4) {
+  if (!g && (inp.speaking || role === 0) && r() < Math.min(1, p.gestureRate * (o.boost ?? 1)) * (inp.speaking ? 1.5 : 0.6) && dur > 1.4) {
     const w: Partial<Record<Arms, number>> = {hold: 0.6, hip: 0.4, cross: 0.4};
     if (DIGIT.test(text)) w.point = 2.6;
     if (SELF.test(text)) w.hold = 1.8;
@@ -166,6 +197,10 @@ export function act(look: string, inp: ActingInput, dur: number, seed: number, r
     if (emo === 'smug' || emo === 'sly') { w.cross = 2; w.hip = 1.4; }
     if (emo === 'worried' || emo === 'sad' || emo === 'shy') { w.cross = 2; w.hold = 1.2; }
     if (emo === 'happy' || emo === 'laugh' || emo === 'surprised') w.up = 1.8;
+    if (SHRUG.test(text)) w.shrug = 3;
+    if (HEART.test(text)) w.heart = 2.6;
+    if (PURSE.test(text) || q) w.purse = Math.max(w.purse ?? 0, q ? 1.4 : 2.4);
+    if (emo === 'worried' || emo === 'sad') w.shrug = (w.shrug ?? 0) + 0.8;
     if (lastGesture) w[lastGesture] = (w[lastGesture] ?? 0) * 0.1;
     const ks = Object.keys(w) as Arms[];
     const tot = ks.reduce((a, k) => a + (w[k] ?? 0), 0);
@@ -192,6 +227,7 @@ export function act(look: string, inp: ActingInput, dur: number, seed: number, r
     lookY: K(byT(ly)),
     tilt: K(byT(tilt)),
     blinks,
+    gestureUsed: g,
   };
   if (inp.speaking && text) {
     out.talk = [[0, dur]];

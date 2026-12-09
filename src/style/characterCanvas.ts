@@ -17,7 +17,9 @@ export const HY = 250;
 export const HR = 150;
 
 export type Face = 'neutral' | 'smirk' | 'sly' | 'smile' | 'laugh' | 'surprise' | 'bored' | 'sad' | 'sleep' | 'sing';
-export type Arms = 'rest' | 'wave' | 'cross' | 'hold' | 'point' | 'hip' | 'up';
+export type Arms = 'rest' | 'wave' | 'cross' | 'hold' | 'point' | 'hip' | 'up'
+  /** v5 Italian gesture vocabulary: mano a borsa (pinched hand raised), open-palms shrug, hand on heart */
+  | 'purse' | 'shrug' | 'heart';
 export type Hair = 'curl' | 'bun' | 'long' | 'spiky' | 'hijab' | 'bob' | 'swoop' | 'none';
 export type Top = 'hoodie' | 'jacket' | 'cardigan' | 'shirt' | 'sweater';
 
@@ -34,6 +36,11 @@ export interface Look {
   glasses?: boolean;
   backpack?: boolean;
   pencil?: boolean;
+  /** v5 accessories (all optional; colours are CSS colours) */
+  mustache?: string;
+  cap?: string;     // coppola / flat cap
+  apron?: string;   // barista / shopkeeper apron over the torso
+  scarf?: string;   // sciarpa at the neck
 }
 
 /** Generic cast presets (change freely – this is a kit, not a story). */
@@ -56,6 +63,15 @@ export const LOOKS: Record<string, Look> = {
   bnShopkeeper: {hair: 'bob', hairColor: '#2b2530', top: 'shirt', topColor: '#7c8a5a', pants: '#3a3340', glasses: true},
   bnNani: {hair: 'hijab', hairColor: '#e8e4f0', top: 'cardigan', topColor: '#8a3f5a', inner: '#efe6d2', pants: '#3a2f45', female: true},
   bnRickshaw: {hair: 'spiky', hairColor: '#1d1a26', top: 'jacket', topColor: '#c4572b', pants: '#34364a'},
+  /* v5: Italian cast (same pale-ink faces; hair / clothes / accessories carry the culture) */
+  itNonna: {hair: 'bun', hairColor: '#d9d5e6', top: 'cardigan', topColor: '#5d3f6e', inner: '#e8dcc8', pants: '#2f2a3d', female: true, blush: true, glasses: true, scarf: '#c9a14a'},
+  itNonno: {hair: 'none', hairColor: '#cfcbd9', top: 'sweater', topColor: '#6b6a4a', pants: '#3a3340', cap: '#6a5a4a', mustache: '#cfcbd9'},
+  itBarista: {hair: 'swoop', hairColor: '#1d1620', top: 'shirt', topColor: '#f1eef8', pants: '#2a2630', apron: '#2f3a4a', mustache: '#1d1620'},
+  itRagazza: {hair: 'long', hairColor: '#2a1a1e', top: 'jacket', topColor: '#b0443a', inner: '#efe6d2', pants: '#34405e', female: true, blush: true, scarf: '#e6dccb'},
+  itRagazzo: {hair: 'swoop', hairColor: '#241a20', top: 'hoodie', topColor: '#2f6fb0', pants: '#2c3350', backpack: true},
+  itMamma: {hair: 'bob', hairColor: '#3a2318', top: 'cardigan', topColor: '#7aa05e', inner: '#efe6d2', pants: '#3a3a52', female: true, blush: true},
+  itTifoso: {hair: 'spiky', hairColor: '#1a1620', top: 'jacket', topColor: '#2a64c0', pants: '#232637', scarf: '#3fa66a'},
+  itNerd: {hair: 'curl', hairColor: '#2b2030', top: 'sweater', topColor: '#a08a3c', pants: '#2a2f45', glasses: true},
   bnApu: {hair: 'bun', hairColor: '#241d2e', top: 'jacket', topColor: '#a03e66', inner: '#e8e0d8', pants: '#2d3b55', female: true, blush: true},
 };
 
@@ -186,6 +202,9 @@ const ARMS: Record<Arms, {l: P[]; r: P[]}> = {
   point: {l: [SL, [200, 560], [210, 655]], r: [SR, [490, 470], [590, 460]]},
   hip: {l: [SL, [200, 560], [210, 655]], r: [SR, [500, 540], [430, 625]]},
   up: {l: [SL, [160, 400], [150, 300]], r: [SR, [480, 400], [490, 300]]},
+  purse: {l: [SL, [200, 560], [210, 655]], r: [SR, [478, 520], [452, 410]]},
+  shrug: {l: [SL, [150, 540], [96, 452]], r: [SR, [490, 540], [544, 452]]},
+  heart: {l: [SL, [200, 560], [210, 655]], r: [SR, [450, 540], [350, 505]]},
 };
 const lerpPts = (a: P[], b: P[], t: number): P[] => a.map((p, i) => [lerp(p[0], b[i][0], t), lerp(p[1], b[i][1], t)] as P);
 
@@ -304,6 +323,17 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     } else {
       shape(ctx, circlePts(HX, 430, 60, 22, 18), dark, sd + 35, bt, 7, 1);
     }
+    if (look.apron) {
+      shape(ctx, polyPts([[246, 548], [394, 548], [420, 694], [220, 694]], 3), look.apron, sd + 36, bt, 7, 1.4);
+      ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(262, 548); ctx.lineTo(284, 440); ctx.moveTo(378, 548); ctx.lineTo(356, 440); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(290, 640); ctx.lineTo(350, 640); ctx.stroke();
+    }
+    if (look.scarf) {
+      shape(ctx, circlePts(HX, 440, 74, 26, 18), look.scarf, sd + 37, bt, 8, 1.2);
+      shape(ctx, polyPts([[336, 450], [372, 450], [378, 560], [346, 568]], 3), look.scarf, sd + 38, bt, 7, 1.2);
+    }
     if (look.backpack) {
       ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = 24;
       ctx.beginPath(); ctx.moveTo(250, 436); ctx.lineTo(398, 680); ctx.stroke();
@@ -402,6 +432,20 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         break;
       default: break;
     }
+    if (look.cap) {
+      // coppola: flat wide cap with a short brim, sits on the upper skull
+      ctx.beginPath();
+      ctx.moveTo(HX - HR - 4, HY - 40);
+      ctx.quadraticCurveTo(HX - HR + 6, HY - 128, HX - 20, HY - 138);
+      ctx.quadraticCurveTo(HX + 90, HY - 142, HX + HR + 16, HY - 78);
+      ctx.quadraticCurveTo(HX + HR + 40, HY - 52, HX + HR - 6, HY - 40);
+      ctx.quadraticCurveTo(HX, HY - 62, HX - HR - 4, HY - 40);
+      ctx.closePath();
+      ctx.fillStyle = look.cap; ctx.fill();
+      ctx.lineWidth = 9 * INK_K; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(HX - 40, HY - 132); ctx.quadraticCurveTo(HX + 20, HY - 100, HX + 100, HY - 100); ctx.stroke();
+    }
   };
 
   const drawFace = () => {
@@ -488,6 +532,14 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       ctx.moveTo(-40, my - 14); ctx.lineTo(40, my - 14); ctx.quadraticCurveTo(34, my + 14 + o, 0, my + 18 + o); ctx.quadraticCurveTo(-34, my + 14 + o, -40, my - 14);
       ctx.closePath(); ctx.fillStyle = '#2b1a26'; ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#e0607a'; ctx.beginPath(); ctx.ellipse(0, my + 14 + o, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    if (look.mustache) {
+      ctx.fillStyle = look.mustache; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 50);
+      ctx.quadraticCurveTo(-26, 38, -52, 58); ctx.quadraticCurveTo(-30, 66, 0, 58);
+      ctx.quadraticCurveTo(30, 66, 52, 58); ctx.quadraticCurveTo(26, 38, 0, 50);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
     }
     if (look.glasses) {
       ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.fillStyle = 'rgba(255,255,255,0.12)';

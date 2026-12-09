@@ -1,5 +1,6 @@
 import nightToon from '../../channels/night-toon.json';
 import reference from '../../channels/reference.json';
+import italiano from '../../channels/italiano.json';
 
 /**
  * A channel = the numbers that define "our look and edit" in ONE place.
@@ -10,22 +11,28 @@ import reference from '../../channels/reference.json';
 export interface Channel {
   id: string;
   label: string;
-  lang: 'bn' | 'en';
+  lang: 'bn' | 'en' | 'it';
   numerals: 'bn' | 'latin';
   fps: number;
   letterbox: number;
   captions: boolean;
   grammar: {medianShot: [number, number]; maxShot: number; minBeat: number; shortShotShare: number; closeOtsTwoMin: number; wideMax: number; insertEverySec: number; wpmMax: number; cutOnWordsTol: number};
   grade: {v: [number, number]; s: [number, number]; meanV: number; meanS: number};
-  acting: {blinkEverySec: [number, number]; saccadeSec: number; faceBlendSec: number};
+  acting: {blinkEverySec: [number, number]; saccadeSec: number; faceBlendSec: number; /** v5: multiplier on the chance that a beat gets a visible gesture (Italian speakers use their hands more) */ gestureBoost?: number};
 }
 
 export const CHANNELS: Record<string, Channel> = {
   'night-toon': nightToon as unknown as Channel,
   reference: reference as unknown as Channel,
+  italiano: italiano as unknown as Channel,
 };
 export const DEFAULT_CHANNEL = 'night-toon';
-export const channelOf = (id?: string): Channel => CHANNELS[id ?? DEFAULT_CHANNEL] ?? CHANNELS[DEFAULT_CHANNEL];
+/** an unknown channel id used to fall back to the default SILENTLY (a typo in `channel` gave Bangla numerals to an Italian film) -> say so */
+export const channelOf = (id?: string): Channel => {
+  const c = CHANNELS[id ?? DEFAULT_CHANNEL];
+  if (!c) console.warn(`[channel] unknown channel "${id}" (have: ${Object.keys(CHANNELS).join(', ')}) — using ${DEFAULT_CHANNEL}`);
+  return c ?? CHANNELS[DEFAULT_CHANNEL];
+};
 
 const BN = '০১২৩৪৫৬৭৮৯';
 /** 0-9 -> ০-৯ when the channel asks for Bangla numerals */

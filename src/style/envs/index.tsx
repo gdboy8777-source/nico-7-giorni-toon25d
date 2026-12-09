@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import {Grade, DEFAULT_GRADE} from '../Post';
 import {LightFx} from '../characterCanvas';
 import {GlowPlane, Shaft, Dust} from '../fx';
-import {checkerTex, lockerTex, radialTex, vGradTex, windowTex} from '../textures';
+import {checkerTex, chalkTex, cobbleTex, facadeTex, lockerTex, radialTex, vGradTex, windowTex} from '../textures';
 import {useStage} from '../stageCtx';
 
 type V = [number, number, number];
@@ -179,6 +179,146 @@ const StageVoid: React.FC = () => (
   </group>
 );
 
+
+/* ===================== PIAZZA (ora blu: dusk square, ochre facades, festoni, bell tower) ===================== */
+const Cyl: React.FC<{p: V; r: [number, number]; h: number; c: string; seg?: number; unlit?: boolean}> = ({p, r, h, c, seg = 20, unlit}) => (
+  <mesh position={p}><cylinderGeometry args={[r[0], r[1], h, seg]} />{unlit ? <meshBasicMaterial color={c} toneMapped={false} /> : <meshLambertMaterial color={c} />}</mesh>
+);
+const Glow: React.FC<{p: V; s: number; c?: [number, number, number]; key2?: string}> = ({p, s, c = [255, 205, 130]}) => (
+  <sprite position={p} scale={[s, s, 1]}>
+    <spriteMaterial map={radialTex(`it-glow-${c.join('-')}`, [[0, `rgba(${c.join(',')},1)`], [0.28, `rgba(${c.join(',')},0.5)`], [1, `rgba(${c.join(',')},0)`]])} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+  </sprite>
+);
+const Piazza: React.FC = () => {
+  const stones = cobbleTex('piazza', '#6f6a94', 10); stones.wrapS = stones.wrapT = THREE.RepeatWrapping; stones.repeat.set(10, 10);
+  const sky = vGradTex('piazza-sky', [[0, '#2a2f66'], [0.55, '#5d4d86'], [0.85, '#c98a7c'], [1, '#f2b890']]);
+  const fOcher = facadeTex('ocher', '#b98f62', '#4c6a5a'), fRose = facadeTex('rose', '#b5736a', '#3f5a73'), fCream = facadeTex('cream', '#c9b48e', '#6a4a3e');
+  const strings = [[-5.5, -12], [-1.5, -12], [2.5, -12]];
+  return (
+    <group>
+      <hemisphereLight args={['#aeb0e6', '#3a3258', 1.9]} />
+      <directionalLight position={[-5, 7, 5]} intensity={0.7} color="#ffd9b8" />
+      <pointLight position={[0, 3.2, -4]} color="#ffcf9a" intensity={22} distance={14} decay={2} />
+      <Plane p={[0, 0, -8]} s={[60, 60]} rot={FLOOR} map={stones} />
+      <Plane p={[0, 12, -34]} s={[120, 44]} map={sky} unlit mul={1.0} />
+      {/* back row of palazzi */}
+      <Plane p={[-8, 3.3, -16]} s={[11, 6.6]} map={fOcher} />
+      <Plane p={[2.4, 3.9, -16.3]} s={[11, 7.8]} map={fRose} />
+      <Plane p={[12.6, 3.0, -16]} s={[11, 6]} map={fCream} />
+      {/* bell tower */}
+      <Box p={[6.5, 6, -19]} s={[2.6, 12, 2.6]} c="#a07a58" />
+      <Box p={[6.5, 11.4, -19]} s={[2.0, 1.4, 2.0]} c="#2a2540" />
+      <mesh position={[6.5, 13.4, -19]}><coneGeometry args={[1.7, 2.8, 4]} /><meshLambertMaterial color="#7a4a46" /></mesh>
+      {/* side buildings (receding) */}
+      <Plane p={[-9.5, 3.3, -6]} s={[24, 6.6]} rot={[0, Math.PI / 2, 0]} map={fCream} />
+      <Plane p={[9.5, 3.3, -6]} s={[24, 6.6]} rot={[0, -Math.PI / 2, 0]} map={fOcher} />
+      {/* fountain */}
+      <Cyl p={[0, 0.3, -11]} r={[1.7, 1.8]} h={0.6} c="#8d8aa8" />
+      <Cyl p={[0, 0.65, -11]} r={[1.5, 1.5]} h={0.12} c="#6d79b8" unlit />
+      <Cyl p={[0, 1.2, -11]} r={[0.16, 0.24]} h={1.2} c="#a8a4c0" />
+      <Cyl p={[0, 1.9, -11]} r={[0.7, 0.3]} h={0.14} c="#a8a4c0" />
+      {/* lampposts with gold bokeh */}
+      {[[-3.4, -5], [3.6, -7.5], [-3.6, -11], [3.2, -14]].map(([x, z], i) => (
+        <group key={i}>
+          <Cyl p={[x, 1.6, z]} r={[0.04, 0.06]} h={3.2} c="#1b1a2a" seg={8} />
+          <mesh position={[x, 3.3, z]}><sphereGeometry args={[0.2, 14, 14]} /><meshBasicMaterial color={new THREE.Color('#ffd89a').multiplyScalar(2.4)} toneMapped={false} /></mesh>
+          <Glow p={[x, 3.3, z]} s={1.6} />
+          <GlowPlane pos={[x, 0.03, z]} size={[4.5, 4.5]} color="#ffd9a8" opacity={0.2} />
+        </group>
+      ))}
+      {/* festoni: bulbs along a sagging line between the facades */}
+      {strings.map(([x0], k) => Array.from({length: 14}, (_, i) => {
+        const u = i / 13, x = -9 + k * 6.2 + u * 6.2 - 0.0, y = 4.9 - Math.sin(u * Math.PI) * 0.7 + k * 0.1;
+        return <group key={`${k}-${i}`} position={[x, y, -7.5 - k * 1.6]}><Glow p={[0, 0, 0]} s={0.55} c={i % 3 ? [255, 214, 140] : [255, 170, 120]} /></group>;
+      }))}
+      {/* café tables + parasols at the edges */}
+      {[[-4.6, -2.5], [4.7, -3.5], [-4.9, -7]].map(([x, z], i) => (
+        <group key={i}>
+          <Cyl p={[x, 0.72, z]} r={[0.42, 0.42]} h={0.05} c="#e6e0ef" />
+          <Cyl p={[x, 0.36, z]} r={[0.05, 0.05]} h={0.72} c="#26233a" seg={8} />
+          {[-0.65, 0.65].map((o) => <Box key={o} p={[x + o, 0.24, z]} s={[0.4, 0.48, 0.4]} c="#7b4a3a" />)}
+          <mesh position={[x, 2.4, z]}><coneGeometry args={[1.5, 0.5, 14]} /><meshLambertMaterial color={i % 2 ? '#a24b4b' : '#4b6aa2'} /></mesh>
+        </group>
+      ))}
+      <Dust box={[-8, 8, 0.4, 5, -14, 4]} count={110} size={0.045} vel={[0.012, 0.02, 0]} seed={21} />
+    </group>
+  );
+};
+
+/* ===================== CAFFÈ (bancone, espresso machine, bottle shelves, window onto the dusk piazza) ===================== */
+const Caffe: React.FC = () => {
+  const tile = checkerTex('caffe-floor', '#6a6585', '#4d4968', 8);
+  tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.repeat.set(9, 9);
+  const dusk = vGradTex('caffe-dusk', [[0, '#2b3070'], [0.6, '#5a4a88'], [1, '#d09a82']]);
+  const menu = chalkTex('caffe', ['CAFFÈ  1,20', 'CORNETTO  1,50', 'SPRITZ  4,00', 'GELATO']);
+  const bottles = ['#6aa05e', '#b0603a', '#d0b04a', '#7a5aa8', '#3a7a8a', '#b04a5a'];
+  return (
+    <group>
+      <hemisphereLight args={['#c4b8e0', '#41355a', 1.9]} />
+      <directionalLight position={[3, 5, 6]} intensity={0.55} color="#ffe2c4" />
+      <pointLight position={[0, 2.6, -1]} color="#ffcf98" intensity={26} distance={12} decay={2} />
+      <pointLight position={[-3, 2.4, -4]} color="#ffbf80" intensity={14} distance={9} decay={2} />
+      <Plane p={[0, 0, -4]} s={[16, 16]} rot={FLOOR} map={tile} />
+      <Plane p={[0, 3.5, -4]} s={[16, 16]} c="#3a2f4a" rot={[Math.PI / 2, 0, 0]} />
+      <Plane p={[0, 1.75, -8.4]} s={[16, 3.5]} c="#6a4a58" />
+      <Plane p={[-6, 1.75, -4]} s={[16, 3.5]} c="#5a4a68" rot={[0, Math.PI / 2, 0]} />
+      <Plane p={[6, 1.75, -4]} s={[16, 3.5]} c="#5a4a68" rot={[0, -Math.PI / 2, 0]} />
+      <Plane p={[0, 1.75, 4.2]} s={[16, 3.5]} c="#4a3c5a" />
+      {/* tiled wainscot */}
+      <Box p={[0, 0.55, -8.32]} s={[16, 1.1, 0.12]} c="#4f7a6a" />
+      {/* back bar: shelves of bottles + mirror glow */}
+      {[1.45, 1.95, 2.45].map((y, r) => (
+        <group key={y}>
+          <Box p={[0, y, -8.1]} s={[7, 0.06, 0.4]} c="#7a5236" />
+          {Array.from({length: 22}, (_, i) => <Box key={i} p={[-3.3 + i * 0.31, y + 0.21, -8.1]} s={[0.12, 0.34 + ((i * 7 + r) % 3) * 0.06, 0.12]} c={bottles[(i + r * 2) % bottles.length]} unlit mul={0.85} />)}
+        </group>
+      ))}
+      <Plane p={[0, 2.0, -8.3]} s={[7.4, 1.8]} c="#e8c898" unlit mul={0.28} />
+      <Plane p={[3.0, 2.3, -8.28]} s={[1.6, 1.2]} map={menu} unlit mul={0.8} />
+      {/* bancone */}
+      <Box p={[0, 0.5, -3.4]} s={[7.4, 1.0, 0.9]} c="#6a3f34" />
+      <Box p={[0, 1.03, -3.4]} s={[7.6, 0.08, 1.05]} c="#ddd8e8" />
+      <Box p={[0, 0.2, -2.9]} s={[7.2, 0.05, 0.06]} c="#c9a14a" unlit mul={0.8} />
+      {/* espresso machine */}
+      <group position={[-1.6, 1.07, -3.4]}>
+        <Box p={[0, 0.2, 0]} s={[1.0, 0.4, 0.5]} c="#c4c8d6" />
+        <Box p={[0, 0.46, 0]} s={[0.9, 0.12, 0.46]} c="#9aa0b4" />
+        <Box p={[-0.25, 0.08, 0.3]} s={[0.1, 0.1, 0.18]} c="#1b1a24" />
+        <Box p={[0.25, 0.08, 0.3]} s={[0.1, 0.1, 0.18]} c="#1b1a24" />
+      </group>
+      {[0.6, 1.4, 2.3].map((x, i) => <Cyl key={i} p={[x, 1.12, -3.3]} r={[0.06, 0.05]} h={0.1} c="#efe9f5" seg={10} />)}
+      {/* stools */}
+      {[-2.6, -0.9, 0.9, 2.6].map((x, i) => (
+        <group key={i}>
+          <Cyl p={[x, 0.7, -2.45]} r={[0.2, 0.2]} h={0.07} c="#a24b4b" />
+          <Cyl p={[x, 0.35, -2.45]} r={[0.03, 0.03]} h={0.7} c="#26233a" seg={8} />
+        </group>
+      ))}
+      {/* marble tables */}
+      {[[-4.4, -1], [4.4, -1.5], [-4.5, -5.5]].map(([x, z], i) => (
+        <group key={i}>
+          <Cyl p={[x, 0.74, z]} r={[0.38, 0.38]} h={0.04} c="#e9e4f0" />
+          <Cyl p={[x, 0.37, z]} r={[0.04, 0.04]} h={0.74} c="#2b2740" seg={8} />
+          <Box p={[x - 0.6, 0.22, z]} s={[0.36, 0.44, 0.36]} c="#7b4a3a" /><Box p={[x + 0.6, 0.22, z]} s={[0.36, 0.44, 0.36]} c="#7b4a3a" />
+        </group>
+      ))}
+      {/* window onto the piazza (left wall) */}
+      <Plane p={[-5.95, 1.7, -2.5]} s={[4.4, 2.1]} rot={[0, Math.PI / 2, 0]} map={dusk} unlit mul={0.95} />
+      {[-4.7, -3.6, -2.5, -1.4, -0.3].map((z) => <Box key={z} p={[-5.9, 1.7, z]} s={[0.06, 2.1, 0.07]} c="#2a2236" />)}
+      <Box p={[-5.9, 2.72, -2.5]} s={[0.06, 0.07, 4.5]} c="#2a2236" /><Box p={[-5.9, 1.7, -2.5]} s={[0.06, 0.06, 4.5]} c="#2a2236" /><Box p={[-5.9, 0.68, -2.5]} s={[0.06, 0.07, 4.5]} c="#2a2236" />
+      {/* pendant lamps */}
+      {[[-2.4, -1.5], [0.2, -2.2], [2.6, -1.4], [-3.6, -5.4]].map(([x, z], i) => (
+        <group key={i}>
+          <Lamp p={[x, 2.7, z]} r={0.3} />
+          <Glow p={[x, 2.6, z]} s={1.3} />
+        </group>
+      ))}
+      <GlowPlane pos={[0, 0.02, -2]} size={[10, 7]} color="#ffd8a8" opacity={0.18} />
+      <Dust box={[-5, 5, 0.4, 3.2, -8, 3]} count={70} size={0.04} vel={[0.008, 0.02, 0]} seed={31} />
+    </group>
+  );
+};
+
 /* ===================== registry ===================== */
 export interface EnvDef {
   C: React.FC;
@@ -212,6 +352,19 @@ export const ENVS = {
     grade: {tint: [1.0, 0.94, 0.9] as [number, number, number], lift: [0.02, 0.012, 0.012] as [number, number, number], vignette: 0.75, bloom: 0.7},
     light: {rim: 0.45, shade: '#1c1220', shadeAmt: 0.45, lightDir: 0},
     tint: '#ffe9d0',
+  },
+  /* v5 Italian sets (palette stays inside the reference band: dim violet dusk key + warm amber accents) */
+  caffe: {
+    C: Caffe, bg: '#41355a', fog: ['#4a3d66', 8, 26],
+    grade: {tint: [1.01, 0.96, 1.0] as [number, number, number], vignette: 0.64, exposure: 0.74, contrast: 1.1, saturation: 0.92, bloom: 0.62},
+    light: {rim: 0.58, shade: '#1a1238', shadeAmt: 0.26, lightDir: 1},
+    tint: '#fff2e4',
+  },
+  piazza: {
+    C: Piazza, bg: '#4a4478', fog: ['#524a82', 10, 40],
+    grade: {tint: [0.98, 0.96, 1.03] as [number, number, number], vignette: 0.66, exposure: 0.74, contrast: 1.1, saturation: 0.9, bloom: 0.7},
+    light: {rim: 0.6, shade: '#14143a', shadeAmt: 0.28, lightDir: -1},
+    tint: '#f6f0ff',
   },
 } satisfies Record<string, EnvDef>;
 export type EnvName = keyof typeof ENVS;
