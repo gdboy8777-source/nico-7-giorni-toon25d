@@ -6,6 +6,11 @@ The original is **2-D hand-inked sprites standing inside real 3-D sets, filmed w
 
 ![preview](docs/preview/contact.jpg)
 
+> **v14 (animator audit 14).** Wide shots now have **blocking** (principals walk in and meet instead of standing like statues), **extras can no longer occlude the hero** (`clearFront`), beard no longer reads as a face-mask, moustache no longer hides the mouth, eye-roll really ends *up*, a **home set `cucina`** (steam, swaying pots, daylight window key), **8 faces** (chefkiss, scandalized, triumphant, skeptical, sheepish, wistful, grumpy, ecstatic), **9 cast**, demo `Episode-it-v14` (`npm run stills:v14`), palette gate fixed (5/5 PASS). **[docs/AUDIT_V14.md](docs/AUDIT_V14.md)**
+>
+> ![v14 cucina](docs/preview/v14_cucina.jpg)
+> ![v14 cast + faces](docs/preview/v14_cast_faces.jpg)
+
 > **v13 (animator audit 13).** Talking mouths keep the emotion (smile-talk ≠ "o"), warm inner rim light (dead `rim` field revived), foot-plant walk (distance-driven, direction-aware), **sit pose + bench seating**, `declump` (no heads inside bodies), emotion lint (a bad `emo` used to crash the renderer), **set `enoteca`**, **6 new faces** (passionate, offended, tipsy, pensive, flirty, nostalgic), demo `Episode-it-v13` (`npm run stills:v13`). **[docs/AUDIT_V13.md](docs/AUDIT_V13.md)**
 >
 > ![v13 before](docs/preview/v13_before_wide.jpg) ![v13 after](docs/preview/v13_after_wide.jpg)

@@ -22,7 +22,9 @@ export type Emotion = 'neutral' | 'happy' | 'smug' | 'shy' | 'worried' | 'surpri
   /** v12 */
   | 'eyeroll' | 'panic' | 'starstruck' | 'cringe' | 'mischief' | 'freezing' | 'heroic' | 'blissful'
   /** v13 */
-  | 'passionate' | 'offended' | 'tipsy' | 'pensive' | 'flirty' | 'nostalgic';
+  | 'passionate' | 'offended' | 'tipsy' | 'pensive' | 'flirty' | 'nostalgic'
+  /** v14 */
+  | 'chefkiss' | 'scandalized' | 'triumphant' | 'skeptical' | 'sheepish' | 'wistful' | 'grumpy' | 'ecstatic';
 export type Reaction = 'nod' | 'shake' | 'gasp' | 'tilt' | 'none';
 export type Gaze = 'partner' | 'camera' | 'away' | 'down';
 
@@ -37,6 +39,7 @@ export const EMOTION_FACE: Record<Emotion, Face> = {
   giggle: 'giggle', dreamy: 'dreamy', yum: 'yum', whistle: 'whistle',
   eyeroll: 'eyeroll', panic: 'panic', starstruck: 'starstruck', cringe: 'cringe', mischief: 'mischief', freezing: 'freezing', heroic: 'heroic', blissful: 'blissful',
   passionate: 'passionate', offended: 'offended', tipsy: 'tipsy', pensive: 'pensive', flirty: 'flirty', nostalgic: 'nostalgic',
+  chefkiss: 'chefkiss', scandalized: 'scandalized', triumphant: 'triumphant', skeptical: 'skeptical', sheepish: 'sheepish', wistful: 'wistful', grumpy: 'grumpy', ecstatic: 'ecstatic',
 };
 
 export interface Personality {
@@ -152,6 +155,16 @@ const FLIRTY = tok('bellissim\\w*|tesoro|stasera|fascino|incantevole|flirt\\w*|g
 const NOSTALGIC = tok('una volta|ricordi|ricordo|ai miei tempi|nostalgi\\w*|quando ero|remember when');
 const BLISSFUL = tok('beato|beata|paradiso|felicità|pace|rilassa\\w*|bliss|heaven|so peaceful');
 
+// v14 cues (Italian + English)
+const CHEFKISS = tok('perfetto|perfetta|magnifico|magnifica|bravissim\\w*|chef kiss|ottimo lavoro');
+const SCANDALIZED = tok('non è possibile|non ci credo|incredibile|inaudito|scandalizzat\\w*|unbelievable|outrageous');
+const TRIUMPHANT = tok("ce l.abbiamo fatta|ho vinto|trionf\\w*|finalmente|we did it|i won");
+const SKEPTICAL = tok('davvero|ne sei sicur\\w*|non mi convince|dubito|really|are you sure');
+const SHEEPISH = tok('scusa|scusami|perdonami|mi dispiace|ops|oops|sorry|my bad');
+const WISTFUL = tok('mi manca|mi mancano|mancava|peccato|era bello|i miss');
+const GRUMPY = tok('brontol\\w*|mannaggia|accidenti|che seccatura|ma va|grumpy|ugh');
+const ECSTATIC = tok('che gioia|non sto nella pelle|fantastic\\w*|ecstatic|yay|evviva');
+
 /** cheap keyword inference — only used when the author gave no `emo`. Author intent always wins. */
 export function inferEmotion(text = ''): Emotion | undefined {
   if (!text) return undefined;
@@ -165,6 +178,14 @@ export function inferEmotion(text = ''): Emotion | undefined {
   if (HEROIC.test(text)) return 'heroic';
   if (STARSTRUCK.test(text)) return 'starstruck';
   if (BLISSFUL.test(text)) return 'blissful';
+  if (ECSTATIC.test(text)) return 'ecstatic';
+  if (TRIUMPHANT.test(text)) return 'triumphant';
+  if (SCANDALIZED.test(text)) return 'scandalized';
+  if (SHEEPISH.test(text)) return 'sheepish';
+  if (WISTFUL.test(text)) return 'wistful';
+  if (GRUMPY.test(text)) return 'grumpy';
+  if (CHEFKISS.test(text)) return 'chefkiss';
+  if (SKEPTICAL.test(text)) return 'skeptical';
   if (OFFENDED.test(text)) return 'offended';
   if (PASSIONATE.test(text)) return 'passionate';
   if (TIPSY.test(text)) return 'tipsy';
@@ -291,7 +312,8 @@ export function act(look: string, inp: ActingInput, dur: number, seed: number, r
       jealous: 'pout', tired: 'sleep', hungry: 'smile', scheming: 'smug', determined: 'smirk', joycry: 'smile', nervous: 'worried', gasp: 'surprise', gloom: 'sad',
       cheeky: 'smile', kiss: 'love', awkward: 'neutral', stunned: 'surprise', rage: 'angry', sob: 'cry', puppy: 'sad', evil: 'smug', suspicious: 'neutral', giggle: 'smile', dreamy: 'smile', yum: 'smile', whistle: 'smirk',
       eyeroll: 'bored', panic: 'worried', starstruck: 'smile', cringe: 'awkward', mischief: 'smirk', freezing: 'sad', heroic: 'smirk', blissful: 'smile',
-      passionate: 'excited', offended: 'worried', tipsy: 'smile', pensive: 'curious', flirty: 'shy', nostalgic: 'smile'};
+      passionate: 'excited', offended: 'worried', tipsy: 'smile', pensive: 'curious', flirty: 'shy', nostalgic: 'smile',
+      chefkiss: 'smile', scandalized: 'worried', triumphant: 'smile', skeptical: 'neutral', sheepish: 'shy', wistful: 'smile', grumpy: 'bored', ecstatic: 'smile'};
     faceKeys.push([dur * (0.55 + r() * 0.15), drift[target] ?? target]);
   }
   if (!emo && !inp.face && /!/.test(text) && dur > 1.6) faceKeys.splice(1, 0, [0.12, 'surprise'], [0.57, 'neutral']);

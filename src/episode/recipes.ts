@@ -238,9 +238,31 @@ export function seatOnBenches(env: string, actors: ActorSpec[]): ActorSpec[] {
   });
 }
 
+/**
+ * v14 (blocking B4): an extra standing NEARER the lens than the principals becomes a huge blurry blob in front of the face (v14 first render: a blue-beanie
+ * extra at z 2.4 filled half the OTS frame, a top-hat extra covered the hero in the wide). In every non-wide framing extras now stay >= 0.8 m BEHIND the
+ * nearest principal; wides keep only the lateral rule (never within 1.1 m of a principal's x while in front of it). Principals / walkers / orb people never move.
+ */
+export function clearFront(framing: string, actors: ActorSpec[]): ActorSpec[] {
+  const pr = actors.filter((a) => !isExtra(a) && !a.walk);
+  if (!pr.length) return actors;
+  const minZ = Math.min(...pr.map((a) => a.at[1]));
+  let k = 0;
+  return actors.map((a) => {
+    if (!isExtra(a)) return a;
+    const front = a.at[1] > minZ - 0.4;
+    if (!front) return a;
+    if (framing === 'wide' || framing === 'orbs') {
+      const near = pr.find((p) => Math.abs(p.at[0] - a.at[0]) < 1.1 && a.at[1] > p.at[1]);
+      return near ? {...a, at: [a.at[0], near.at[1] - 0.9 - 0.25 * (k++ % 3)] as [number, number]} : a;
+    }
+    return {...a, at: [a.at[0], minZ - 0.8 - 0.3 * (k++ % 3)] as [number, number]};
+  });
+}
+
 export function compileBeat(b: Beat, i: number, ctx: CompileCtx = {}): CompiledShot {
   const shot0 = compileShot(b, i, ctx);
-  const shot = shot0.actors ? {...shot0, actors: declump(seatOnBenches(String(b.env), shot0.actors))} : shot0;
+  const shot = shot0.actors ? {...shot0, actors: declump(seatOnBenches(String(b.env), clearFront(String(b.framing), shot0.actors)))} : shot0;
   const seed = b.seed ?? 100 + i * 7;
   const walks = (shot.actors ?? []).some((a) => a.walk); // walking shots keep the authored push (the walkers define the move)
   const cam = walks || b.cam === 'push' ? shot.cam : moveVariant(shot.cam, i, seed, shot.dur);
@@ -346,10 +368,10 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
   }
 
   /* ------------------------------------------------------------------ Italian sets: caffè · piazza · vicolo (v5/v6) + trattoria · mercato · stazione (v7) */
-  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione' || b.env === 'canale' || b.env === 'gelateria' || b.env === 'pizzeria' || b.env === 'terrazza' || b.env === 'lungomare' || b.env === 'enoteca') {
+  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione' || b.env === 'canale' || b.env === 'gelateria' || b.env === 'pizzeria' || b.env === 'terrazza' || b.env === 'lungomare' || b.env === 'enoteca' || b.env === 'cucina') {
     const cf = b.env === 'caffe', vi = b.env === 'vicolo', tr = b.env === 'trattoria', me = b.env === 'mercato', stz = b.env === 'stazione';
     // v8 sets: each carries its own staging numbers (all positions verified inside the set bounds)
-    const ca = b.env === 'canale', ge = b.env === 'gelateria', pz = b.env === 'pizzeria', te = b.env === 'terrazza', lm = b.env === 'lungomare', en = b.env === 'enoteca';
+    const ca = b.env === 'canale', ge = b.env === 'gelateria', pz = b.env === 'pizzeria', te = b.env === 'terrazza', lm = b.env === 'lungomare', en = b.env === 'enoteca', cu = b.env === 'cucina';
     const ov = ca ? {
       centers: [[-4.8, -1.0], [4.6, 1.0], [-2.6, 2.6], [2.4, -0.2]] as Array<[number, number]>, wb: [-5, 5] as [number, number], wz: [-0.9, -0.2],
       wide: {pos: [1.0 * side, 2.1, 6.4], look: [0, 1.3, -6], fov: 40} as CamKey, orb: {pos: [0, 1.7, 5.4], look: [0, 1.5, -6], fov: 38} as CamKey,
@@ -371,8 +393,12 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
       // v13 enoteca: room x +-6, z -6.6 .. 6.5, ceiling 3.6; counter at z -3.7 (x 0.2..4.6), candle table (-3, -0.8): groups avoid both
       centers: [[-3.8, 2.4], [3.6, 1.0], [-1.0, -2.6], [0.4, -5.2]] as Array<[number, number]>, wb: [-3.5, 3.5] as [number, number], wz: [0.6, 1.8],
       wide: {pos: [1.0 * side, 1.9, 5.2], look: [0, 1.3, -4.5], fov: 46} as CamKey, orb: {pos: [0, 1.7, 4.6], look: [0, 1.4, -4.5], fov: 44} as CamKey,
+    } : cu ? {
+      // v14 cucina: room x +-5.1, z -6.1 .. 5.6, ceiling 3.4; table (1.2,-1.4) 2.7 x 1.1, stove (-3.2,-5.55): groups keep to the open floor
+      centers: [[-3.6, 0.6], [3.8, 0.8], [-3.4, -2.4], [0.2, -4.4]] as Array<[number, number]>, wb: [-3.4, 3.4] as [number, number], wz: [0.2, 0.8],
+      wide: {pos: [1.0 * side, 1.9, 4.6], look: [0, 1.3, -4], fov: 46} as CamKey, orb: {pos: [0, 1.7, 4.6], look: [0, 1.4, -4], fov: 44} as CamKey,
     } : null;
-    const interior = cf || tr || ge || pz || en;
+    const interior = cf || tr || ge || pz || en || cu;
     // conversation groups, staggered in depth — never one line of identical scale
     const centers: Array<[number, number]> = ov ? ov.centers : cf
       ? [[-3.7, -1.6], [3.5, -2.2], [-2.0, -2.6], [1.6, -1.5]]
@@ -385,7 +411,8 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
     const walkBounds: [number, number] = ov ? ov.wb : stz ? [-3.2, 2.2] : me ? [-2.3, 2.3] : cf ? [-3.5, 3.5] : tr ? [-3, 3] : [-5, 5];
     const walkZ: number[] = ov ? ov.wz : cf ? [-3.4, -4.6] : tr ? [-3.2, -6] : me ? [-3.4, -7] : stz ? [-4, -8] : [-4, -8];
     const ambient = (n: number) => (vi ? walkers(seed, n, 'z', [-9, -3.2], [-1.6, 1.6]) : walkers(seed, n, 'x', walkZ, walkBounds));
-    const bg = (n: number) => [...groups(seed, centers.slice(0, Math.max(1, Math.ceil(n / 2.3))), {y: undefined, legs: true}), ...ambient(n > 5 ? 2 : 1)];
+    // v14 (S2): a HOME kitchen is not a plaza -- at most one family group of 2-3, no passers-by
+    const bg = (n: number) => cu ? groups(seed, centers.slice(2, 3), {y: undefined, legs: true}).slice(0, 2) : [...groups(seed, centers.slice(0, Math.max(1, Math.ceil(n / 2.3))), {y: undefined, legs: true}), ...ambient(n > 5 ? 2 : 1)];
     const baristaIn = cf && !b.cast.includes('itBarista'); // v6: no second barista behind the one the beat already staged
     const barista: ActorSpec[] = baristaIn ? [{look: 'itBarista', at: [1.5 + (i % 2) * 0.7, -4.35] as [number, number], res: 0.5, seed: seed + 9, face: 'neutral' as const, lookX: -0.3 * side, blinks: undefined}] : [];
     const fz = -0.9;
@@ -417,7 +444,16 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
       case 'wide': {
         const a = wideCam();
         return {...base, ...whip, cam: {a, b: pushed(a, push * 1.2), handheld: 0.4, dof: 10, focus: [{t: 0, p: [0, 1.1, -4]}]},
-          actors: [subjActor([-0.95, vi ? -0.2 : -1.1], {y: undefined, legs: true, facing: 0.7, ...lookBias(A0, 0.35)}), mateActor([0.95, vi ? -2.0 : -2.8], {y: undefined, legs: true, facing: -0.7, ...lookBias(A1, -0.35)}), ...barista, ...bg(cf ? 4 : te ? 5 : 9)]};
+          // v14 (blocking B3): the two principals used to be PLACED standing in a wide (statues). They now WALK IN from opposite sides and meet (v13 foot-plant walk),
+          // so a wide shot has a story beat of its own. Short beats (< 2.4 s) keep the static stance. Entrances stay inside +-2.9 m: valid for every set.
+          actors: (() => {
+            const zs = vi ? -0.2 : -1.1, zm = vi ? -2.0 : -2.8, enter = dur >= 2.4, e1 = Math.min(2.0, dur * 0.55);
+            return [
+              enter ? subjActor([-2.9, zs], {y: undefined, legs: true, facing: 0.7, walk: {to: [-0.95, zs], t0: 0, t1: e1}, ...lookBias(A0, 0.35)}) : subjActor([-0.95, zs], {y: undefined, legs: true, facing: 0.7, ...lookBias(A0, 0.35)}),
+              enter ? mateActor([2.9, zm], {y: undefined, legs: true, facing: -0.7, walk: {to: [0.95, zm], t0: 0.35, t1: e1 + 0.35}, ...lookBias(A1, -0.35)}) : mateActor([0.95, zm], {y: undefined, legs: true, facing: -0.7, ...lookBias(A1, -0.35)}),
+              ...barista, ...bg(cf ? 4 : te ? 5 : 9),
+            ];
+          })()};
       }
       case 'orbs': {
         const a = orbCam();

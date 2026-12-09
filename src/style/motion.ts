@@ -71,6 +71,15 @@ export function emoMotion(face: Face, since: number, t: number, seed: number): E
     case 'pensive': { const k = clamp(u / 0.5); return {dx: 0, dy: 0, rz: 0.03 * k + Math.sin(t * 0.9 + ph) * 0.006, sx: 1, sy: 1}; }
     case 'flirty': { const k = clamp(u / 0.35); return {dx: Math.sin(t * 2 + ph) * 0.006, dy: 0, rz: -0.035 * k, sx: 1, sy: 1}; }
     case 'nostalgic': return {dx: Math.sin(t * 0.6 + ph) * 0.01, dy: 0, rz: Math.sin(t * 0.6 + ph) * 0.018, sx: 1, sy: 1};
+    // v14
+    case 'chefkiss': { const k = Math.sin(Math.PI * clamp(u / 0.6)); return {dx: 0, dy: k * 0.012, rz: -0.045 * k, sx: 1 - 0.01 * k, sy: 1 + 0.03 * k}; }
+    case 'scandalized': { const h = hop(u, 0.06); const rc = clamp(u / 0.2); return {dx: -0.02 * rc + Math.sin(t * 40 + ph) * 0.003, dy: h.dy, rz: 0.05 * rc, sx: h.sx, sy: h.sy}; } // recoils BACK, then trembles
+    case 'triumphant': { const h = hop(u, 0.11); return {dx: 0, dy: h.dy + Math.abs(Math.sin(t * 3 + ph)) * 0.004, rz: Math.sin(t * 1.5 + ph) * 0.01, sx: h.sx, sy: h.sy + 0.02 * clamp(u / 0.4)}; }
+    case 'skeptical': { const k = clamp(u / 0.4); return {dx: 0, dy: 0, rz: -0.045 * k, sx: 1, sy: 1 - 0.006 * k}; }
+    case 'sheepish': { const k = clamp(u / 0.4); return {dx: Math.sin(t * 2.2 + ph) * 0.008, dy: -0.006 * k, rz: 0.04 * k, sx: 1 + 0.01 * k, sy: 1 - 0.03 * k}; } // shrinks into the shoulders
+    case 'wistful': return {dx: Math.sin(t * 0.5 + ph) * 0.008, dy: Math.sin(t * 1.0 + ph) * 0.004 - 0.004, rz: Math.sin(t * 0.5 + ph) * 0.02 + 0.015, sx: 1, sy: 1 - 0.01};
+    case 'grumpy': { const k = clamp(u / 0.3); return {dx: Math.sin(t * 9 + ph) * 0.003 * k, dy: -0.004 * k, rz: Math.sin(t * 4.5 + ph) * 0.012, sx: 1 + 0.02 * k, sy: 1 - 0.02 * k}; }
+    case 'ecstatic': { const j = Math.abs(Math.sin(t * 9 + ph)); const h = hop(u, 0.1); return {dx: Math.sin(t * 4.5 + ph) * 0.01, dy: h.dy + j * 0.022, rz: Math.sin(t * 4.5 + ph) * 0.03, sx: h.sx - j * 0.01, sy: h.sy + j * 0.02}; }
     default: return ID;
   }
 }

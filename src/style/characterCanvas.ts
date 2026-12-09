@@ -29,7 +29,9 @@ export type Face = 'neutral' | 'smirk' | 'sly' | 'smile' | 'laugh' | 'surprise' 
   /** v12 faces: eye-roll, panic, star-struck, cringe, mischief, freezing, heroic, blissful (each its own eyes/brows/mouth/FX + body motion + cue) */
   | 'eyeroll' | 'panic' | 'starstruck' | 'cringe' | 'mischief' | 'freezing' | 'heroic' | 'blissful'
   /** v13 faces: Italian-flavoured acting range */
-  | 'passionate' | 'offended' | 'tipsy' | 'pensive' | 'flirty' | 'nostalgic';
+  | 'passionate' | 'offended' | 'tipsy' | 'pensive' | 'flirty' | 'nostalgic'
+  /** v14 faces */
+  | 'chefkiss' | 'scandalized' | 'triumphant' | 'skeptical' | 'sheepish' | 'wistful' | 'grumpy' | 'ecstatic';
 export type Arms = 'rest' | 'wave' | 'cross' | 'hold' | 'point' | 'hip' | 'up'
   /** v5 Italian gesture vocabulary: mano a borsa (pinched hand raised), open-palms shrug, hand on heart */
   | 'purse' | 'shrug' | 'heart'
@@ -134,7 +136,7 @@ export const LOOKS: Record<string, Look> = {
   itGelataio: {hair: 'swoop', hairColor: '#2a1a1e', top: 'shirt', topColor: '#f7e3ea', pants: '#3a3a52', apron: '#8fd0c8', hat: 'beanie', hatColor: '#8fd0c8', mustache: '#2a1a1e', prop: 'gelato'},
   itFornaio: {hair: 'none', hairColor: '#cfcbd9', top: 'shirt', topColor: '#f6f3fc', pants: '#3a3340', apron: '#d9c9a8', hat: 'chef', hatColor: '#f6f3fc', mustache: '#cfcbd9', prop: 'baguette'},
   itPoeta: {hair: 'spiky', hairColor: '#2a2030', top: 'sweater', topColor: '#4a3f6e', pants: '#2a2f45', scarf: '#c4443f', beard: '#2a2030', glasses: true, prop: 'newspaper'},
-  itBimba: {hair: 'bun', hairColor: '#2a1a1e', top: 'cardigan', topColor: '#e8667a', inner: '#f2efe8', pants: '#3d5e93', female: true, blush: true, freckles: true, size: 0.72, prop: 'balloon'},
+  itBimba: {hair: 'bun', hairColor: '#2a1a1e', top: 'cardigan', topColor: '#e8667a', inner: '#f2efe8', pants: '#3d5e93', female: true, blush: true, freckles: true, size: 0.72},
   itClienteCaffe: {hair: 'swoop', hairColor: '#3a2318', top: 'jacket', topColor: '#7a5a3a', inner: '#e8e0d8', pants: '#2c3350', beard: '#3a2318', prop: 'espresso'},
   itPizzaMan: {hair: 'none', hairColor: '#241a20', top: 'shirt', topColor: '#f4f1fa', pants: '#2a2630', apron: '#b0443a', hat: 'chef', hatColor: '#f6f3fc', mustache: '#241a20', prop: 'pizza'},
   itSignoraFiore: {hair: 'bob', hairColor: '#cfc3b0', top: 'cardigan', topColor: '#c46a82', inner: '#f2efe8', pants: '#2f2a3d', female: true, blush: true, prop: 'flower'},
@@ -162,6 +164,16 @@ export const LOOKS: Record<string, Look> = {
   itVigileUrbano: {hair: 'none', hairColor: '#3a2318', top: 'jacket', topColor: '#2f4a7a', inner: '#f2eee6', pants: '#232a45', hat: 'cop', hatColor: '#f2eee6', mustache: '#3a2318'},
   itAdolescente: {hair: 'spiky', hairColor: '#d4562e', top: 'hoodie', topColor: '#7a62c8', pants: '#2a2f45', backpack: true, freckles: true, skin: '#dccdbf'},
   itFotografa: {hair: 'long', hairColor: '#2a1a1e', top: 'jacket', topColor: '#4a6a5a', inner: '#efe6d2', pants: '#34405e', female: true, blush: true, glasses: true, prop: 'camera'},
+  /* v14 cast: the people an Italian street actually has (nun, priest, widow in black headscarf, tailor, nonna with a bun, chef, kid, biker, tourist) */
+  itNonnaCuoca: {hair: 'bun', hairColor: '#d8d4e4', top: 'cardigan', topColor: '#a8506a', inner: '#efe6d2', pants: '#3a3340', female: true, blush: true, glasses: true, apron: '#f2eee6'},
+  itChefStellato: {hair: 'none', hairColor: '#2a1a1e', top: 'jacket', topColor: '#f6f3fc', pants: '#2a2f45', hat: 'chef', hatColor: '#f6f3fc', scarf: '#2a3f7a', mustache: '#2a1a1e', size: 1.03},
+  itBambina: {hair: 'bob', hairColor: '#4a2a22', top: 'sweater', topColor: '#e0607a', pants: '#4468a0', female: true, blush: true, freckles: true, size: 0.72},
+  itVedova: {hair: 'hijab', hairColor: '#1f1b2a', top: 'cardigan', topColor: '#2a2a38', inner: '#cfcbd9', pants: '#2a2630', female: true, glasses: true},
+  itSuoraMadre: {hair: 'hijab', hairColor: '#1f1b2a', top: 'cassock', topColor: '#1f1b2a', inner: '#f6f3fc', pants: '#1f1b2a', female: true, blush: true},
+  itDonPeppe: {hair: 'none', hairColor: '#cfcbd9', top: 'cassock', topColor: '#1d1a26', inner: '#f6f3fc', pants: '#1d1a26', glasses: true},
+  itBikerBarbuto: {hair: 'spiky', hairColor: '#2a1a1e', top: 'jacket', topColor: '#2a2a34', inner: '#c4443f', pants: '#232637', hat: 'helmet', hatColor: '#c4443f', beard: '#2a1a1e'},
+  itTuristaHawaii: {hair: 'swoop', hairColor: '#8a6a3a', top: 'shirt', topColor: '#e8a04a', pants: '#8aa0b8', hat: 'sun', hatColor: '#e8dcb8', sunglasses: true, backpack: true, prop: 'camera'},
+  itSarta: {hair: 'bob', hairColor: '#3a2a3a', top: 'vest', topColor: '#6a4a7a', inner: '#f2efe8', pants: '#2a2f45', female: true, glasses: true, scarf: '#e8c04a', pencil: true},
   itSindaco: {hair: 'none', hairColor: '#cfc3b0', top: 'vest', topColor: '#7b3f55', inner: '#f2efe8', pants: '#2f2a3d', hat: 'tophat', hatColor: '#2a2630', mustache: '#cfc3b0', bowtie: '#2f8a4a', scarf: '#2f8a4a', skin: '#ecdfd2', size: 1.04},
   bnApu: {hair: 'bun', hairColor: '#241d2e', top: 'jacket', topColor: '#a03e66', inner: '#e8e0d8', pants: '#2d3b55', female: true, blush: true},
 };
@@ -514,6 +526,15 @@ const FACES: Record<Face, Ex> = {
   pensive: {lid: 0.8, browY: -9, tilt: -0.2, browR: -14, mouth: 'flat', eyes: 'side', fx: ['question']},                       // "Mah… chissà"
   flirty: {lid: 0.55, browY: -6, tilt: 0.1, mouth: 'smirk', wink: 1, flush: 0.55, fx: ['hearts']},
   nostalgic: {lid: 0.4, browY: -5, tilt: -0.3, mouth: 'smile', eyes: 'side', flush: 0.35, fx: ['petals']},
+  /** v14 */
+  chefkiss: {lid: 0, browY: -8, tilt: -0.15, mouth: 'kiss', closed: 'up', flush: 0.6, fx: ['sparkles', 'hearts']},               // "Perfetto!" fingertips-to-lips
+  scandalized: {lid: 1.2, browY: -22, tilt: -0.25, browR: -8, mouth: 'o', eyes: 'tiny', sweat: true, flush: 0.2, fx: ['exclaim', 'shock']},
+  triumphant: {lid: 0, browY: -11, tilt: 0.22, mouth: 'grin', closed: 'up', flush: 0.35, fx: ['sparkles', 'glint']},
+  skeptical: {lid: 0.68, browY: 2, tilt: 0.12, browR: -22, mouth: 'lopsided', eyes: 'side'},                                     // one brow up, "davvero?"
+  sheepish: {lid: 0.8, browY: -9, tilt: -0.38, mouth: 'wavy', sweat: true, flush: 0.75, fx: ['sweatdrop']},                      // "scusa..."
+  wistful: {lid: 0.5, browY: -8, tilt: -0.42, mouth: 'smile', tears: true, flush: 0.3, eyes: 'side'},                           // bittersweet: smiling AND wet-eyed
+  grumpy: {lid: 0.45, browY: 3, tilt: 0.52, mouth: 'frown', vein: true, fx: ['bags']},
+  ecstatic: {lid: 0, browY: -13, tilt: -0.1, mouth: 'laugh', closed: 'up', tears: true, flush: 0.85, fx: ['sparkles', 'hearts']},
   whistle: {lid: 0.7, browY: -3, tilt: -0.05, mouth: 'kiss', eyes: 'side', fx: ['notes']},
 };
 // sleeping / singing get their own comic marks
@@ -915,7 +936,8 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         const bn = look.beard.startsWith('#') ? parseInt(look.beard.slice(1), 16) : 0x444444;
         const lum = (((bn >> 16) & 255) * 0.3 + ((bn >> 8) & 255) * 0.59 + (bn & 255) * 0.11) / 255;
         // light (grey/white) beards wrap the mouth fully like a real beard; dark stubble keeps a mouth window so the ink mouth stays readable
-        const ty = lum > 0.55 ? [312, 306, 310, 306, 312] : [338, 350, 344, 350, 338];
+        // v14 (B1): the light-beard branch ([312,306,...]) put the beard's top edge THROUGH the mouth -> the ink mouth floated on a grey face-mask. Both now keep the mouth window; light beards only start a hair higher.
+        const ty = lum > 0.55 ? [330, 342, 346, 342, 330] : [338, 350, 344, 350, 338];
         shape(ctx, polyPts([[198, 296], [212, 366], [256, 406], [320, 424], [384, 406], [428, 366], [442, 296], [424, ty[0]], [376, ty[1]], [320, ty[2]], [264, ty[3]], [216, ty[4]]], 3), look.beard, sd + 60, bt, 7, 1.2);
       }
     }
@@ -1141,7 +1163,7 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         else if (ex.eyes === 'blank') { ctx.fillStyle = '#fbfaff'; ctx.beginPath(); ctx.ellipse(ex0, cy, 24, 27, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = INK; }
         else if (ex.eyes === 'puppy') { const sh = Math.sin(frame * 0.18 + side) * 1.5; ctx.beginPath(); ctx.ellipse(ex0, cy + 2, 17, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.beginPath(); ctx.arc(ex0 + 6 + sh, cy - 7, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(ex0 - 6, cy + 9 + sh, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = INK; }
         else if (ex.eyes === 'roll') { // v12 eye-roll: the pupil circles up and over once (0.9 s), then stays high
-          const ph = clamp((s.since ?? 9) / 0.9), an = Math.PI * 0.62 + ph * Math.PI * 1.38;
+          const ph0 = clamp((s.since ?? 9) / 0.9), ph = ph0 * ph0 * (3 - 2 * ph0), an = Math.PI * 0.75 + ph * Math.PI; // v14 (A1): old end angle was 2pi = pupil parked on the RIGHT edge, the doc said 'stays high'. Now down-left -> left -> UP and stays up-right.
           ctx.fillStyle = '#fbfaff'; ctx.beginPath(); ctx.ellipse(ex0, cy, 19, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 5; ctx.stroke();
           ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(ex0 + Math.cos(an) * 8, cy + Math.sin(an) * 8, 7.5, 0, Math.PI * 2); ctx.fill();
           ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 24, cy - 10); ctx.quadraticCurveTo(x, cy - 16, x + 24, cy - 10); ctx.stroke(); }
@@ -1256,11 +1278,12 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     }
     if (look.mustache) {
       ctx.fillStyle = look.mustache; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineJoin = 'round';
+      ctx.save(); ctx.translate(0, -9); // v14 (B2): lifted onto the lip line - it used to sit ON the mouth (y 66 vs mouth y 72) and hide every open vowel
       ctx.beginPath();
       ctx.moveTo(0, 50);
       ctx.quadraticCurveTo(-26, 38, -52, 58); ctx.quadraticCurveTo(-30, 66, 0, 58);
       ctx.quadraticCurveTo(30, 66, 52, 58); ctx.quadraticCurveTo(26, 38, 0, 50);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     }
     ctx.restore();
     if (look.glasses) {
