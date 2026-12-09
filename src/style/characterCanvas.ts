@@ -91,6 +91,14 @@ export const LOOKS: Record<string, Look> = {
   bnNani: {hair: 'hijab', hairColor: '#e8e4f0', top: 'cardigan', topColor: '#8a3f5a', inner: '#efe6d2', pants: '#3a2f45', female: true},
   bnRickshaw: {hair: 'spiky', hairColor: '#1d1a26', top: 'jacket', topColor: '#c4572b', pants: '#34364a'},
   /* v5: Italian cast (same pale-ink faces; hair / clothes / accessories carry the culture) */
+  /* v11 cast: the terrace/aperitivo crowd (every look verified close + wide before commit — audit rule 27/33) */
+  itSommelier: {hair: 'swoop', hairColor: '#3a2430', top: 'vest', topColor: '#6a2438', inner: '#f2eee6', pants: '#241f33', bowtie: '#1c1727', mustache: '#3a2430', prop: 'wine'},
+  itChitarrista: {hair: 'spiky', hairColor: '#7a4a2c', top: 'jacket', topColor: '#3f5f7a', inner: '#e8e0d8', pants: '#2a2f45', beard: '#4a3022', freckles: true},
+  itLavandaia: {hair: 'bun', hairColor: '#8a5a3a', top: 'shirt', topColor: '#e8a05a', pants: '#4a3a5a', female: true, blush: true, apron: '#f2eee6', scarf: '#c4443f'},
+  itRagazzaOcchiali: {hair: 'bob', hairColor: '#1f1a2e', top: 'cardigan', topColor: '#d9a34a', inner: '#f2eee6', pants: '#2d3b55', female: true, blush: true, glasses: true, freckles: true},
+  itSposo: {hair: 'swoop', hairColor: '#241a22', top: 'vest', topColor: '#2a2f55', inner: '#f6f3fc', pants: '#1f2236', bowtie: '#c4443f', hat: 'tophat', hatColor: '#2a2638'},
+  itCapitano: {hair: 'none', hairColor: '#cfcbe0', top: 'sweater', topColor: '#2a3f7a', pants: '#e8e4f0', hat: 'beanie', hatColor: '#1f2f60', beard: '#cfcbe0', stripes: '#f1eef8', size: 1.04},
+  itNipotinaLimoni: {hair: 'long', hairColor: '#e2b25a', top: 'sweater', topColor: '#f2cf43', pants: '#3a4a6a', female: true, blush: true, freckles: true, size: 0.74},
   itNonna: {hair: 'bun', hairColor: '#d9d5e6', top: 'cardigan', topColor: '#5d3f6e', inner: '#e8dcc8', pants: '#2f2a3d', female: true, blush: true, glasses: true, scarf: '#c9a14a'},
   itNonno: {hair: 'none', hairColor: '#cfcbd9', top: 'sweater', topColor: '#6b6a4a', pants: '#3a3340', cap: '#6a5a4a', mustache: '#cfcbd9'},
   itBarista: {hair: 'swoop', hairColor: '#1d1620', top: 'shirt', topColor: '#f1eef8', pants: '#2a2630', apron: '#2f3a4a', mustache: '#1d1620'},
@@ -223,6 +231,18 @@ const circlePts = (cx: number, cy: number, rx: number, ry: number, n = 36): P[] 
     const a = (i / n) * Math.PI * 2;
     return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry] as P;
   });
+
+/** v11: egg skull — the upper half is the old circle (hair/hat/cap geometry unchanged), the lower half narrows into a jaw and drops into a chin.
+ *  The reference film never draws a compass-perfect circle: every head has a cheek-to-chin taper. */
+const eggPts = (cx: number, cy: number, r: number, n = 48): P[] =>
+  Array.from({length: n}, (_, i) => {
+    const a = (i / n) * Math.PI * 2, sn = Math.sin(a), low = Math.max(0, sn);
+    return [cx + Math.cos(a) * r * (1 - 0.15 * low ** 2.2), cy + sn * (r - 2 + 13 * low ** 1.6)] as P;
+  });
+
+/** v11: stable per-look hash so one character always wears the same shoes */
+const lookHash = (k: string) => { let h = 7; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return h; };
+const SHOES = ['#e9e6f4', '#3a3550', '#b9473f', '#7a5a3e', '#2f4a7a', '#d8c9a0'];
 
 const polyPts = (corners: P[], sub = 3): P[] => {
   const out: P[] = [];
@@ -601,7 +621,14 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     legs.forEach(([hx, d, o], i) => {
       const fy = 884 - lift(o);
       limb(ctx, [[hx, 680], [hx + d * 0.5, 780], [hx + d, fy]], 42, look.pants, bt, sd + i * 3, false);
-      shape(ctx, circlePts(hx + d + 6, fy + 18, 40, 20, 16), '#f3f1fb', sd + 9 + i, bt, 7, 1);
+      { // v11 sneaker: upper + toe cap + white sole + laces (v10 was a white ellipse blob = 'cheap' feet)
+        const sc = SHOES[lookHash(look.pants + look.topColor) % SHOES.length], fx0 = hx + d, dir = i === 0 ? -1 : 1;
+        shape(ctx, polyPts([[fx0 - 30 * dir, fy + 0], [fx0 + 14 * dir, fy + 0], [fx0 + 40 * dir, fy + 20], [fx0 + 46 * dir, fy + 34], [fx0 - 30 * dir, fy + 34]], 2), sc, sd + 9 + i, bt, 7, 1);
+        shape(ctx, polyPts([[fx0 - 32 * dir, fy + 28], [fx0 + 47 * dir, fy + 28], [fx0 + 47 * dir, fy + 40], [fx0 - 32 * dir, fy + 40]], 2), '#f6f4ff', sd + 19 + i, bt, 6, 0.8);
+        ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.moveTo(fx0 + (6 + k * 11) * dir, fy + 6 + k * 5); ctx.lineTo(fx0 + (16 + k * 11) * dir, fy + 12 + k * 5); ctx.stroke(); }
+        ctx.restore();
+      }
     });
   }
 
@@ -752,7 +779,18 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     ctx.rotate(sway - armMove * 0.03);
     ctx.translate(-HX, -410 + bob + nod);
     // neck
-    shape(ctx, polyPts([[296, 380], [344, 380], [344, 440], [296, 440]], 2), shadeCol('#d6d0ea', 1), sd + 50, bt, 7, 1);
+    { // v11 neck: tapered column that flares into the trapezius, chin cast shadow, collar ring (v10 = flat rectangle box on top of the collar)
+      const caps = look.top === 'jacket' || look.top === 'cardigan' || look.top === 'vest' || look.top === 'cassock';
+      const nb = caps ? 440 : 452;
+      const ng = ctx.createLinearGradient(0, 380, 0, nb); ng.addColorStop(0, shadeCol('#bdb6dc', 1)); ng.addColorStop(0.5, '#d6d0ea'); ng.addColorStop(1, '#cfc8e6');
+      shape(ctx, polyPts([[301, 380], [339, 380], [350, nb - 6], [352, nb], [288, nb], [290, nb - 6]], 2), ng, sd + 50, bt, 7, 1);
+      ctx.save(); ctx.fillStyle = 'rgba(70,50,130,0.30)'; ctx.beginPath(); ctx.ellipse(HX, 418, 24, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      if (!caps) {
+        const tc2 = look.topColor.startsWith('#') ? look.topColor : '#888888';
+        shape(ctx, circlePts(HX, nb - 6, 66, 21, 26), shadeCol(tc2, look.top === 'shirt' ? 1.05 : 0.8), sd + 54, bt, 7, 1);
+        if (look.top === 'sweater') { ctx.save(); ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.lineWidth = 3; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(HX + k * 24, nb - 22); ctx.lineTo(HX + k * 26, nb + 8); ctx.stroke(); } ctx.restore(); }
+      }
+    }
     // ears
     shape(ctx, circlePts(HX - HR + 4, HY + 26, 24, 28, 14), skin, sd + 51, bt, 7, 1);
     shape(ctx, circlePts(HX + HR - 4, HY + 26, 24, 28, 14), skin, sd + 52, bt, 7, 1);
@@ -761,11 +799,18 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     g.addColorStop(0, '#fbf9ff');
     g.addColorStop(0.55, skin);
     g.addColorStop(1, '#c9c3e2');
-    shape(ctx, circlePts(HX, HY, HR, HR - 2, 44), g, sd + 53, bt, 10, 2.4);
+    shape(ctx, eggPts(HX, HY, HR, 48), g, sd + 53, bt, 10, 2.4);
 
     drawHairFront();
     if (look.beard) {
-      shape(ctx, polyPts([[204, 318], [228, 376], [320, 412], [412, 376], [436, 318], [414, 352], [320, 372], [226, 352]], 3), look.beard, sd + 60, bt, 7, 1.2);
+      // v11 fuller beard: sideburn-to-chin mass following the new jaw, open mouth window (v10 = thin strap that read as a face mask)
+      {
+        const bn = look.beard.startsWith('#') ? parseInt(look.beard.slice(1), 16) : 0x444444;
+        const lum = (((bn >> 16) & 255) * 0.3 + ((bn >> 8) & 255) * 0.59 + (bn & 255) * 0.11) / 255;
+        // light (grey/white) beards wrap the mouth fully like a real beard; dark stubble keeps a mouth window so the ink mouth stays readable
+        const ty = lum > 0.55 ? [312, 306, 310, 306, 312] : [338, 350, 344, 350, 338];
+        shape(ctx, polyPts([[198, 296], [212, 366], [256, 406], [320, 424], [384, 406], [428, 366], [442, 296], [424, ty[0]], [376, ty[1]], [320, ty[2]], [264, ty[3]], [216, ty[4]]], 3), look.beard, sd + 60, bt, 7, 1.2);
+      }
     }
     drawFace();
     drawHat();
@@ -834,12 +879,29 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       ctx.beginPath();
       ctx.arc(HX, HY, HR + extra, Math.PI + 0.1, Math.PI * 2 - 0.1);
     };
-    const finishHair = (fringe: () => void) => {
+    /** v11: hair is no longer one flat cap — strands that follow the skull + an anime shine band, clipped to the hair silhouette (the reference has bang lines and a hair highlight) */
+    const hairDetail = (strands = true) => {
+      ctx.save(); ctx.clip();
+      if (strands) {
+        ctx.strokeStyle = 'rgba(18,8,36,0.34)'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+        for (let i = -4; i <= 4; i++) {
+          ctx.beginPath(); ctx.moveTo(HX + i * 9, HY - HR - 4);
+          ctx.quadraticCurveTo(HX + i * 32, HY - HR + 34, HX + i * 49, HY - 78 + Math.abs(i) * 7); ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.26)'; ctx.lineWidth = 15; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(HX, HY + 6, HR - 28, Math.PI + 0.42, Math.PI + 1.25); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.arc(HX, HY + 6, HR - 44, Math.PI + 0.5, Math.PI + 0.95); ctx.stroke();
+      ctx.restore();
+    };
+    const finishHair = (fringe: () => void, strands = true) => {
       arcTop(2);
       fringe();
       ctx.closePath();
       ctx.fillStyle = hc; ctx.fill();
       ctx.lineWidth = 9 * INK_K; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+      hairDetail(strands);
     };
     const sx = HX + (HR + 2) * Math.cos(Math.PI * 2 - 0.1);
     const sy = HY + (HR + 2) * Math.sin(Math.PI * 2 - 0.1);
@@ -858,7 +920,7 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         finishHair(() => { ctx.quadraticCurveTo(HX + 90, HY - 66, HX + 10, HY - 92); ctx.quadraticCurveTo(HX - 90, HY - 70, ex, ey + 8); });
         break;
       case 'long':
-        finishHair(() => { ctx.quadraticCurveTo(HX + 110, HY - 60, HX, HY - 86); ctx.quadraticCurveTo(HX - 110, HY - 60, ex, ey + 18); });
+        finishHair(() => { ctx.quadraticCurveTo(HX + 110, HY - 60, HX, HY - 86); ctx.quadraticCurveTo(HX - 110, HY - 60, ex, ey + 18); }, false);
         ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 4;
         for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(HX + i * 34, HY - HR + 14); ctx.lineTo(HX + i * 42, HY - 92 + Math.abs(i) * 6); ctx.stroke(); }
         break;
@@ -880,6 +942,7 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         ctx.lineTo(HX + HR - 20, HY - 50); ctx.quadraticCurveTo(HX, HY - 100, HX - HR + 20, HY - 50);
         ctx.closePath(); ctx.fillStyle = hc; ctx.fill();
         ctx.lineWidth = 9 * INK_K; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+        hairDetail(false);
         break;
       }
       case 'hijab':
@@ -1001,10 +1064,15 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       const x = side * 54;
       const y = -46 + ex.browY + (side === 1 && ex.browR ? ex.browR : 0) - (s.stress ? clamp(s.stress) * 6 : 0);
       const inner = ex.tilt * 34; // + = inner end down (sly/angry), - = inner end up (sad)
+      // v11 tapered brow (lens shape, thick in the middle, pointed ends) — v10 was a uniform 7 px wire
+      const tw = look.female ? 5.2 : 8.2, bx0 = x - side * 27, by0 = y + inner, bx1 = x + side * 27, by1 = y - inner * 0.4;
       ctx.beginPath();
-      ctx.moveTo(x - side * 27, y + inner);
-      ctx.quadraticCurveTo(x, y - 9, x + side * 27, y - inner * 0.4);
-      ctx.stroke();
+      ctx.moveTo(bx0, by0);
+      ctx.quadraticCurveTo(x, y - 9 - tw * 1.1, bx1, by1);
+      ctx.quadraticCurveTo(x, y - 9 + tw * 0.7, bx0, by0);
+      ctx.closePath();
+      ctx.fillStyle = INK; ctx.fill();
+      ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.stroke();
     });
     // mouth
     const my = 72;

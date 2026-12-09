@@ -301,10 +301,10 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
   }
 
   /* ------------------------------------------------------------------ Italian sets: caffè · piazza · vicolo (v5/v6) + trattoria · mercato · stazione (v7) */
-  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione' || b.env === 'canale' || b.env === 'gelateria' || b.env === 'pizzeria') {
+  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione' || b.env === 'canale' || b.env === 'gelateria' || b.env === 'pizzeria' || b.env === 'terrazza') {
     const cf = b.env === 'caffe', vi = b.env === 'vicolo', tr = b.env === 'trattoria', me = b.env === 'mercato', stz = b.env === 'stazione';
     // v8 sets: each carries its own staging numbers (all positions verified inside the set bounds)
-    const ca = b.env === 'canale', ge = b.env === 'gelateria', pz = b.env === 'pizzeria';
+    const ca = b.env === 'canale', ge = b.env === 'gelateria', pz = b.env === 'pizzeria', te = b.env === 'terrazza';
     const ov = ca ? {
       centers: [[-4.8, -1.0], [4.6, 1.0], [-2.6, 2.6], [2.4, -0.2]] as Array<[number, number]>, wb: [-5, 5] as [number, number], wz: [-0.9, -0.2],
       wide: {pos: [1.0 * side, 2.1, 6.4], look: [0, 1.3, -6], fov: 40} as CamKey, orb: {pos: [0, 1.7, 5.4], look: [0, 1.5, -6], fov: 38} as CamKey,
@@ -314,6 +314,10 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
     } : pz ? {
       centers: [[-3.6, -2.6], [3.0, -2.2], [-0.8, -2.9], [1.8, -3.2]] as Array<[number, number]>, wb: [-3.2, 3.2] as [number, number], wz: [-2.0, -2.9],
       wide: {pos: [0.8 * side, 1.9, 3.5], look: [0, 1.3, -4.5], fov: 46} as CamKey, orb: {pos: [0, 1.75, 3.7], look: [0, 1.4, -4.5], fov: 46} as CamKey,
+    } : te ? {
+      // v11 terrazza: table + pergola at z -2.4 .. 0.8, balustrade at z -4.85, camera stays inside z <= 5.6
+      centers: [[-3.5, 0.9], [3.4, -0.5], [-1.4, -3.5], [1.9, -3.9]] as Array<[number, number]>, wb: [-3.8, 3.8] as [number, number], wz: [-3.3, -4.1],
+      wide: {pos: [0.9 * side, 1.9, 5.4], look: [0, 1.5, -4.5], fov: 42, roll: 0.012 * side} as CamKey, orb: {pos: [0, 1.7, 4.8], look: [0, 1.7, -4.5], fov: 42} as CamKey,
     } : null;
     const interior = cf || tr || ge || pz;
     // conversation groups, staggered in depth — never one line of identical scale
@@ -360,7 +364,7 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
       case 'wide': {
         const a = wideCam();
         return {...base, ...whip, cam: {a, b: pushed(a, push * 1.2), handheld: 0.4, dof: 10, focus: [{t: 0, p: [0, 1.1, -4]}]},
-          actors: [subjActor([-0.95, vi ? -0.2 : -1.1], {y: undefined, legs: true, facing: 0.7, ...lookBias(A0, 0.35)}), mateActor([0.95, vi ? -2.0 : -2.8], {y: undefined, legs: true, facing: -0.7, ...lookBias(A1, -0.35)}), ...barista, ...bg(cf ? 4 : 9)]};
+          actors: [subjActor([-0.95, vi ? -0.2 : -1.1], {y: undefined, legs: true, facing: 0.7, ...lookBias(A0, 0.35)}), mateActor([0.95, vi ? -2.0 : -2.8], {y: undefined, legs: true, facing: -0.7, ...lookBias(A1, -0.35)}), ...barista, ...bg(cf ? 4 : te ? 5 : 9)]};
       }
       case 'orbs': {
         const a = orbCam();

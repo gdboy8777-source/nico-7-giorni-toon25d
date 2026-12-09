@@ -3,9 +3,9 @@ name: toon25d-video-reverse-engineering
 description: Reverse-engineer a reference animated video into a Remotion project that mixes 2D inked characters with real 3D (three.js) sets, camera and lens, then author many new videos in that style. Use when asked to "recreate / make more videos in the style of <video>". Evidence-first, measured, whole-film.
 ---
 
-# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v10)
+# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v11)
 
-Read first: `docs/AUDIT_V10.md` (REAL hands with fingers · alive idle faces instead of bored 'neutral' · speaker feels from frame 0 · tear ribbons · time of day · directional contact shadow · 12 more cast with skin tones), `docs/AUDIT_V9.md` (NO white border on characters · every shot ≤ 5 s via auto-split · 16 camera moves · SFX ≤ 10 % of narration · 51 faces · inked 3-D world), `docs/AUDIT_V8.md` (crisp ink: auto-focus + DOF dead zone + adaptive sprite res + crisp sticker halo; 38 faces + comic FX; body acting; 14 props; canale/gelateria/pizzeria; 18 cast), `docs/AUDIT_V7.md` (20 faces, body yaw, living groups, 3 new sets, 10 new cast), `docs/AUDIT_V6.md` (animator pass: acting curves, OTS geometry, blocking, camera variants, vicolo set), `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
+Read first: `docs/AUDIT_V11.md` (egg heads · tapered neck + collar · hair strands + shine · sneakers · tapered brows · fuller beards · set `terrazza` · 7 cast · fog-proof skylines · crowd stagger), `docs/AUDIT_V10.md` (REAL hands with fingers · alive idle faces instead of bored 'neutral' · speaker feels from frame 0 · tear ribbons · time of day · directional contact shadow · 12 more cast with skin tones), `docs/AUDIT_V9.md` (NO white border on characters · every shot ≤ 5 s via auto-split · 16 camera moves · SFX ≤ 10 % of narration · 51 faces · inked 3-D world), `docs/AUDIT_V8.md` (crisp ink: auto-focus + DOF dead zone + adaptive sprite res + crisp sticker halo; 38 faces + comic FX; body acting; 14 props; canale/gelateria/pizzeria; 18 cast), `docs/AUDIT_V7.md` (20 faces, body yaw, living groups, 3 new sets, 10 new cast), `docs/AUDIT_V6.md` (animator pass: acting curves, OTS geometry, blocking, camera variants, vicolo set), `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
 
 ## 0. Iron rules (each one exists because an earlier run broke it)
 1. **Watch the WHOLE film before concluding anything.** Run `scripts/analyze-video.sh`, then open *every* contact sheet. Sampling every 30 s is not watching. (F1)
@@ -58,6 +58,13 @@ Read first: `docs/AUDIT_V10.md` (REAL hands with fingers · alive idle faces ins
 44. **Water is not a rectangle.** Tears are tapered ribbons following the cheek (wobble, gloss, fading tail, falling drops). If a still shows a straight flat-ended bar, redraw it. (v10 T1)
 45. **Say the time of day.** A beat that says 'Buongiorno' must not be graded as 9 pm: `beat.tod = day | golden | dusk | night` re-balances grade + light (`src/style/tod.ts`). (v10 L1)
 46. **A body needs a cast shadow AND a contact core**, stretched away from the set's key light — one round blob makes people float. (v10 L2)
+
+47. **A head is an egg, not a circle.** Jaw taper + chin; keep the upper half = old circle so hair/hats stay valid. (v11 F1)
+48. **No part may be one flat polygon**: neck (taper + shadow + collar), hair (strands + shine), feet (sneaker), brow (taper). Compare each against a reference crop before calling it done. (v11 F2-F5)
+49. **`meshBasicMaterial` is fogged.** Skies/skylines/suns need `fog={false}` or a fog far beyond the sky distance; a flat purple wall behind a balustrade is this bug. (v11 F7)
+50. **Wide shots: ≤ 5 extras, staggered z over ≥ 4 m, never 12 people in a row.** Count hats — three chef hats is a clone army. (v11 F8)
+51. **Run the palette gate after EVERY new set** — a new golden-hour set failed V 0.541 > 0.53 on first render. (v11 F10)
+52. **Tell the user what you did NOT verify** (v11 honesty note: only 4 reference frames compared).
 
 ## 1. Collect evidence (≈ 45 min)
 ```bash

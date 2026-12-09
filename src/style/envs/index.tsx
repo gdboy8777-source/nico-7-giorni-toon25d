@@ -11,6 +11,7 @@ import {checkerTex, chalkTex, cobbleTex, facadeTex, lockerTex, radialTex, vGradT
 import {useStage} from '../stageCtx';
 import {Trattoria, Mercato, Stazione, Vespa, Cat, Pigeon, Bicycle} from './italy2';
 import {Canale, Gelateria, Pizzeria} from './italy3';
+import {Terrazza} from './italy4';
 
 type V = [number, number, number];
 
@@ -522,6 +523,13 @@ export const ENVS = {
     grade: {tint: [1.02, 0.95, 0.98] as [number, number, number], vignette: 0.68, exposure: 0.78, contrast: 1.12, saturation: 0.66, bloom: 0.62},
     light: {rim: 0.55, shade: '#241238', shadeAmt: 0.3, lightDir: 1},
     tint: '#ffe8d8',
+  },
+  /* v11 Italian set: rooftop terrace at golden dusk */
+  terrazza: {
+    C: Terrazza, bg: '#5a4478', fog: ['#6a4f86', 22, 120],
+    grade: {tint: [1.03, 0.96, 1.0] as [number, number, number], vignette: 0.66, exposure: 0.7, contrast: 1.1, saturation: 0.88, bloom: 0.72},
+    light: {rim: 0.62, shade: '#2a1a46', shadeAmt: 0.3, lightDir: -1},
+    tint: '#ffe6cf',
   },
   stazione: {
     C: Stazione, bg: '#4a4478', fog: ['#524a82', 9, 40],
