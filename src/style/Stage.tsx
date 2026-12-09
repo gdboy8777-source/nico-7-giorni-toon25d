@@ -15,6 +15,7 @@ import {CamSpec, CamState, evalCam, viewDepth} from './camera';
 import {Grade, Post} from './Post';
 import {LightFx} from './characterCanvas';
 import {clamp} from './util';
+import {applyTod} from './tod';
 import {FONT_DISPLAY, FONT_BN} from './fonts';
 import {num} from '../channel';
 
@@ -27,6 +28,8 @@ export interface ShotSpec {
   extras?: React.ReactNode;
   grade?: Partial<Grade>;
   light?: Partial<LightFx>;
+  /** v10 time of day: 'day' | 'golden' | 'dusk' (default = the env's own look) | 'night'. v9 rendered "Buongiorno" at dusk. */
+  tod?: 'day' | 'golden' | 'dusk' | 'night';
   overlay?: React.ReactNode;
   /** frames of whip-pan blur at the head / tail of the shot (cut hides at the peak) */
   whipIn?: number;
@@ -88,8 +91,9 @@ export const Stage: React.FC<{shot: ShotSpec}> = ({shot}) => {
     // only snap when the authored focus clearly *meant* the hero (within 35 %); an OTS foreground / far crowd focus stays as authored
     if (Math.abs(cam.focusDist - hd) / hd < 0.35) cam.focusDist = hd;
   }
-  const light: LightFx = {...env.light, ...(shot.light ?? {})};
-  const grade: Grade = mergeGrade({...env.grade, ...(shot.grade ?? {})});
+  const todd = applyTod(shot.tod, mergeGrade({...env.grade, ...(shot.grade ?? {})}), {...env.light, ...(shot.light ?? {})});
+  const light: LightFx = todd.light;
+  const grade: Grade = todd.grade;
   const total = Math.round(shot.dur * fps);
 
   const wIn = shot.whipIn ? Math.pow(1 - clamp(frame / shot.whipIn), 1.6) : 0;

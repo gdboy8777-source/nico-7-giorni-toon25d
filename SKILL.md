@@ -3,9 +3,9 @@ name: toon25d-video-reverse-engineering
 description: Reverse-engineer a reference animated video into a Remotion project that mixes 2D inked characters with real 3D (three.js) sets, camera and lens, then author many new videos in that style. Use when asked to "recreate / make more videos in the style of <video>". Evidence-first, measured, whole-film.
 ---
 
-# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v9)
+# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v10)
 
-Read first: `docs/AUDIT_V9.md` (NO white border on characters · every shot ≤ 5 s via auto-split · 16 camera moves · SFX ≤ 10 % of narration · 51 faces · inked 3-D world), `docs/AUDIT_V8.md` (crisp ink: auto-focus + DOF dead zone + adaptive sprite res + crisp sticker halo; 38 faces + comic FX; body acting; 14 props; canale/gelateria/pizzeria; 18 cast), `docs/AUDIT_V7.md` (20 faces, body yaw, living groups, 3 new sets, 10 new cast), `docs/AUDIT_V6.md` (animator pass: acting curves, OTS geometry, blocking, camera variants, vicolo set), `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
+Read first: `docs/AUDIT_V10.md` (REAL hands with fingers · alive idle faces instead of bored 'neutral' · speaker feels from frame 0 · tear ribbons · time of day · directional contact shadow · 12 more cast with skin tones), `docs/AUDIT_V9.md` (NO white border on characters · every shot ≤ 5 s via auto-split · 16 camera moves · SFX ≤ 10 % of narration · 51 faces · inked 3-D world), `docs/AUDIT_V8.md` (crisp ink: auto-focus + DOF dead zone + adaptive sprite res + crisp sticker halo; 38 faces + comic FX; body acting; 14 props; canale/gelateria/pizzeria; 18 cast), `docs/AUDIT_V7.md` (20 faces, body yaw, living groups, 3 new sets, 10 new cast), `docs/AUDIT_V6.md` (animator pass: acting curves, OTS geometry, blocking, camera variants, vicolo set), `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
 
 ## 0. Iron rules (each one exists because an earlier run broke it)
 1. **Watch the WHOLE film before concluding anything.** Run `scripts/analyze-video.sh`, then open *every* contact sheet. Sampling every 30 s is not watching. (F1)
@@ -51,6 +51,13 @@ Read first: `docs/AUDIT_V9.md` (NO white border on characters · every shot ≤ 
 38. **Sound law:** narration 1.0, SFX/ambience ≤ 0.1 (−20 dB) and ducked under a voice. SFX follow the script (emotion change, scene change, UI, real footsteps), are sparse, and are never "cartoon-loud". `storyboard-lint` fails if a channel exceeds the law.
 39. **2-D must live in 3-D:** scene tint + contact shadow + world ink pass + DOF. If a still looks like a sticker on a photo, fix integration — do not add a border.
 40. After any split / re-cast logic, render a **shot/reverse-shot** pair and read who has which emotion (v9 S2).
+
+41. **Look at the HANDS in every gesture still.** A circle + thumb stub is not a hand (v10 H1). Hands are oriented along the forearm and have a pose (`open flat fist point relaxed pinch`) chosen from the gesture; a held prop forces `fist`.
+42. **The default face must be alive.** `neutral` with a lid line touching the bead reads as bored/asleep; idle = `attentive`, listeners cycle `attentive / amused / curious`, at most 1 in 12 extras is `bored`. (v10 F1-F2)
+43. **A cut must land on the feeling.** The speaker's emotion starts at t = 0 (no dead 'neutral' lead-in); only a LISTENER reacts after a beat. (v10 F3)
+44. **Water is not a rectangle.** Tears are tapered ribbons following the cheek (wobble, gloss, fading tail, falling drops). If a still shows a straight flat-ended bar, redraw it. (v10 T1)
+45. **Say the time of day.** A beat that says 'Buongiorno' must not be graded as 9 pm: `beat.tod = day | golden | dusk | night` re-balances grade + light (`src/style/tod.ts`). (v10 L1)
+46. **A body needs a cast shadow AND a contact core**, stretched away from the set's key light — one round blob makes people float. (v10 L2)
 
 ## 1. Collect evidence (≈ 45 min)
 ```bash

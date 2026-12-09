@@ -177,10 +177,18 @@ export const Actor: React.FC<ActorSpec> = (a) => {
       </mesh>
      </group>
       {(a.y ?? 0) >= 0 ? (
-        <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.95 * sc, 0.5 * sc, 1]}>
-          <planeGeometry args={[1, 1]} />
-          <meshBasicMaterial map={radialTex('shadow', [[0, 'rgba(8,6,24,0.7)'], [0.6, 'rgba(8,6,24,0.3)'], [1, 'rgba(8,6,24,0)']])} transparent depthWrite={false} toneMapped={false} />
-        </mesh>
+        <>
+          {/* v10: directional cast shadow (stretched away from the set's key light) + a tight dark contact core under the feet.
+              v9 had one round blob, so every character floated a little */}
+          <mesh position={[-st.light.lightDir * 0.34 * sc, 0.011, 0.04 * sc]} rotation={[-Math.PI / 2, 0, st.light.lightDir * 0.32]} scale={[(1.0 + Math.abs(st.light.lightDir) * 0.75) * sc, 0.46 * sc, 1]}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial map={radialTex('shadow', [[0, 'rgba(8,6,24,0.62)'], [0.6, 'rgba(8,6,24,0.26)'], [1, 'rgba(8,6,24,0)']])} transparent depthWrite={false} toneMapped={false} />
+          </mesh>
+          <mesh position={[0, 0.013, 0.02 * sc]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.46 * sc, 0.2 * sc, 1]}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial map={radialTex('shadowcore', [[0, 'rgba(6,4,18,0.85)'], [0.7, 'rgba(6,4,18,0.45)'], [1, 'rgba(6,4,18,0)']])} transparent depthWrite={false} toneMapped={false} />
+          </mesh>
+        </>
       ) : null}
       {a.orb ? (
         <group position={[0, HEAD_TOP * sc + (a.orb.lift ?? 0.32) * sc, 0]}>

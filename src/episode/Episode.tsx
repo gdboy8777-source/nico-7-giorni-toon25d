@@ -56,7 +56,7 @@ export const Episode: React.FC<{sb: Storyboard}> = ({sb}) => {
             {b.framing === 'insert' && b.insert ? (
               <NotebookInsert lines={b.insert.lines} dur={d / fps} bar={ch.letterbox} overlay={overlayFor(b, ch, captions)} />
             ) : (
-              <Stage shot={{...shots[i], dur: d / fps, bar: ch.letterbox, numerals: ch.numerals, overlay: overlayFor(b, ch, captions)} as ShotSpec} />
+              <Stage shot={{...shots[i], tod: b.tod, dur: d / fps, bar: ch.letterbox, numerals: ch.numerals, overlay: overlayFor(b, ch, captions)} as ShotSpec} />
             )}
           </Sequence>
         );

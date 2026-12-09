@@ -28,6 +28,8 @@ export interface Beat {
   framing: Framing;
   /** keys of LOOKS; cast[0] is the subject (in focus), cast[1] the partner / foreground */
   cast: string[];
+  /** v10 time of day for this beat (default: the set's own dusk look). "Buongiorno" => 'day' */
+  tod?: 'day' | 'golden' | 'dusk' | 'night';
   /** explicit face (wins over `emo`) */
   face?: Face;
   /** v4 acting: author the FEELING, the engine does blink / gaze / glance / gesture / expression arc (src/perform/acting.ts) */

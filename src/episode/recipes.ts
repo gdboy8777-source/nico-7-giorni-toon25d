@@ -28,7 +28,7 @@ function crowdAt(seed: number, n: number, xs: number[], zr: [number, number], op
     at: [xs[Math.floor(r() * xs.length)] + (r() - 0.5) * 0.5, zr[0] + r() * (zr[1] - zr[0])] as [number, number],
     res: 0.32,
     seed: seed + i,
-    face: 'neutral' as const,
+    face: 'attentive' as const,
     lookX: (r() - 0.5) * 0.6,
     scale: 0.94 + r() * 0.14, // v6: identical heights read as clones
     ...opts,
@@ -43,8 +43,8 @@ function crowdAt(seed: number, n: number, xs: number[], zr: [number, number], op
  *     listen with a different expression each, a nod, a head tilt
  * Deterministic per seed.
  */
-const BG_FACES: Face[] = ['neutral', 'smile', 'smirk', 'bored', 'worried', 'awe', 'shy', 'smug', 'laugh', 'neutral', 'smile'];
-const BG_SPEAK: Face[] = ['smile', 'smirk', 'neutral', 'worried', 'awe', 'smug', 'shout'];
+const BG_FACES: Face[] = ['attentive', 'smile', 'amused', 'curious', 'worried', 'awe', 'shy', 'smug', 'laugh', 'attentive', 'smile', 'bored']; // v10: 1 in 12 is bored (v9: 3 in 11 were neutral/bored = a dead crowd)
+const BG_SPEAK: Face[] = ['smile', 'smirk', 'amused', 'worried', 'awe', 'smug', 'shout', 'curious'];
 const BG_GEST: Arms[] = ['hold', 'purse', 'shrug', 'heart', 'hip', 'up', 'think', 'beckon', 'purse', 'shrug'];
 function groupsAt(seed: number, centers: Array<[number, number]>, pool: string[], dur: number, opts: Partial<ActorSpec> = {}): ActorSpec[] {
   const r = rng(seed * 3 + 1);
@@ -360,7 +360,7 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
       case 'wide': {
         const a = wideCam();
         return {...base, ...whip, cam: {a, b: pushed(a, push * 1.2), handheld: 0.4, dof: 10, focus: [{t: 0, p: [0, 1.1, -4]}]},
-          actors: [subjActor([-0.75, vi ? -0.4 : -1.5], {y: undefined, legs: true, facing: 0.7, ...lookBias(A0, 0.35)}), mateActor([0.55, vi ? -1.3 : -1.9], {y: undefined, legs: true, facing: -0.7, ...lookBias(A1, -0.35)}), ...barista, ...bg(cf ? 4 : 9)]};
+          actors: [subjActor([-0.95, vi ? -0.2 : -1.1], {y: undefined, legs: true, facing: 0.7, ...lookBias(A0, 0.35)}), mateActor([0.95, vi ? -2.0 : -2.8], {y: undefined, legs: true, facing: -0.7, ...lookBias(A1, -0.35)}), ...barista, ...bg(cf ? 4 : 9)]};
       }
       case 'orbs': {
         const a = orbCam();

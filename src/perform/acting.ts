@@ -239,13 +239,16 @@ export function act(look: string, inp: ActingInput, dur: number, seed: number, r
   const r = rng(hash(`${look}:${seed}:${role}`));
   const text = inp.text ?? '';
   const emo = inp.emo ?? (inp.face ? undefined : inferEmotion(text));
-  const target: Face = inp.face ?? (emo ? EMOTION_FACE[emo] : 'neutral');
-  const onset = dur < 1.3 ? 0 : Math.min(dur * 0.45, p.reaction + r() * 0.3);
+  const target: Face = inp.face ?? (emo ? EMOTION_FACE[emo] : 'attentive'); // v10: idle = alert, not 'neutral' (lid .8 + flat mouth read as bored/dead)
+  // v10: the SPEAKER shows the feeling at once (v9: a 0.35-0.65 s dead 'neutral' face at the start of every beat, so 'cheeky'/'kiss' were
+  // still blank when the cut landed); a LISTENER takes a beat to react
+  const speakerNow = !!inp.speaking || role === 0;
+  const onset = dur < 1.3 ? 0 : speakerNow ? 0 : Math.min(dur * 0.45, p.reaction + r() * 0.3);
 
   /* --- face arc: neutral -> target (anticipation), long beats drift into a second micro-expression --- */
-  const faceKeys: Array<[number, Face]> = onset === 0 || target === 'neutral' ? [[0, target]] : [[0, 'neutral'], [onset, target]];
+  const faceKeys: Array<[number, Face]> = onset === 0 || target === 'neutral' ? [[0, target]] : [[0, 'attentive'], [onset, target]];
   if (dur > 3.6 && target !== 'sleep') {
-    const drift: Partial<Record<Face, Face>> = {smile: 'smirk', smirk: 'smile', neutral: 'bored', sad: 'neutral', sly: 'smirk', bored: 'neutral', surprise: 'neutral', laugh: 'smile',
+    const drift: Partial<Record<Face, Face>> = {attentive: 'amused', curious: 'smile', amused: 'smirk', smile: 'smirk', smirk: 'smile', neutral: 'bored', sad: 'neutral', sly: 'smirk', bored: 'neutral', surprise: 'neutral', laugh: 'smile',
       angry: 'disgust', worried: 'sad', awe: 'smile', wink: 'smile', cry: 'sad', shy: 'smile', disgust: 'neutral', shout: 'angry', pout: 'neutral', smug: 'smirk',
       love: 'smile', dizzy: 'neutral', terrified: 'worried', deadpan: 'bored', excited: 'smile', embarrassed: 'shy', proud: 'smug', confused: 'neutral', relieved: 'smile',
       jealous: 'pout', tired: 'sleep', hungry: 'smile', scheming: 'smug', determined: 'smirk', joycry: 'smile', nervous: 'worried', gasp: 'surprise', gloom: 'sad',
