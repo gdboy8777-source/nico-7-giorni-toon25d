@@ -35,7 +35,10 @@ b.forEach((x, i) => {
 });
 if (med < G.medianShot[0] || med > G.medianShot[1]) errs.push(`median shot ${med.toFixed(2)} s — wanted ${G.medianShot.join('–')} (reference 2.3–2.8 s)`);
 if (d.filter((x) => x < 0.9).length / d.length > G.shortShotShare) warn.push(`more than ${G.shortShotShare * 100} % of shots shorter than 0.9 s`);
-if (Math.max(...d) > G.maxShot) errs.push(`a shot lasts ${Math.max(...d).toFixed(1)} s — max ${G.maxShot}; split it`);
+// v9: the engine auto-splits any beat longer than maxShot into several angles (src/episode/split.ts) -> warn, don't fail
+if (Math.max(...d) > G.maxShot) warn.push(`${d.filter((x) => x > G.maxShot).length} beat(s) longer than ${G.maxShot} s (longest ${Math.max(...d).toFixed(1)} s) — Episode will auto-split them into several camera angles`);
+// v9 audio law: SFX / ambience must stay <= 10 % of the narration gain
+if (ch.audio && (ch.audio.sfx > 0.1 * ch.audio.narration || ch.audio.ambience > 0.1 * ch.audio.narration)) errs.push(`channel audio: sfx ${ch.audio.sfx} / ambience ${ch.audio.ambience} exceed 10 % of narration ${ch.audio.narration}`);
 if (cnt('wide') > G.wideMax) errs.push(`wide shots ${(cnt('wide') * 100) | 0} % — wides are punctuation (< ${G.wideMax * 100} %)`);
 if (cnt('close') + cnt('ots') + cnt('two') < G.closeOtsTwoMin) errs.push(`close + ots + two must be ≥ ${G.closeOtsTwoMin * 100} % of shots`);
 let last = b[0].start, maxGap = 0;

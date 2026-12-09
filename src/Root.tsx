@@ -10,12 +10,13 @@ import itCast from '../episodes/it-cast.json';
 import itV6 from '../episodes/it-v6.json';
 import itV7 from '../episodes/it-v7.json';
 import itV8 from '../episodes/it-v8.json';
+import itV9 from '../episodes/it-v9.json';
 
 /**
  * Add a video = drop `episodes/<name>.json` (see scripts/storyboard-from-transcript.mjs) and register it here.
  * Props are editable live in Remotion Studio (the storyboard is the composition's `sb` prop).
  */
-const EPISODES: Record<string, Storyboard> = {demo: demo as unknown as Storyboard, 'bn-demo': bnDemo as unknown as Storyboard, 'it-demo': itDemo as unknown as Storyboard, 'it-cast': itCast as unknown as Storyboard, 'it-v6': itV6 as unknown as Storyboard, 'it-v7': itV7 as unknown as Storyboard, 'it-v8': itV8 as unknown as Storyboard};
+const EPISODES: Record<string, Storyboard> = {demo: demo as unknown as Storyboard, 'bn-demo': bnDemo as unknown as Storyboard, 'it-demo': itDemo as unknown as Storyboard, 'it-cast': itCast as unknown as Storyboard, 'it-v6': itV6 as unknown as Storyboard, 'it-v7': itV7 as unknown as Storyboard, 'it-v8': itV8 as unknown as Storyboard, 'it-v9': itV9 as unknown as Storyboard};
 // surface authoring mistakes in the terminal/Studio the moment the project loads (not 40 minutes into a render)
 for (const [id, sb] of Object.entries(EPISODES)) for (const i of validateStoryboard(sb)) console[i.sev === 'error' ? 'error' : 'warn'](`[episode ${id}] beat ${i.beat ?? '-'}: ${i.msg}`);
 

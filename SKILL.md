@@ -3,9 +3,9 @@ name: toon25d-video-reverse-engineering
 description: Reverse-engineer a reference animated video into a Remotion project that mixes 2D inked characters with real 3D (three.js) sets, camera and lens, then author many new videos in that style. Use when asked to "recreate / make more videos in the style of <video>". Evidence-first, measured, whole-film.
 ---
 
-# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v8)
+# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v9)
 
-Read first: `docs/AUDIT_V8.md` (crisp ink: auto-focus + DOF dead zone + adaptive sprite res + crisp sticker halo; 38 faces + comic FX; body acting; 14 props; canale/gelateria/pizzeria; 18 cast), `docs/AUDIT_V7.md` (20 faces, body yaw, living groups, 3 new sets, 10 new cast), `docs/AUDIT_V6.md` (animator pass: acting curves, OTS geometry, blocking, camera variants, vicolo set), `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
+Read first: `docs/AUDIT_V9.md` (NO white border on characters · every shot ≤ 5 s via auto-split · 16 camera moves · SFX ≤ 10 % of narration · 51 faces · inked 3-D world), `docs/AUDIT_V8.md` (crisp ink: auto-focus + DOF dead zone + adaptive sprite res + crisp sticker halo; 38 faces + comic FX; body acting; 14 props; canale/gelateria/pizzeria; 18 cast), `docs/AUDIT_V7.md` (20 faces, body yaw, living groups, 3 new sets, 10 new cast), `docs/AUDIT_V6.md` (animator pass: acting curves, OTS geometry, blocking, camera variants, vicolo set), `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
 
 ## 0. Iron rules (each one exists because an earlier run broke it)
 1. **Watch the WHOLE film before concluding anything.** Run `scripts/analyze-video.sh`, then open *every* contact sheet. Sampling every 30 s is not watching. (F1)
@@ -44,6 +44,13 @@ Read first: `docs/AUDIT_V8.md` (crisp ink: auto-focus + DOF dead zone + adaptive
 32. **Props are drawn before the head** — anything tall (balloon, umbrella, flower) must be placed beside the head or it hides behind it. Render each prop in a close-up.
 33. **Props, hats and looks need a still in close AND wide** before commit; a QA gate that can FAIL caught two sets that were too hot/bright (v8 R3).
 34. **Staging rows**: after adding a set, render the *wide*; if heads sit on one horizontal line, stagger z by ≥ 1.5 m.
+
+35. **A character carries ONLY the dark ink outline — never a white/pale border.** (v9 H1) Any halo, glow, sticker or "rim" outside the silhouette is a bug; check blurred (out-of-focus) characters too, because the DOF can re-create it (v9 H2: highlight weighting must be HDR-only).
+36. **No shot lasts more than `channel.grammar.maxShot` = 5 s.** Long phrases are split by `splitBeats` into several *different* angles; never solve it by holding a camera. A boring shot is a bug.
+37. **The camera never repeats a move kind back to back** (`camKind`) and uses the operator eases (`op`, `snap`), not a motorised cubic in-out; handheld/bob are part of the kit, not an accident.
+38. **Sound law:** narration 1.0, SFX/ambience ≤ 0.1 (−20 dB) and ducked under a voice. SFX follow the script (emotion change, scene change, UI, real footsteps), are sparse, and are never "cartoon-loud". `storyboard-lint` fails if a channel exceeds the law.
+39. **2-D must live in 3-D:** scene tint + contact shadow + world ink pass + DOF. If a still looks like a sticker on a photo, fix integration — do not add a border.
+40. After any split / re-cast logic, render a **shot/reverse-shot** pair and read who has which emotion (v9 S2).
 
 ## 1. Collect evidence (≈ 45 min)
 ```bash

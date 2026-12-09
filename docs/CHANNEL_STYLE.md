@@ -68,3 +68,7 @@ Camera: deterministic mix of push / pull / truck / rise / dutch drift (`cam:"pus
 `emo` / `emo2` now also accept: love dizzy terrified deadpan excited embarrassed proud confused relieved jealous tired hungry scheming determined joycry nervous gasp gloom.
 Hand props live on the Look (`prop:'espresso'|'phone'|'gelato'|'pizza'|'valigia'|'umbrella'|'map'|'flower'|'camera'|'baguette'|'cane'|'balloon'|'newspaper'|'wine'`) or per actor (`ActorSpec.prop`).
 New Italian sets: `canale`, `gelateria`, `pizzeria`. A principal gets `focus:true` automatically (lens locks onto the head).
+
+
+## v9 (art director notes)
+No white outline on characters · max 5 s per shot (auto-split) · dynamic cinematographer kit (handheld → crash zoom → arc) · SFX at ≤ 10 % of narration · 51 anime-style faces · inked 3-D world. See `docs/AUDIT_V9.md`.

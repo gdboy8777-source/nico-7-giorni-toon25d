@@ -11,7 +11,7 @@
       1.6,
       3.4
     ],
-    "maxShot": 9,
+    "maxShot": 5,
     "minBeat": 0.5,
     "shortShotShare": 0.1,
     "closeOtsTwoMin": 0.55,
@@ -20,6 +20,7 @@
     "wpmMax": 215,
     "cutOnWordsTol": 0.4
   },
+  "audio": {"narration": 1, "sfx": 0.06, "ambience": 0.04},
   "grade": {
     "v": [
       0.24,

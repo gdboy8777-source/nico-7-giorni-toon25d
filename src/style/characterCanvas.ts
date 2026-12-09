@@ -21,7 +21,9 @@ export type Face = 'neutral' | 'smirk' | 'sly' | 'smile' | 'laugh' | 'surprise' 
   | 'angry' | 'worried' | 'awe' | 'wink' | 'cry' | 'shy' | 'disgust' | 'shout' | 'pout' | 'smug'
   /** v8 expressions (manga/anime vocabulary): 18 more faces with their own eyes, mouths and comic effects */
   | 'love' | 'dizzy' | 'terrified' | 'deadpan' | 'excited' | 'embarrassed' | 'proud' | 'confused' | 'relieved' | 'jealous' | 'tired'
-  | 'hungry' | 'scheming' | 'determined' | 'joycry' | 'nervous' | 'gasp' | 'gloom';
+  | 'hungry' | 'scheming' | 'determined' | 'joycry' | 'nervous' | 'gasp' | 'gloom'
+  /** v9 expressions (anime/manga): 13 more, each with its own eyes / mouth / comic mark */
+  | 'cheeky' | 'kiss' | 'awkward' | 'stunned' | 'rage' | 'sob' | 'puppy' | 'evil' | 'suspicious' | 'giggle' | 'dreamy' | 'yum' | 'whistle';
 export type Arms = 'rest' | 'wave' | 'cross' | 'hold' | 'point' | 'hip' | 'up'
   /** v5 Italian gesture vocabulary: mano a borsa (pinched hand raised), open-palms shrug, hand on heart */
   | 'purse' | 'shrug' | 'heart'
@@ -293,15 +295,17 @@ const lerpPts = (a: P[], b: P[], t: number): P[] => a.map((p, i) => [lerp(p[0], 
 /* ---------------- expressions ---------------- */
 interface Ex {
   lid: number; browY: number; tilt: number; browR?: number;
-  mouth: 'flat' | 'smile' | 'smirk' | 'frown' | 'o' | 'laugh' | 'wavy' | 'grimace' | 'wail' | 'shout' | 'pout' | 'grin' | 'drool' | 'yawn' | 'clench' | 'lopsided';
+  mouth: 'flat' | 'smile' | 'smirk' | 'frown' | 'o' | 'laugh' | 'wavy' | 'grimace' | 'wail' | 'shout' | 'pout' | 'grin' | 'drool' | 'yawn' | 'clench' | 'lopsided' | 'tongue' | 'kiss' | 'cat';
   /** v8 eye style (default = black bead) */
-  eyes?: 'heart' | 'spiral' | 'tiny' | 'dot' | 'star' | 'side' | 'fire';
+  eyes?: 'heart' | 'spiral' | 'tiny' | 'dot' | 'star' | 'side' | 'fire' | 'blank' | 'puppy' | 'slit';
   /** v8 comic effects drawn around the head */
-  fx?: Array<'hearts' | 'sparkles' | 'question' | 'shock' | 'gloom' | 'stars' | 'bags' | 'exhale' | 'glint' | 'zzz' | 'notes' | 'exclaim'>;
+  fx?: Array<'hearts' | 'sparkles' | 'question' | 'shock' | 'gloom' | 'stars' | 'bags' | 'exhale' | 'glint' | 'zzz' | 'notes' | 'exclaim' | 'steam' | 'petals' | 'sweatdrop'>;
   closed?: 'up' | 'down';
   /** v7: 1 = right eye shut (wink), -1 = left */
   wink?: 1 | -1;
   sparkle?: boolean; tears?: boolean; sweat?: boolean; vein?: boolean;
+  /** v9 anime waterfall tears */
+  streams?: boolean;
   /** extra blush 0..1 even for characters without cheeks painted */
   flush?: number;
 }
@@ -344,6 +348,20 @@ const FACES: Record<Face, Ex> = {
   nervous: {lid: 0.95, browY: -8, tilt: -0.4, mouth: 'clench', sweat: true},
   gasp: {lid: 1.25, browY: -22, tilt: -0.1, mouth: 'o', eyes: 'tiny', fx: ['exclaim']},
   gloom: {lid: 0.5, browY: 6, tilt: -0.3, mouth: 'frown', fx: ['gloom']},
+  // v9
+  cheeky: {lid: 0.85, browY: -5, tilt: -0.08, mouth: 'tongue', wink: 1, flush: 0.3},
+  kiss: {lid: 0.8, browY: -4, tilt: -0.12, mouth: 'kiss', flush: 0.7, fx: ['hearts']},
+  awkward: {lid: 0.8, browY: -6, tilt: -0.35, browR: -4, mouth: 'lopsided', sweat: true, eyes: 'side', fx: ['gloom']},
+  stunned: {lid: 1, browY: -12, tilt: 0, mouth: 'flat', eyes: 'blank', fx: ['shock']},
+  rage: {lid: 0.5, browY: 6, tilt: 0.7, mouth: 'shout', eyes: 'slit', vein: true, fx: ['steam']},
+  sob: {lid: 0.5, browY: 3, tilt: -0.7, mouth: 'wail', tears: true, streams: true},
+  puppy: {lid: 1.2, browY: -12, tilt: -0.55, mouth: 'cat', eyes: 'puppy', flush: 0.3},
+  evil: {lid: 0.55, browY: 4, tilt: 0.65, mouth: 'grin', eyes: 'dot', fx: ['glint']},
+  suspicious: {lid: 0.4, browY: 3, tilt: 0.2, browR: -10, mouth: 'flat', eyes: 'side'},
+  giggle: {lid: 0, browY: -6, tilt: -0.12, mouth: 'cat', closed: 'up', flush: 0.8, fx: ['sparkles']},
+  dreamy: {lid: 0.6, browY: -6, tilt: -0.2, mouth: 'smile', eyes: 'star', flush: 0.55, fx: ['petals']},
+  yum: {lid: 0, browY: -4, tilt: -0.2, mouth: 'cat', closed: 'up', flush: 0.5, fx: ['sparkles']},
+  whistle: {lid: 0.7, browY: -3, tilt: -0.05, mouth: 'kiss', eyes: 'side', fx: ['notes']},
 };
 // sleeping / singing get their own comic marks
 FACES.sleep.fx = ['zzz']; FACES.sing.fx = ['notes']; FACES.sad.fx = ['gloom'];
@@ -455,7 +473,6 @@ function drawProp(ctx: CanvasRenderingContext2D, prop: Prop, x: number, y: numbe
   ctx.restore();
 }
 const LEFT_PROPS: Prop[] = ['valigia'];
-const rimCache = new Map<string, HTMLCanvasElement>();
 
 /* ---------------- main ---------------- */
 export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharState, frame: number, fx: LightFx, res: number) {
@@ -799,7 +816,7 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     const ex: Ex = ft <= 0 ? exA : {
       lid: lerp(exA.lid, exB.lid, ft), browY: lerp(exA.browY, exB.browY, ft), tilt: lerp(exA.tilt, exB.tilt, ft),
       browR: lerp(exA.browR ?? 0, exB.browR ?? 0, ft), mouth: pick.mouth, closed: pick.closed,
-      wink: pick.wink, sparkle: pick.sparkle, tears: pick.tears, sweat: pick.sweat, vein: pick.vein, eyes: pick.eyes, fx: pick.fx,
+      wink: pick.wink, sparkle: pick.sparkle, tears: pick.tears, sweat: pick.sweat, vein: pick.vein, streams: pick.streams, eyes: pick.eyes, fx: pick.fx,
       flush: lerp(exA.flush ?? 0, exB.flush ?? 0, ft),
     };
     // v7: head yaw = gaze + body facing; features may travel further (3/4 -> near profile) and the face narrows more
@@ -849,6 +866,9 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         else if (ex.eyes === 'dot') { ctx.beginPath(); ctx.arc(ex0, cy + 2, 5.6, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 24, cy - 10); ctx.lineTo(x + 24, cy - 10); ctx.stroke(); }
         else if (ex.eyes === 'star') { ctx.beginPath(); ctx.ellipse(ex0, cy, 13, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; starPath(ctx, ex0 + 3, cy - 5, 9 + Math.sin(frame * 0.4 + side) * 2, 4); ctx.fill(); ctx.beginPath(); ctx.arc(ex0 - 5, cy + 7, 3, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(x - 24, cy - 17); ctx.quadraticCurveTo(x, cy - 28, x + 24, cy - 17); ctx.stroke(); }
         else if (ex.eyes === 'side') { ctx.beginPath(); ctx.ellipse(x + 15, cy + 2, 9, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 24, cy - 7); ctx.lineTo(x + 26, cy - 7); ctx.stroke(); }
+        else if (ex.eyes === 'blank') { ctx.fillStyle = '#fbfaff'; ctx.beginPath(); ctx.ellipse(ex0, cy, 24, 27, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = INK; }
+        else if (ex.eyes === 'puppy') { const sh = Math.sin(frame * 0.18 + side) * 1.5; ctx.beginPath(); ctx.ellipse(ex0, cy + 2, 17, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.beginPath(); ctx.arc(ex0 + 6 + sh, cy - 7, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(ex0 - 6, cy + 9 + sh, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = INK; }
+        else if (ex.eyes === 'slit') { ctx.beginPath(); ctx.ellipse(ex0, cy + 3, 9, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x - side * 26, cy - 16 - 6); ctx.lineTo(x + side * 26, cy - 4); ctx.stroke(); }
         else { ctx.beginPath(); ctx.ellipse(ex0, cy, 10.5, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ff9a2e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(ex0, cy, 17, 21, 0, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = INK; ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(ex0 + 3, cy - 5, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 24, cy - 14); ctx.quadraticCurveTo(x, cy - 20, x + 24, cy - 10 + (side > 0 ? 0 : 0)); ctx.stroke(); }
       } else {
         const eh = Math.max(4, 12 * Math.min(lid, 1.2));
@@ -929,6 +949,21 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-30, my + 8); ctx.quadraticCurveTo(0, my + 12, 30, my + 8); [-12, 0, 12].forEach((x) => { ctx.moveTo(x, my - 4); ctx.lineTo(x, my + 20); }); ctx.stroke();
     }
     else if (ex.mouth === 'lopsided') { ctx.moveTo(-24, my + 6); ctx.quadraticCurveTo(-4, my - 8, 10, my + 6); ctx.quadraticCurveTo(24, my + 14, 32, my - 6); ctx.stroke(); }
+    else if (ex.mouth === 'tongue') {
+      ctx.moveTo(-30, my - 6); ctx.quadraticCurveTo(0, my + 28, 30, my - 6); ctx.closePath();
+      ctx.fillStyle = '#2b1a26'; ctx.fill(); ctx.stroke();
+      const wag = Math.sin(frame * 0.3) * 3;
+      ctx.fillStyle = '#ee6c86'; ctx.beginPath(); ctx.moveTo(-8, my + 8); ctx.quadraticCurveTo(-10, my + 38, 6 + wag, my + 36); ctx.quadraticCurveTo(20, my + 34, 16, my + 10); ctx.closePath(); ctx.fill(); ctx.lineWidth = 5; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(4 + wag * 0.5, my + 14); ctx.lineTo(5 + wag * 0.5, my + 28); ctx.lineWidth = 3; ctx.stroke();
+    }
+    else if (ex.mouth === 'kiss') {
+      const k = 1 + Math.sin(frame * 0.25) * 0.08;
+      ctx.ellipse(0, my + 4, 9 * k, 11 * k, 0, 0, Math.PI * 2); ctx.fillStyle = '#d65a78'; ctx.fill(); ctx.lineWidth = 6; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-6, my + 4); ctx.lineTo(6, my + 4); ctx.lineWidth = 3; ctx.stroke();
+    }
+    else if (ex.mouth === 'cat') { // anime ':3' mouth
+      ctx.moveTo(-24, my - 2); ctx.quadraticCurveTo(-12, my + 14, 0, my - 2); ctx.quadraticCurveTo(12, my + 14, 24, my - 2); ctx.stroke();
+    }
     else if (ex.mouth === 'pout') { ctx.moveTo(-14, my + 2); ctx.quadraticCurveTo(0, my - 8, 14, my + 2); ctx.quadraticCurveTo(0, my + 12, -14, my + 2); ctx.stroke(); }
     else if (ex.mouth === 'laugh') {
       const o = 8 + Math.abs(Math.sin(frame * 0.7)) * 12;
@@ -971,6 +1006,13 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         ctx.beginPath(); ctx.moveTo(sd2 * 54 - 14, 30); ctx.quadraticCurveTo(sd2 * 54 - 26 - flow * 0.1, 70, sd2 * 54 - 12, 118 + flow * 0.3);
         ctx.quadraticCurveTo(sd2 * 54 + 8, 70, sd2 * 54 + 8, 30); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(sd2 * 54 - 10, 128 + flow * 0.5, 8, 11, 0, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    if (ex.streams) { // anime waterfall tears: two thick bands that run off the chin
+      ctx.fillStyle = 'rgba(150,208,255,0.78)'; ctx.strokeStyle = 'rgba(40,70,140,0.75)'; ctx.lineWidth = 3;
+      [-1, 1].forEach((sd2) => {
+        const w = Math.sin(frame * 0.35 + sd2) * 3;
+        ctx.beginPath(); ctx.moveTo(sd2 * 54 - 18, 22); ctx.quadraticCurveTo(sd2 * 54 - 30 + w, 80, sd2 * 54 - 22, 150); ctx.lineTo(sd2 * 54 + 16, 150); ctx.quadraticCurveTo(sd2 * 54 + 28 - w, 80, sd2 * 54 + 18, 22); ctx.closePath(); ctx.fill(); ctx.stroke();
       });
     }
     if (ex.sweat) {
@@ -1019,6 +1061,12 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         for (let i = 0; i < 3; i++) { const ph = ((frame * 0.5 + i * 14) % 42) / 42; ctx.globalAlpha = a * (1 - ph) * 0.9; ctx.fillStyle = '#f4f1fc'; ctx.strokeStyle = 'rgba(40,30,70,0.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(HX + ox + 56 + ph * 80, HY + oy + 84 - ph * 18, 10 + ph * 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       } else if (f === 'glint') {
         [-1, 1].forEach((sd2) => { const k = 6 + 7 * Math.max(0, Math.sin(frame * 0.16 + (sd2 > 0 ? 1 : 0))); starPath(ctx, HX + ox + sd2 * 54 - 7, HY + oy - 2, k, 4); ctx.fillStyle = '#fff'; ctx.fill(); });
+      } else if (f === 'steam') {
+        [-1, 1].forEach((sd2) => { for (let i = 0; i < 3; i++) { const ph = ((frame * 0.7 + i * 14 + (sd2 > 0 ? 7 : 0)) % 42) / 42; ctx.globalAlpha = a * (1 - ph); ctx.fillStyle = '#f4f1fc'; ctx.strokeStyle = 'rgba(40,30,70,0.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(HX + ox + sd2 * (HR + 8 + ph * 26), HY + oy - 20 - ph * 70, 10 + ph * 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } });
+      } else if (f === 'petals') {
+        for (let i = 0; i < 6; i++) { const ph = ((frame * 0.45 + i * 17) % 100) / 100; const x = HX - 120 + i * 48 + Math.sin(ph * 7 + i) * 20, y = HY - HR - 20 + ph * 220; ctx.globalAlpha = a * Math.sin(Math.PI * ph) * 0.95; ctx.save(); ctx.translate(x, y); ctx.rotate(ph * 6 + i); ctx.fillStyle = i % 2 ? '#ffb7cf' : '#ff8fb4'; ctx.beginPath(); ctx.ellipse(0, 0, 11, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore(); }
+      } else if (f === 'sweatdrop') {
+        ctx.fillStyle = 'rgba(170,220,255,0.95)'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(HX + HR - 4, HY - HR + 30); ctx.quadraticCurveTo(HX + HR + 20, HY - HR + 70, HX + HR - 4, HY - HR + 86); ctx.quadraticCurveTo(HX + HR - 28, HY - HR + 70, HX + HR - 4, HY - HR + 30); ctx.fill(); ctx.stroke();
       } else if (f === 'zzz') {
         for (let i = 0; i < 3; i++) { const ph = ((frame * 0.4 + i * 26) % 78) / 78; ctx.save(); ctx.globalAlpha = a * Math.sin(Math.PI * ph); ctx.translate(HX + HR - 20 + ph * 60, HY - HR + 30 - ph * 90); ctx.font = `900 ${34 + i * 12}px "Arial Black", sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.strokeText('Z', 0, 0); ctx.fillStyle = '#d8e4ff'; ctx.fillText('Z', 0, 0); ctx.restore(); }
       } else if (f === 'notes') {
@@ -1053,28 +1101,6 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
   }
   ctx.restore();
 
-  if (fx.rim > 0) {
-    // v8 audit F3: the halo was ONE 9px gaussian blur of the silhouette = a fuzzy white glow that smeared the ink line ('ugly blur').
-    // The film has a CRISP pale paper-sticker border + a faint soft falloff. Dilate the silhouette with offset copies (hard edge), then
-    // add a very soft glow BEHIND it.
-    const W = canvas.width, H = canvas.height;
-    const key = `${W}x${H}`;
-    let tmp = rimCache.get(key);
-    if (!tmp) { tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; rimCache.set(key, tmp); }
-    const tc = tmp.getContext('2d')!;
-    tc.setTransform(1, 0, 0, 1, 0, 0); tc.globalCompositeOperation = 'source-over'; tc.globalAlpha = 1; tc.filter = 'none'; tc.clearRect(0, 0, W, H);
-    const r = Math.max(2.5, 6.2 * res);
-    const n = res >= 0.8 ? 12 : 8;
-    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; tc.drawImage(canvas, Math.cos(a) * r, Math.sin(a) * r); }
-    tc.globalCompositeOperation = 'source-in'; tc.fillStyle = 'rgb(236,233,247)'; tc.fillRect(0, 0, W, H);
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = 'destination-over';
-    ctx.globalAlpha = Math.min(1, 0.45 + fx.rim * 1.1);
-    ctx.drawImage(tmp, 0, 0);
-    ctx.filter = `blur(${Math.max(2, 7 * res)}px)`;
-    ctx.globalAlpha = fx.rim * 0.5;
-    ctx.drawImage(tmp, 0, 0);
-    ctx.restore();
-  }
+  // v9: the pale 'paper sticker' halo (v8 F3) is REMOVED. The user's art direction: characters carry ONLY the dark ink outline —
+  // no white / pale border. Integration with the 3-D world comes from scene tint, contact shadow, world ink pass and DOF instead.
 }

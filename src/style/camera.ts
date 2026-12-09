@@ -13,6 +13,8 @@ export interface CamSpec {
   /** circle the point `center` instead of linear pos interpolation (degrees) */
   orbit?: {center: V3; radius: number; from: number; to: number; height?: number | [number, number]};
   handheld?: number; // 0..1.5
+  /** v9: walking-operator step bob (0..1.5): vertical footfall bounce + roll sway at ~1.9 Hz, on top of the handheld noise */
+  bob?: number;
   /** rack focus keys: world point or camera distance */
   focus?: Array<{t: number; p: V3 | number}>;
   /** v8: when true (default) the focus follows the actor flagged `focus` (principal) instead of an authored world point that drifts off the hero */
@@ -53,12 +55,25 @@ export function evalCam(c: CamSpec, t: number, dur: number): CamState {
   }
 
   const hh = c.handheld ?? 0;
-  if (hh > 0) {
+  if (hh > 0 || (c.bob ?? 0) > 0) {
     const sd = c.seed ?? 0;
-    pos = [pos[0] + n2('hx' + sd, t * 0.8, 1) * 0.035 * hh, pos[1] + n2('hy' + sd, t * 0.9, 2) * 0.03 * hh, pos[2] + n2('hz' + sd, t * 0.7, 3) * 0.03 * hh];
-    look[0] += n2('lx' + sd, t * 0.6, 4) * 0.05 * hh;
-    look[1] += n2('ly' + sd, t * 0.7, 5) * 0.04 * hh;
-    roll += n2('hr' + sd, t * 0.5, 6) * 0.006 * hh;
+    // v9: three layers like a real shoulder camera: slow drift (the operator's body), mid wobble (hands), fast micro-jitter (grip)
+    const A = hh;
+    pos = [
+      pos[0] + (n2('hx' + sd, t * 0.8, 1) * 0.035 + n2('hX' + sd, t * 2.9, 1) * 0.006) * A,
+      pos[1] + (n2('hy' + sd, t * 0.9, 2) * 0.03 + n2('hY' + sd, t * 3.3, 2) * 0.005 + Math.sin(t * 1.55 + sd) * 0.004) * A, // + breathing
+      pos[2] + (n2('hz' + sd, t * 0.7, 3) * 0.03 + n2('hZ' + sd, t * 2.4, 3) * 0.005) * A,
+    ];
+    look[0] += (n2('lx' + sd, t * 0.6, 4) * 0.05 + n2('lX' + sd, t * 3.1, 4) * 0.008) * A;
+    look[1] += (n2('ly' + sd, t * 0.7, 5) * 0.04 + n2('lY' + sd, t * 3.6, 5) * 0.007) * A;
+    roll += (n2('hr' + sd, t * 0.5, 6) * 0.006 + n2('hR' + sd, t * 2.2, 6) * 0.0012) * A;
+    const b = c.bob ?? 0;
+    if (b > 0) {
+      const w = t * Math.PI * 1.9;
+      pos[1] += Math.abs(Math.sin(w)) * 0.028 * b - 0.012 * b;
+      roll += Math.sin(w) * 0.0045 * b;
+      look[1] += Math.abs(Math.sin(w + 0.6)) * 0.02 * b;
+    }
   }
 
   let focusDist = Math.hypot(look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]);

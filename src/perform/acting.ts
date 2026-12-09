@@ -16,7 +16,9 @@ export type Emotion = 'neutral' | 'happy' | 'smug' | 'shy' | 'worried' | 'surpri
   | 'angry' | 'awe' | 'wink' | 'cry' | 'disgust' | 'shout' | 'pout'
   /** v8 */
   | 'love' | 'dizzy' | 'terrified' | 'deadpan' | 'excited' | 'embarrassed' | 'proud' | 'confused' | 'relieved' | 'jealous' | 'tired'
-  | 'hungry' | 'scheming' | 'determined' | 'joycry' | 'nervous' | 'gasp' | 'gloom';
+  | 'hungry' | 'scheming' | 'determined' | 'joycry' | 'nervous' | 'gasp' | 'gloom'
+  /** v9 */
+  | 'cheeky' | 'kiss' | 'awkward' | 'stunned' | 'rage' | 'sob' | 'puppy' | 'evil' | 'suspicious' | 'giggle' | 'dreamy' | 'yum' | 'whistle';
 export type Reaction = 'nod' | 'shake' | 'gasp' | 'tilt' | 'none';
 export type Gaze = 'partner' | 'camera' | 'away' | 'down';
 
@@ -27,6 +29,8 @@ export const EMOTION_FACE: Record<Emotion, Face> = {
   love: 'love', dizzy: 'dizzy', terrified: 'terrified', deadpan: 'deadpan', excited: 'excited', embarrassed: 'embarrassed', proud: 'proud', confused: 'confused',
   relieved: 'relieved', jealous: 'jealous', tired: 'tired', hungry: 'hungry', scheming: 'scheming', determined: 'determined', joycry: 'joycry', nervous: 'nervous',
   gasp: 'gasp', gloom: 'gloom',
+  cheeky: 'cheeky', kiss: 'kiss', awkward: 'awkward', stunned: 'stunned', rage: 'rage', sob: 'sob', puppy: 'puppy', evil: 'evil', suspicious: 'suspicious',
+  giggle: 'giggle', dreamy: 'dreamy', yum: 'yum', whistle: 'whistle',
 };
 
 export interface Personality {
@@ -109,10 +113,39 @@ const DETERMINED = tok('ce la faccio|ce la faremo|non mollo|non mi arrendo|deter
 const GASP = tok('non ci credo|no way|ma davvero|what');
 const GLOOM = tok('peccato|purtroppo|deluso|delusa|che sfortuna|disperazione|sigh|unfortunately|disappointed');
 
+
+/** v9 cues (Italian + English) for the 13 new faces */
+const CHEEKY = tok('scherzo|scherzavo|sto scherzando|nanna|nana|ops|oops|tiè|pernacchia|just kidding|kidding|gotcha');
+const KISS = tok('mwah|smack|baciami|un bacio a te|blow a kiss');
+const AWKWARD = tok('ehm|cioè|che imbarazzo|imbarazzo|awkward|um+|uhm|ehh');
+const STUNNED = tok('senza parole|gelo|impietrito|impietrita|sbalordito|sbalordita|speechless|stunned|frozen|rimasto di sasso');
+const RAGE = tok('furioso|furiosa|infuriato|infuriata|che rabbia|rabbia|furious|rage|basta così|ora basta');
+const SOB = tok('singhiozz\\w*|a dirotto|piango tantissimo|bawling|sobbing');
+const PUPPY = tok('per favore|ti prego|ti supplico|pleas+e|pretty please|ti scongiuro');
+const EVIL = tok('muahah|vendetta|malvagio|malvagia|cattivo piano|revenge|wicked|mwahaha');
+const SUSPICIOUS = tok('sospetto|sospettoso|sospettosa|mah|sus|suspicious|fishy|strano');
+const GIGGLE = tok('hihi|ehehe|ridacchia|ridacchiare|giggle|tee-hee|hehe');
+const DREAMY = tok('sogno|sognare|sognando|romantico|romantica|tramonto|dreamy|dreaming|sospiro');
+const YUM = tok('mmm+|yum|slurp|assaggio|assaggiare|squisito|squisita|gnam|che buono|che buona');
+const WHISTLE = tok('fischietta|fischiettare|fischio|whistle|come se niente fosse|io non c.entro|innocente');
+
 /** cheap keyword inference — only used when the author gave no `emo`. Author intent always wins. */
 export function inferEmotion(text = ''): Emotion | undefined {
   if (!text) return undefined;
   // v8: specific feelings first (a text can match several; the most specific wins)
+  if (RAGE.test(text)) return 'rage';
+  if (SOB.test(text)) return 'sob';
+  if (STUNNED.test(text)) return 'stunned';
+  if (EVIL.test(text)) return 'evil';
+  if (PUPPY.test(text)) return 'puppy';
+  if (CHEEKY.test(text)) return 'cheeky';
+  if (GIGGLE.test(text)) return 'giggle';
+  if (KISS.test(text)) return 'kiss';
+  if (WHISTLE.test(text)) return 'whistle';
+  if (YUM.test(text)) return 'yum';
+  if (DREAMY.test(text)) return 'dreamy';
+  if (AWKWARD.test(text)) return 'awkward';
+  if (SUSPICIOUS.test(text)) return 'suspicious';
   if (TERRIFIED.test(text)) return 'terrified';
   if (JOYCRY.test(text)) return 'joycry';
   if (LOVE.test(text)) return 'love';
@@ -215,7 +248,8 @@ export function act(look: string, inp: ActingInput, dur: number, seed: number, r
     const drift: Partial<Record<Face, Face>> = {smile: 'smirk', smirk: 'smile', neutral: 'bored', sad: 'neutral', sly: 'smirk', bored: 'neutral', surprise: 'neutral', laugh: 'smile',
       angry: 'disgust', worried: 'sad', awe: 'smile', wink: 'smile', cry: 'sad', shy: 'smile', disgust: 'neutral', shout: 'angry', pout: 'neutral', smug: 'smirk',
       love: 'smile', dizzy: 'neutral', terrified: 'worried', deadpan: 'bored', excited: 'smile', embarrassed: 'shy', proud: 'smug', confused: 'neutral', relieved: 'smile',
-      jealous: 'pout', tired: 'sleep', hungry: 'smile', scheming: 'smug', determined: 'smirk', joycry: 'smile', nervous: 'worried', gasp: 'surprise', gloom: 'sad'};
+      jealous: 'pout', tired: 'sleep', hungry: 'smile', scheming: 'smug', determined: 'smirk', joycry: 'smile', nervous: 'worried', gasp: 'surprise', gloom: 'sad',
+      cheeky: 'smile', kiss: 'love', awkward: 'neutral', stunned: 'surprise', rage: 'angry', sob: 'cry', puppy: 'sad', evil: 'smug', suspicious: 'neutral', giggle: 'smile', dreamy: 'smile', yum: 'smile', whistle: 'smirk'};
     faceKeys.push([dur * (0.55 + r() * 0.15), drift[target] ?? target]);
   }
   if (!emo && !inp.face && /!/.test(text) && dur > 1.6) faceKeys.splice(1, 0, [0.12, 'surprise'], [0.57, 'neutral']);

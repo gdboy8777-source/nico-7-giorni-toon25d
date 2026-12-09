@@ -18,6 +18,8 @@ export interface Grade {
   grain: number;
   /** 1 = untouched, <1 desaturates (reference mean S≈0.21 – see docs/ANALYSIS.md) */
   saturation: number;
+  /** v9: strength 0..1 of the inked line drawn on the 3-D world (depth jumps + creases). 0 = off. Default 0.7 */
+  ink?: number;
 }
 export const DEFAULT_GRADE: Grade = {tint: [0.93, 0.95, 1.06], lift: [0.012, 0.012, 0.03], contrast: 1.08, exposure: 1.0, vignette: 0.55, bloom: 0.55, grain: 0.07, saturation: 1};
 
@@ -32,7 +34,7 @@ uniform sampler2D tColor; uniform sampler2D tDepth;
 uniform vec2 uRes; uniform float uNear; uniform float uFar; uniform float uFocus; uniform float uAperture;
 uniform float uWhip; uniform float uFrame; uniform float uBar; uniform float uVig; uniform float uContrast;
 uniform float uExposure; uniform float uBloom; uniform float uGrain; uniform float uFade;
-uniform vec3 uTint; uniform vec3 uLift; uniform float uSat;
+uniform vec3 uTint; uniform vec3 uLift; uniform float uSat; uniform float uInk;
 varying vec2 vUv;
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
@@ -72,7 +74,9 @@ void main(){
       // sharp, closer samples must not bleed onto a blurrier background pixel
       if (sc.y < D - 0.08 * D) w = clamp(sc.x / max(r, 1.0), 0.0, 1.0);
       float l = dot(s, vec3(0.299, 0.587, 0.114));
-      w *= 1.0 + l * l * 2.5; // bokeh highlight weighting
+      // v9: weight ONLY real HDR highlights (lamps, orbs > 1.0). v8 weighted every pale pixel (l*l*2.5): a blurred pale face out-weighed its own
+      // dark ink outline and bled over it = a white glow around out-of-focus characters (the very halo the art director banned).
+      w *= 1.0 + smoothstep(1.0, 2.6, l) * 3.0;
       acc += s * w; wsum += w;
     }
     col = acc / wsum;
@@ -87,6 +91,21 @@ void main(){
       vec3 hp = clamp(col - n1 * 0.25, vec3(-0.12), vec3(0.12));
       col += hp * 0.9 * sharpW;
     }
+  }
+
+  // v9 WORLD INK: the reference draws a dark line along every edge of the 3-D set (desk, wall/floor, window frames), not only on the
+  // characters. Inverse view depth is an affine function over any plane, so its Laplacian is ~0 on flat surfaces and spikes on depth
+  // jumps and creases -> a clean toon contour without normals. Faded out where DOF blurs (a razor line over a bokeh = wrong).
+  if (uInk > 0.01) {
+    float o = max(1.0, 1.15 * uRes.y / 1080.0);
+    float ic = 1.0 / lin(texture2D(tDepth, vUv).x);
+    float i1 = 1.0 / lin(texture2D(tDepth, vUv + vec2(px.x, 0.0) * o).x);
+    float i2 = 1.0 / lin(texture2D(tDepth, vUv - vec2(px.x, 0.0) * o).x);
+    float i3 = 1.0 / lin(texture2D(tDepth, vUv + vec2(0.0, px.y) * o).x);
+    float i4 = 1.0 / lin(texture2D(tDepth, vUv - vec2(0.0, px.y) * o).x);
+    float rel = abs(i1 + i2 + i3 + i4 - 4.0 * ic) / max(ic, 1e-4);
+    float e = smoothstep(0.045, 0.16, rel) * (1.0 - smoothstep(2.0, 12.0, R)) * uInk;
+    col = mix(col, vec3(0.03, 0.025, 0.06), clamp(e, 0.0, 0.92));
   }
 
   // whip-pan blur + chromatic split
@@ -160,7 +179,7 @@ export const Post: React.FC<PostProps> = ({focus, aperture, whip, frame, fade, b
         uRes: {value: new THREE.Vector2(w, h)}, uNear: {value: 0.1}, uFar: {value: 80},
         uFocus: {value: 5}, uAperture: {value: 0}, uWhip: {value: 0}, uFrame: {value: 0}, uBar: {value: 0.063},
         uVig: {value: 0.5}, uContrast: {value: 1}, uExposure: {value: 1}, uBloom: {value: 0.5}, uGrain: {value: 0.06}, uFade: {value: 0},
-        uSat: {value: 1}, uTint: {value: new THREE.Vector3(1, 1, 1)}, uLift: {value: new THREE.Vector3(0, 0, 0)},
+        uSat: {value: 1}, uInk: {value: 0.7}, uTint: {value: new THREE.Vector3(1, 1, 1)}, uLift: {value: new THREE.Vector3(0, 0, 0)},
       },
     });
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
@@ -176,7 +195,7 @@ export const Post: React.FC<PostProps> = ({focus, aperture, whip, frame, fade, b
   const u = rig.mat.uniforms;
   u.uFocus.value = focus; u.uAperture.value = aperture; u.uWhip.value = whip; u.uFrame.value = frame; u.uBar.value = bar; u.uFade.value = fade;
   u.uVig.value = grade.vignette; u.uContrast.value = grade.contrast; u.uExposure.value = grade.exposure; u.uBloom.value = grade.bloom; u.uGrain.value = grade.grain;
-  u.uSat.value = grade.saturation; u.uTint.value.set(...grade.tint); u.uLift.value.set(...grade.lift);
+  u.uInk.value = grade.ink ?? 0.7; u.uSat.value = grade.saturation; u.uTint.value.set(...grade.tint); u.uLift.value.set(...grade.lift);
 
   useFrame(({scene}) => {
     const cam = camera as THREE.PerspectiveCamera;

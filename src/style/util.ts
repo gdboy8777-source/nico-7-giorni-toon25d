@@ -8,6 +8,10 @@ export const ease = {
   out: (t: number) => 1 - Math.pow(1 - t, 3),
   inOut: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
   soft: (t: number) => t * t * (3 - 2 * t),
+  /** v9: crash-zoom / snap moves — violent start, long settle */
+  snap: (t: number) => 1 - Math.pow(1 - t, 5),
+  /** v9: an operator's move: gentle start, no dead stop at the end (a cubic in-out looked like a motorised slider) */
+  op: (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.pow(t, 0.85)),
 };
 export type EaseName = keyof typeof ease;
 

@@ -45,7 +45,7 @@ jobs:
           TOTAL=$(node scripts/frames-of.mjs "$COMP" | tail -1)
           PER=$(( (TOTAL + 3) / 4 )); S=$(( ${{ matrix.chunk }} * PER )); E=$(( S + PER - 1 )); [ $E -ge $TOTAL ] && E=$(( TOTAL - 1 ))
           if [ $S -le $E ]; then
-            npx remotion render "$COMP" out/chunk${{ matrix.chunk }}.mp4 --frames=$S-$E --scale=${{ github.event.inputs.scale || '1' }} --gl=swangle --concurrency=2 --muted
+            npx remotion render "$COMP" out/chunk${{ matrix.chunk }}.mp4 --frames=$S-$E --scale=${{ github.event.inputs.scale || '1' }} --gl=swangle --concurrency=2
           fi
       - uses: actions/upload-artifact@v4
         with: {name: chunk-${{ matrix.chunk }}, path: out/chunk${{ matrix.chunk }}.mp4, if-no-files-found: ignore}

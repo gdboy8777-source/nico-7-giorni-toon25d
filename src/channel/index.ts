@@ -18,6 +18,8 @@ export interface Channel {
   captions: boolean;
   grammar: {medianShot: [number, number]; maxShot: number; minBeat: number; shortShotShare: number; closeOtsTwoMin: number; wideMax: number; insertEverySec: number; wpmMax: number; cutOnWordsTol: number};
   grade: {v: [number, number]; s: [number, number]; meanV: number; meanS: number};
+  /** v9 mix (linear gain). THE LAW: sfx and ambience are clamped to <= 0.1 x narration by src/episode/sfx.tsx */
+  audio?: {narration: number; sfx: number; ambience: number};
   acting: {blinkEverySec: [number, number]; saccadeSec: number; faceBlendSec: number; /** v5: multiplier on the chance that a beat gets a visible gesture (Italian speakers use their hands more) */ gestureBoost?: number};
 }
 

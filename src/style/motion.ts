@@ -41,6 +41,20 @@ export function emoMotion(face: Face, since: number, t: number, seed: number): E
     case 'confused': return {dx: 0, dy: 0, rz: Math.sin(Math.PI * clamp(u / 0.6)) * 0.03, sx: 1, sy: 1};
     case 'smug': case 'scheming': return {dx: 0, dy: 0, rz: Math.sin(t * 1.4 + ph) * 0.006, sx: 1, sy: 1 + 0.012 * clamp(u / 0.5)};
     case 'smile': case 'wink': { const k = Math.sin(Math.PI * clamp(u / 0.35)); return {dx: 0, dy: k * 0.01, rz: 0, sx: 1, sy: 1 + k * 0.012}; }
+    // v9
+    case 'cheeky': { const k = Math.abs(Math.sin(t * 5 + ph)) * clamp(u / 0.2); return {dx: 0, dy: k * 0.012, rz: Math.sin(t * 5 + ph) * 0.02, sx: 1, sy: 1 + k * 0.01}; }
+    case 'kiss': { const k = Math.sin(Math.PI * clamp(u / 0.5)); return {dx: 0, dy: 0, rz: -0.03 * k, sx: 1 - 0.015 * k, sy: 1 + 0.03 * k}; }
+    case 'awkward': return {dx: Math.sin(t * 2.6 + ph) * 0.007, dy: 0, rz: Math.sin(t * 1.3 + ph) * 0.014, sx: 1, sy: 1 - 0.008 * clamp(u / 0.4)};
+    case 'stunned': { const f = hop(u, 0.03); const sag = clamp((u - 0.5) / 1.2); return {...f, dy: f.dy - 0.01 * sag, sy: f.sy - 0.02 * sag}; }
+    case 'rage': { const tr = Math.sin(t * 62 + ph) * 0.009; const p = clamp(u / 0.12); const pulse = 1 + Math.abs(Math.sin(t * 9)) * 0.012; return {dx: tr, dy: 0, rz: -0.014 * p + tr * 0.4, sx: (1 + 0.03 * p) * pulse, sy: (1 + 0.02 * p) * pulse}; }
+    case 'sob': { const sob = Math.pow(Math.max(0, Math.sin(t * 6.4 + ph)), 2); return {dx: Math.sin(t * 3 + ph) * 0.004, dy: -sob * 0.02, rz: Math.sin(t * 3.2 + ph) * 0.012, sx: 1 + sob * 0.02, sy: 1 - sob * 0.028}; }
+    case 'puppy': return {dx: Math.sin(t * 2 + ph) * 0.01, dy: 0, rz: Math.sin(t * 2 + ph) * 0.03 - 0.02 * clamp(u / 0.4), sx: 1, sy: 1 - 0.012 * clamp(u / 0.5)};
+    case 'evil': return {dx: 0, dy: 0, rz: Math.sin(t * 1.1 + ph) * 0.008, sx: 1 + Math.abs(Math.sin(t * 14)) * 0.006 * clamp(u / 0.3), sy: 1 + 0.02 * clamp(u / 0.4)};
+    case 'suspicious': { const k = clamp(u / 0.5); return {dx: 0.014 * k, dy: 0, rz: 0.03 * k, sx: 1, sy: 1}; }
+    case 'giggle': { const j = Math.abs(Math.sin(t * 16 + ph)); return {dx: Math.sin(t * 8 + ph) * 0.004, dy: j * 0.016, rz: Math.sin(t * 8 + ph) * 0.02, sx: 1 + j * 0.008, sy: 1 - j * 0.012}; }
+    case 'dreamy': return {dx: Math.sin(t * 0.9 + ph) * 0.018, dy: Math.sin(t * 1.8 + ph) * 0.008, rz: Math.sin(t * 0.9 + ph) * 0.03, sx: 1, sy: 1};
+    case 'yum': { const w = Math.sin(t * 5 + ph); return {dx: w * 0.008, dy: Math.abs(w) * 0.008, rz: w * 0.03, sx: 1, sy: 1}; }
+    case 'whistle': return {dx: Math.sin(t * 2.2 + ph) * 0.01, dy: 0, rz: Math.sin(t * 2.2 + ph) * 0.016, sx: 1, sy: 1};
     default: return ID;
   }
 }

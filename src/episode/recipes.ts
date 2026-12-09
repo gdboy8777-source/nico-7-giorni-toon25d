@@ -117,27 +117,56 @@ function lookBias(A: {lookX: unknown}, d: number): Partial<ActorSpec> {
 }
 
 /**
- * v6 camera vocabulary. v5: EVERY shot was the same slow push-in (cuts felt like one move repeated). Now a deterministic mix:
- * push (50 %) · pull-out · lateral truck (parallax) · pedestal rise · push + dutch drift. Picked per beat from the seed.
+ * v9 camera vocabulary — a cinematographer's kit (v6 had 5 moves; shots could still feel like one move repeated).
+ * 16 moves, picked deterministically per beat, NEVER the same kind twice in a row:
+ *  0 push · 1 handheld push · 2 pull-out reveal · 3/4 truck L/R (parallax) · 5 pedestal rise · 6 crane down · 7 dutch drift ·
+ *  8/9 arc L/R (true orbit) · 10 dolly-zoom (vertigo) · 11 crash zoom · 12 low-angle hero push · 13 high-angle push ·
+ *  14 tilt-up reveal · 15 run-and-gun (walking operator: bob + heavy shake)
  */
+export const CAM_KINDS = 16;
+const camKindRaw = (seed: number, i: number) => Math.abs(Math.imul(seed + i * 7919, 2654435761) >>> 8) % CAM_KINDS;
+export function camKind(seed: number, i: number): number {
+  const k = camKindRaw(seed, i);
+  // beats are authored with `seed = 100 + i*7` — compare with what the previous beat would have chosen
+  const prev = i > 0 ? camKindRaw(seed - 7, i - 1) : -1;
+  return k === prev ? (k + 5) % CAM_KINDS : k;
+}
 function moveVariant(cam: CamSpec, i: number, seed: number, dur: number): CamSpec {
   if (cam.orbit) return cam;
-  const kind = Math.abs(Math.imul(seed + i * 7919, 2654435761) >>> 8) % 8;
-  const a = cam.a, k = dur / 4;
+  const kind = camKind(seed, i);
+  const a = cam.a, k = Math.min(1.25, dur / 4);
   const f: V3 = [a.look[0] - a.pos[0], a.look[1] - a.pos[1], a.look[2] - a.pos[2]];
   const n = Math.hypot(...f) || 1;
   const fwd: V3 = [f[0] / n, f[1] / n, f[2] / n];
   const right: V3 = [-fwd[2], 0, fwd[0]];
   const dir = kind % 2 ? 1 : -1;
+  const fov0 = a.fov ?? 35;
+  const hh = (m: number) => Math.max(cam.handheld ?? 0, m);
   switch (kind) {
-    case 2: case 3: return {...cam, b: pushed(a, -0.45 * k)};                                   // pull-out
-    case 4: case 5: {                                                                            // truck: camera slides, look follows 70 % => foreground/background parallax
-      const d = 0.5 * k * dir;
-      return {...cam, b: {...a, pos: [a.pos[0] + right[0] * d, a.pos[1], a.pos[2] + right[2] * d], look: [a.look[0] + right[0] * d * 0.7, a.look[1], a.look[2] + right[2] * d * 0.7]}};
+    case 1: return {...cam, b: pushed(a, 0.6 * k), ease: 'op', handheld: hh(1.15)};
+    case 2: return {...cam, b: pushed(a, -0.55 * k), ease: 'op', handheld: hh(0.6)};
+    case 3: case 4: {
+      const d = 0.55 * k * dir;
+      return {...cam, ease: 'op', handheld: hh(0.7), b: {...a, pos: [a.pos[0] + right[0] * d, a.pos[1], a.pos[2] + right[2] * d], look: [a.look[0] + right[0] * d * 0.7, a.look[1], a.look[2] + right[2] * d * 0.7]}};
     }
-    case 6: return {...cam, b: {...a, pos: [a.pos[0], a.pos[1] + 0.16 * k, a.pos[2]], look: [a.look[0], a.look[1] + 0.05, a.look[2]]}}; // pedestal rise
-    case 7: return {...cam, b: {...pushed(a, 0.35 * k), roll: (a.roll ?? 0) + 0.022 * dir}};      // push + dutch drift
-    default: return cam;                                                                         // push-in (already authored by the recipe)
+    case 5: return {...cam, ease: 'soft', b: {...a, pos: [a.pos[0], a.pos[1] + 0.2 * k, a.pos[2]], look: [a.look[0], a.look[1] + 0.05, a.look[2]]}};
+    case 6: return {...cam, ease: 'soft', a: {...a, pos: [a.pos[0], a.pos[1] + 0.22, a.pos[2]]}, b: {...a, pos: [a.pos[0], a.pos[1] - 0.02, a.pos[2]]}};
+    case 7: return {...cam, ease: 'op', b: {...pushed(a, 0.4 * k), roll: (a.roll ?? 0) + 0.03 * dir}};
+    case 8: case 9: {
+      const c0: V3 = a.look;
+      const dx = a.pos[0] - c0[0], dz = a.pos[2] - c0[2];
+      const r = Math.hypot(dx, dz);
+      if (r < 1.2) return {...cam, b: pushed(a, 0.4 * k)};
+      const ang = (Math.atan2(dx, dz) * 180) / Math.PI;
+      return {...cam, ease: 'op', handheld: hh(0.5), orbit: {center: c0, radius: r, from: ang, to: ang + 15 * k * dir, height: a.pos[1]}};
+    }
+    case 10: return {...cam, ease: 'soft', b: {...pushed(a, 0.7 * k), fov: fov0 * 1.32}};
+    case 11: return {...cam, ease: 'snap', handheld: hh(0.8), b: {...a, fov: fov0 * 0.6}};
+    case 12: return {...cam, ease: 'op', a: {...a, pos: [a.pos[0], a.pos[1] - 0.4, a.pos[2]], look: [a.look[0], a.look[1] + 0.12, a.look[2]]}, b: {...pushed({...a, pos: [a.pos[0], a.pos[1] - 0.34, a.pos[2]], look: [a.look[0], a.look[1] + 0.1, a.look[2]]}, 0.5 * k)}};
+    case 13: return {...cam, ease: 'op', a: {...a, pos: [a.pos[0], a.pos[1] + 0.55, a.pos[2]], look: [a.look[0], a.look[1] - 0.12, a.look[2]]}, b: pushed({...a, pos: [a.pos[0], a.pos[1] + 0.48, a.pos[2]], look: [a.look[0], a.look[1] - 0.1, a.look[2]]}, 0.45 * k)};
+    case 14: return {...cam, ease: 'soft', a: {...a, look: [a.look[0], a.look[1] - 0.55, a.look[2]]}, b: {...a, look: [a.look[0], a.look[1] + 0.02, a.look[2]]}};
+    case 15: return {...cam, ease: 'linear', handheld: hh(1.5), bob: 1, b: pushed(a, 0.9 * k)};
+    default: return {...cam, handheld: hh(0.9)};                                                  // 0: push-in (already authored by the recipe)
   }
 }
 
