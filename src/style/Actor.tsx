@@ -30,6 +30,8 @@ export interface ActorSpec {
   talk?: Array<[number, number]>;
   walk?: {to: [number, number]; t0: number; t1: number};
   legs?: boolean;
+  /** v13: seated (bench / chair / bus seat). Sprite drops to seat height, legs bent. Ignored while walking. */
+  sit?: boolean;
   orb?: OrbSpec;
   /** texture resolution multiplier (crowd extras use 0.3) */
   res?: number;
@@ -61,7 +63,8 @@ export function actorPose(a: ActorSpec, t: number) {
     x = lerp(a.at[0], a.walk.to[0], u);
     z = lerp(a.at[1], a.walk.to[1], u);
     walking = u > 0 && u < 1;
-    phase = (t - a.walk.t0) * 9;
+    // v13 W1: phase follows the DISTANCE walked (6.9 rad/m) so stride matches speed; v12 used a fixed 9 rad/s => foot skating
+    phase = u * Math.hypot(a.walk.to[0] - a.at[0], a.walk.to[1] - a.at[1]) * 6.9;
     dirX = Math.sign(a.walk.to[0] - a.at[0]);
   }
   return {x, z, walking, phase, dirX};
@@ -140,7 +143,9 @@ export const Actor: React.FC<ActorSpec> = (a) => {
       pop: faceBlend < 1 ? Math.sin(Math.PI * faceBlend) : 0,
       talk: talking,
       walk: pose.walking ? pose.phase : null,
+      walkDir: pose.dirX < 0 ? -1 : 1,
       legs: a.legs ?? false,
+      sit: !!a.sit && !pose.walking,
       tilt: keyAt(a.tilt ?? 0, st.t).value,
       seed,
     };
@@ -152,7 +157,8 @@ export const Actor: React.FC<ActorSpec> = (a) => {
 
   const yaw = Math.atan2(st.cam.pos[0] - pose.x, st.cam.pos[2] - pose.z);
   const bounce = pose.walking ? Math.abs(Math.sin(pose.phase)) * 0.03 : 0;
-  const y0 = (a.y ?? 0) + bounce * 1.4;
+  const sitDrop = a.sit && !pose.walking ? 64 * PX * sc : 0; // the shadows are children of the dropped group: lift them back to the floor
+  const y0 = (a.y ?? 0) + bounce * 1.4 - sitDrop;
   // v6 weight shift: standing people rock slowly from foot to foot (rotation about the FEET + a small slide). Period 5-9 s per person,
   // amplitude <1.2 deg; zero while walking. Before, a standing actor was frozen except for a 3 px breathing bob.
   const swayPh = (seed % 17) * 0.7;
@@ -180,11 +186,11 @@ export const Actor: React.FC<ActorSpec> = (a) => {
         <>
           {/* v10: directional cast shadow (stretched away from the set's key light) + a tight dark contact core under the feet.
               v9 had one round blob, so every character floated a little */}
-          <mesh position={[-st.light.lightDir * 0.34 * sc, 0.011, 0.04 * sc]} rotation={[-Math.PI / 2, 0, st.light.lightDir * 0.32]} scale={[(1.0 + Math.abs(st.light.lightDir) * 0.75) * sc, 0.46 * sc, 1]}>
+          <mesh position={[-st.light.lightDir * 0.34 * sc, 0.011 + sitDrop, 0.04 * sc]} rotation={[-Math.PI / 2, 0, st.light.lightDir * 0.32]} scale={[(1.0 + Math.abs(st.light.lightDir) * 0.75) * sc, 0.46 * sc, 1]}>
             <planeGeometry args={[1, 1]} />
             <meshBasicMaterial map={radialTex('shadow', [[0, 'rgba(8,6,24,0.62)'], [0.6, 'rgba(8,6,24,0.26)'], [1, 'rgba(8,6,24,0)']])} transparent depthWrite={false} toneMapped={false} />
           </mesh>
-          <mesh position={[0, 0.013, 0.02 * sc]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.46 * sc, 0.2 * sc, 1]}>
+          <mesh position={[0, 0.013 + sitDrop, 0.02 * sc]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.46 * sc, 0.2 * sc, 1]}>
             <planeGeometry args={[1, 1]} />
             <meshBasicMaterial map={radialTex('shadowcore', [[0, 'rgba(6,4,18,0.85)'], [0.7, 'rgba(6,4,18,0.45)'], [1, 'rgba(6,4,18,0)']])} transparent depthWrite={false} toneMapped={false} />
           </mesh>

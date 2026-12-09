@@ -64,6 +64,13 @@ export function emoMotion(face: Face, since: number, t: number, seed: number): E
     case 'freezing': { const sh = Math.sin(t * 52 + ph) * 0.011; return {dx: sh, dy: 0, rz: sh * 0.4, sx: 1 + 0.012 * clamp(u / 0.3), sy: 1 - 0.025 * clamp(u / 0.3)}; }
     case 'heroic': { const k = clamp(u / 0.35); return {dx: 0, dy: 0.008 * k, rz: Math.sin(t * 1.2 + ph) * 0.006, sx: 1 + 0.02 * k, sy: 1 + 0.04 * k}; }
     case 'blissful': return {dx: Math.sin(t * 0.8 + ph) * 0.014, dy: Math.sin(t * 1.6 + ph) * 0.006, rz: Math.sin(t * 0.8 + ph) * 0.028, sx: 1, sy: 1};
+    // v13
+    case 'passionate': { const k = clamp(u / 0.2); return {dx: Math.sin(t * 7 + ph) * 0.004, dy: Math.abs(Math.sin(t * 7 + ph)) * 0.008, rz: Math.sin(t * 3.5 + ph) * 0.022, sx: 1, sy: 1 + 0.02 * k}; }
+    case 'offended': { const k = clamp(u / 0.3); return {dx: 0, dy: 0.006 * k, rz: -0.03 * k, sx: 1 + 0.015 * k, sy: 1 + 0.035 * k}; }
+    case 'tipsy': return {dx: Math.sin(t * 1.3 + ph) * 0.022, dy: Math.abs(Math.sin(t * 1.3 + ph)) * 0.004, rz: Math.sin(t * 1.3 + ph + 1) * 0.05, sx: 1, sy: 1};
+    case 'pensive': { const k = clamp(u / 0.5); return {dx: 0, dy: 0, rz: 0.03 * k + Math.sin(t * 0.9 + ph) * 0.006, sx: 1, sy: 1}; }
+    case 'flirty': { const k = clamp(u / 0.35); return {dx: Math.sin(t * 2 + ph) * 0.006, dy: 0, rz: -0.035 * k, sx: 1, sy: 1}; }
+    case 'nostalgic': return {dx: Math.sin(t * 0.6 + ph) * 0.01, dy: 0, rz: Math.sin(t * 0.6 + ph) * 0.018, sx: 1, sy: 1};
     default: return ID;
   }
 }

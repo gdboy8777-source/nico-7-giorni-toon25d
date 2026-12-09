@@ -6,6 +6,11 @@ The original is **2-D hand-inked sprites standing inside real 3-D sets, filmed w
 
 ![preview](docs/preview/contact.jpg)
 
+> **v13 (animator audit 13).** Talking mouths keep the emotion (smile-talk ≠ "o"), warm inner rim light (dead `rim` field revived), foot-plant walk (distance-driven, direction-aware), **sit pose + bench seating**, `declump` (no heads inside bodies), emotion lint (a bad `emo` used to crash the renderer), **set `enoteca`**, **6 new faces** (passionate, offended, tipsy, pensive, flirty, nostalgic), demo `Episode-it-v13` (`npm run stills:v13`). **[docs/AUDIT_V13.md](docs/AUDIT_V13.md)**
+>
+> ![v13 before](docs/preview/v13_before_wide.jpg) ![v13 after](docs/preview/v13_after_wide.jpg)
+> ![v13](docs/preview/v13_sheetA.jpg)
+
 > **v12 (expression bugs + FaceLab + Lungomare).** Found by reading the render as an animator: the right eye of every *star-eyed* face was filled **white** (state leak), petals drifted over faces like pimples, sly/smug were twins of smirk, the mouth stayed glued to the centre on turned heads, the rooftop played an indoor tone. Fixed + **8 new faces** (eyeroll, panic, starstruck, cringe, mischief, freezing, heroic, blissful), **9 cast**, **set `lungomare`** (lighthouse beam, boats, moon path), **FaceLab** contact sheet. **[docs/AUDIT_V12.md](docs/AUDIT_V12.md)** · demo `Episode-it-v12` (`npm run stills:v12`, `npm run facelab`)
 >
 > ![v12 lungomare](docs/preview/v12_lungomare_wide.jpg)

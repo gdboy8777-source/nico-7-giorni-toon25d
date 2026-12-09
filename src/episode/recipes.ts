@@ -194,8 +194,53 @@ export function compileEpisode(beats: Beat[], ch?: Channel): CompiledShot[] {
   return out;
 }
 
+/**
+ * v13 (animator audit S1): bodies passed through each other. A head is ~0.62 m across (HR 150 px x 2 x PX) but extras were jittered at >= 0.62 m
+ * centre-to-centre with random depth, so neighbours' heads/torsos interpenetrated (v12 lungomare wide: a beanie head inside a yellow jacket, a
+ * top hat inside a bow-tie). The user's own engine has a `bodies` validator that measures every pair; this is the same idea at authoring time:
+ * extras are pushed apart (principals never move, walkers are skipped), at most 6 relaxation passes.
+ */
+const isExtra = (a: ActorSpec) => a.res !== undefined && a.res < 0.5 && !a.walk && !a.orb;
+export function declump(actors: ActorSpec[]): ActorSpec[] {
+  const out = actors.map((a) => ({...a, at: [a.at[0], a.at[1]] as [number, number]}));
+  for (let it = 0; it < 6; it++) {
+    let moved = false;
+    for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+      const A = out[i], B = out[j];
+      if (A.walk || B.walk) continue;
+      const ea = isExtra(A), eb = isExtra(B);
+      if (!ea && !eb) continue;
+      const sc = ((A.scale ?? 1) * (LOOKS[String(A.look)]?.size ?? 1) + (B.scale ?? 1) * (LOOKS[String(B.look)]?.size ?? 1)) / 2;
+      const rx = 0.72 * sc, rz = 0.5;
+      const dx = B.at[0] - A.at[0], dz = B.at[1] - A.at[1];
+      const n = Math.hypot(dx / rx, dz / rz);
+      if (n >= 1) continue;
+      const dir = dx === 0 ? (i % 2 ? 1 : -1) : Math.sign(dx);
+      const push = (rx - Math.abs(dx)) + 0.02;
+      const wA = ea ? (eb ? 0.5 : 1) : 0, wB = eb ? (ea ? 0.5 : 1) : 0;
+      A.at[0] -= dir * push * wA; B.at[0] += dir * push * wB;
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  return out;
+}
+
+/** v13 P1: nobody ever sat on a bench (v12 lungomare: an empty bench with 8 people standing in a row in front of it). Extras whose spot is on a bench sit on it. */
+const BENCHES: Record<string, Array<{x: number; z: number; w: number}>> = {lungomare: [{x: -1.4, z: -2.5, w: 1.8}]};
+export function seatOnBenches(env: string, actors: ActorSpec[]): ActorSpec[] {
+  const bs = BENCHES[env];
+  if (!bs) return actors;
+  return actors.map((a) => {
+    if (!isExtra(a)) return a;
+    const bn = bs.find((b) => Math.abs(a.at[0] - b.x) < b.w / 2 + 0.1 && Math.abs(a.at[1] - b.z) < 1.1);
+    return bn ? {...a, sit: true, legs: true, at: [Math.max(bn.x - bn.w / 2 + 0.3, Math.min(bn.x + bn.w / 2 - 0.3, a.at[0])), bn.z + 0.02] as [number, number]} : a;
+  });
+}
+
 export function compileBeat(b: Beat, i: number, ctx: CompileCtx = {}): CompiledShot {
-  const shot = compileShot(b, i, ctx);
+  const shot0 = compileShot(b, i, ctx);
+  const shot = shot0.actors ? {...shot0, actors: declump(seatOnBenches(String(b.env), shot0.actors))} : shot0;
   const seed = b.seed ?? 100 + i * 7;
   const walks = (shot.actors ?? []).some((a) => a.walk); // walking shots keep the authored push (the walkers define the move)
   const cam = walks || b.cam === 'push' ? shot.cam : moveVariant(shot.cam, i, seed, shot.dur);
@@ -301,10 +346,10 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
   }
 
   /* ------------------------------------------------------------------ Italian sets: caffè · piazza · vicolo (v5/v6) + trattoria · mercato · stazione (v7) */
-  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione' || b.env === 'canale' || b.env === 'gelateria' || b.env === 'pizzeria' || b.env === 'terrazza' || b.env === 'lungomare') {
+  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione' || b.env === 'canale' || b.env === 'gelateria' || b.env === 'pizzeria' || b.env === 'terrazza' || b.env === 'lungomare' || b.env === 'enoteca') {
     const cf = b.env === 'caffe', vi = b.env === 'vicolo', tr = b.env === 'trattoria', me = b.env === 'mercato', stz = b.env === 'stazione';
     // v8 sets: each carries its own staging numbers (all positions verified inside the set bounds)
-    const ca = b.env === 'canale', ge = b.env === 'gelateria', pz = b.env === 'pizzeria', te = b.env === 'terrazza', lm = b.env === 'lungomare';
+    const ca = b.env === 'canale', ge = b.env === 'gelateria', pz = b.env === 'pizzeria', te = b.env === 'terrazza', lm = b.env === 'lungomare', en = b.env === 'enoteca';
     const ov = ca ? {
       centers: [[-4.8, -1.0], [4.6, 1.0], [-2.6, 2.6], [2.4, -0.2]] as Array<[number, number]>, wb: [-5, 5] as [number, number], wz: [-0.9, -0.2],
       wide: {pos: [1.0 * side, 2.1, 6.4], look: [0, 1.3, -6], fov: 40} as CamKey, orb: {pos: [0, 1.7, 5.4], look: [0, 1.5, -6], fov: 38} as CamKey,
@@ -322,8 +367,12 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
       // v12 lungomare: promenade z -2.9 .. 6, sea wall z -3.2; camera stays inside z <= 5.4, walkers stay in front of the wall
       centers: [[-4.2, 2.2], [3.8, 0.4], [-1.4, -1.9], [1.9, -2.5]] as Array<[number, number]>, wb: [-4, 4] as [number, number], wz: [-1.7, -2.4],
       wide: {pos: [1.1 * side, 2.7, 5.3], look: [0, 1.0, -7], fov: 44, roll: 0.01 * side} as CamKey, orb: {pos: [0, 1.7, 4.8], look: [0, 1.6, -6], fov: 42} as CamKey,
+    } : en ? {
+      // v13 enoteca: room x +-6, z -6.6 .. 6.5, ceiling 3.6; counter at z -3.7 (x 0.2..4.6), candle table (-3, -0.8): groups avoid both
+      centers: [[-3.8, 2.4], [3.6, 1.0], [-1.0, -2.6], [0.4, -5.2]] as Array<[number, number]>, wb: [-3.5, 3.5] as [number, number], wz: [0.6, 1.8],
+      wide: {pos: [1.0 * side, 1.9, 5.2], look: [0, 1.3, -4.5], fov: 46} as CamKey, orb: {pos: [0, 1.7, 4.6], look: [0, 1.4, -4.5], fov: 44} as CamKey,
     } : null;
-    const interior = cf || tr || ge || pz;
+    const interior = cf || tr || ge || pz || en;
     // conversation groups, staggered in depth — never one line of identical scale
     const centers: Array<[number, number]> = ov ? ov.centers : cf
       ? [[-3.7, -1.6], [3.5, -2.2], [-2.0, -2.6], [1.6, -1.5]]

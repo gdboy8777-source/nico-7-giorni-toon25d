@@ -13,6 +13,7 @@ import {Trattoria, Mercato, Stazione, Vespa, Cat, Pigeon, Bicycle} from './italy
 import {Canale, Gelateria, Pizzeria} from './italy3';
 import {Terrazza} from './italy4';
 import {Lungomare} from './italy5';
+import {Enoteca} from './italy6';
 
 type V = [number, number, number];
 
@@ -538,6 +539,13 @@ export const ENVS = {
     grade: {tint: [0.98, 0.97, 1.04] as [number, number, number], vignette: 0.66, exposure: 0.74, contrast: 1.1, saturation: 0.86, bloom: 0.72},
     light: {rim: 0.6, shade: '#141a46', shadeAmt: 0.3, lightDir: -1},
     tint: '#eaf0ff',
+  },
+  /* v13 Italian set: candle-lit wine cellar (brick vault, racks, barrels, counter) */
+  enoteca: {
+    C: Enoteca, bg: '#2a1a26', fog: ['#3a2434', 12, 46],
+    grade: {tint: [1.04, 0.97, 0.96] as [number, number, number], vignette: 0.7, exposure: 0.92, contrast: 1.08, saturation: 0.86, bloom: 0.78},
+    light: {rim: 0.6, shade: '#2a1230', shadeAmt: 0.3, lightDir: 1},
+    tint: '#ffe2c4',
   },
   stazione: {
     C: Stazione, bg: '#4a4478', fog: ['#524a82', 9, 40],

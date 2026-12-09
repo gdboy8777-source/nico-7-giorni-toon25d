@@ -27,7 +27,9 @@ export type Face = 'neutral' | 'smirk' | 'sly' | 'smile' | 'laugh' | 'surprise' 
   /** v10 "alive idle" faces: v9 idled on 'neutral' (lid .8 + flat mouth + lid line touching the bead) = every listener looked bored/dead */
   | 'attentive' | 'curious' | 'amused'
   /** v12 faces: eye-roll, panic, star-struck, cringe, mischief, freezing, heroic, blissful (each its own eyes/brows/mouth/FX + body motion + cue) */
-  | 'eyeroll' | 'panic' | 'starstruck' | 'cringe' | 'mischief' | 'freezing' | 'heroic' | 'blissful';
+  | 'eyeroll' | 'panic' | 'starstruck' | 'cringe' | 'mischief' | 'freezing' | 'heroic' | 'blissful'
+  /** v13 faces: Italian-flavoured acting range */
+  | 'passionate' | 'offended' | 'tipsy' | 'pensive' | 'flirty' | 'nostalgic';
 export type Arms = 'rest' | 'wave' | 'cross' | 'hold' | 'point' | 'hip' | 'up'
   /** v5 Italian gesture vocabulary: mano a borsa (pinched hand raised), open-palms shrug, hand on heart */
   | 'purse' | 'shrug' | 'heart'
@@ -173,6 +175,10 @@ export interface CharState {
   armsT: number; // blend 0..1
   talk: boolean;
   walk: number | null; // walk phase radians, null = standing
+  /** v13: +1 walking screen-right, -1 screen-left (stance foot must move backwards relative to the body) */
+  walkDir?: 1 | -1;
+  /** v13: seated pose (knees forward, shins down); the actor is dropped by SIT_DROP metres in Actor.tsx */
+  sit?: boolean;
   legs: boolean;
   tilt: number; // head tilt radians
   seed: number;
@@ -501,6 +507,13 @@ const FACES: Record<Face, Ex> = {
   freezing: {lid: 0.75, browY: -2, tilt: -0.3, mouth: 'clench', flush: 0.35, fx: ['exhale']},
   heroic: {lid: 0.78, browY: -8, tilt: 0.3, mouth: 'smirk', flush: 0.1, fx: ['glint', 'sparkles']},
   blissful: {lid: 0, browY: -6, tilt: -0.25, mouth: 'smile', closed: 'up', flush: 0.9, fx: ['hearts']},
+  /** v13 */
+  passionate: {lid: 1.0, browY: -12, tilt: 0.45, browR: -4, mouth: 'grin', eyes: 'fire', flush: 0.5, fx: ['sparkles']},      // "Ma come!" — the whole face argues
+  offended: {lid: 0.55, browY: -4, tilt: 0.28, browR: -10, mouth: 'pout', eyes: 'side', flush: 0.55, fx: ['steam']},          // chin up, eyes away: "Come ti permetti?"
+  tipsy: {lid: 0.42, browY: -3, tilt: -0.1, mouth: 'lopsided', eyes: 'side', flush: 1, fx: ['stars']},                         // brindisi
+  pensive: {lid: 0.8, browY: -9, tilt: -0.2, browR: -14, mouth: 'flat', eyes: 'side', fx: ['question']},                       // "Mah… chissà"
+  flirty: {lid: 0.55, browY: -6, tilt: 0.1, mouth: 'smirk', wink: 1, flush: 0.55, fx: ['hearts']},
+  nostalgic: {lid: 0.4, browY: -5, tilt: -0.3, mouth: 'smile', eyes: 'side', flush: 0.35, fx: ['petals']},
   whistle: {lid: 0.7, browY: -3, tilt: -0.05, mouth: 'kiss', eyes: 'side', fx: ['notes']},
 };
 // sleeping / singing get their own comic marks
@@ -615,6 +628,63 @@ function drawProp(ctx: CanvasRenderingContext2D, prop: Prop, x: number, y: numbe
 const LEFT_PROPS: Prop[] = ['valigia'];
 
 /* ---------------- main ---------------- */
+let rimCv: HTMLCanvasElement | null = null;
+
+/**
+ * v13 (animator audit M1): the OPEN talking mouth used to be one black 15 px oval for EVERY emotion — a smiling person speaking showed an "o",
+ * an angry or sad one too, and wail/shout/grimace were overwritten while talking. Since most of a dialogue film is people talking, that single
+ * oval was the cheapest-looking thing on screen. The open mouth now keeps the emotion's shape family, with teeth + tongue, scaled by the jaw envelope.
+ */
+function talkMouth(ctx: CanvasRenderingContext2D, kind: string, o: number, my: number, frame: number) {
+  const DARK = '#2b1a26';
+  const sh = (ly: number, ry: number, lx: number, rx: number, topMid: number, D: number) => {
+    const cy = (ly + ry) / 2;
+    ctx.beginPath(); ctx.moveTo(lx, ly);
+    ctx.quadraticCurveTo((lx + rx) / 2, 2 * topMid - cy, rx, ry);
+    ctx.quadraticCurveTo((lx + rx) / 2, 2 * (topMid + D) - cy, lx, ly);
+    ctx.closePath();
+  };
+  const finish = (teeth: number, tongueY: number, tongueW: number) => {
+    ctx.fillStyle = DARK; ctx.fill();
+    ctx.save(); ctx.clip();
+    if (tongueW > 0) { ctx.fillStyle = '#e0607a'; ctx.beginPath(); ctx.ellipse(0, tongueY, tongueW, 9 + o * 0.35, 0, 0, Math.PI * 2); ctx.fill(); }
+    if (teeth > 0) { ctx.fillStyle = '#f8f5ff'; ctx.fillRect(-60, my - 40, 120, 40 + teeth); }
+    ctx.restore();
+    ctx.strokeStyle = '#1a1030'; ctx.lineJoin = 'round'; ctx.stroke();
+  };
+  const wob = Math.sin(frame * 0.7) * 1.2;
+  if (kind === 'smile' || kind === 'grin' || kind === 'cat' || kind === 'tongue' || kind === 'kiss') {
+    const w = 25 + o * 0.45;
+    sh(my - 6, my - 6, -w, w, my + 2, 4 + o * 0.85);
+    finish(kind === 'cat' ? 0 : 5, my + 12 + o * 0.4, w * 0.5);
+  } else if (kind === 'smirk' || kind === 'lopsided') {
+    const w = 24 + o * 0.35;
+    sh(my + 2, my - 11, -w * 0.8, w, my - 1, 4 + o * 0.7);
+    finish(4, my + 10 + o * 0.3, w * 0.4);
+  } else if (kind === 'frown' || kind === 'wail' || kind === 'wavy') {
+    const w = 22 + o * 0.3;
+    sh(my + 11, my + 11, -w, w, my - 1, 3 + o * 0.7);
+    finish(0, my + 14 + o * 0.5, w * 0.45);
+  } else if (kind === 'grimace' || kind === 'clench') {
+    const w = 27 + o * 0.15, h = 4 + o * 1.0;
+    ctx.beginPath(); ctx.moveTo(-w, my - 2); ctx.lineTo(w, my - 2); ctx.lineTo(w - 5, my + 3 + h); ctx.lineTo(-w + 5, my + 3 + h); ctx.closePath();
+    finish(7, my + 8 + h * 0.5, 0);
+    ctx.save(); ctx.strokeStyle = '#1a1030'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-w, my + 6); ctx.lineTo(w, my + 6); ctx.stroke(); ctx.restore();
+  } else if (kind === 'shout') {
+    ctx.beginPath(); ctx.ellipse(0, my + 8, 30 + wob, 12 + o * 1.0, 0, 0, Math.PI * 2);
+    finish(6, my + 14 + o * 0.7, 20);
+  } else if (kind === 'pout') {
+    ctx.beginPath(); ctx.ellipse(0, my + 2, 9, 3 + o * 0.65, 0, 0, Math.PI * 2);
+    finish(0, my + 6, 0);
+  } else if (kind === 'o' || kind === 'drool' || kind === 'yawn') {
+    ctx.beginPath(); ctx.ellipse(0, my + 4, 12 + o * 0.12, 5 + o * 0.95, 0, 0, Math.PI * 2);
+    finish(0, my + 10 + o * 0.7, 8);
+  } else { // flat / neutral: speech is a wide-narrow flap with a hint of tongue
+    ctx.beginPath(); ctx.ellipse(0, my + 2, 17 - o * 0.2, 3 + o * 0.8, 0, 0, Math.PI * 2);
+    finish(o > 7 ? 4 : 0, my + 9 + o * 0.3, 10);
+  }
+}
+
 export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharState, frame: number, fx: LightFx, res: number) {
   const ctx = canvas.getContext('2d')!;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -633,11 +703,27 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
   const sway = n2('sw' + s.seed, frame * 0.012, 0) * 0.025 + s.tilt;
 
   /* legs */
-  if (s.legs) {
+  if (s.sit) {
+    // v13 P1: SEATED. Front view: thighs are foreshortened (short capsule toward the lens), knees poke out, shins drop to the floor. The Actor drops the sprite
+    // by SIT_DROP so the hips land on the seat; feet are drawn 64 px higher so the soles still touch the floor after the drop.
+    [[272, -1], [368, 1]].forEach(([hx, sg], i) => {
+      const kx = hx + sg * 16, ky = 726, fy = 820, fx0 = hx + sg * 12, dir = sg;
+      limb(ctx, [[hx, 676], [kx, ky]], 46, look.pants, bt, sd + i * 3, false);
+      limb(ctx, [[kx, ky], [fx0, fy]], 40, look.pants, bt, sd + 5 + i * 3, false);
+      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.beginPath(); ctx.ellipse(kx - sg * 6, ky - 4, 11, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); // knee-cap light
+      const sc = SHOES[lookHash(look.pants + look.topColor) % SHOES.length];
+      shape(ctx, polyPts([[fx0 - 30 * dir, fy + 0], [fx0 + 14 * dir, fy + 0], [fx0 + 40 * dir, fy + 20], [fx0 + 46 * dir, fy + 34], [fx0 - 30 * dir, fy + 34]], 2), sc, sd + 9 + i, bt, 7, 1);
+      shape(ctx, polyPts([[fx0 - 32 * dir, fy + 28], [fx0 + 47 * dir, fy + 28], [fx0 + 47 * dir, fy + 40], [fx0 - 32 * dir, fy + 40]], 2), '#f6f4ff', sd + 19 + i, bt, 6, 0.8);
+    });
+  } else if (s.legs) {
     const ph = s.walk ?? 0;
     const moving = s.walk !== null;
-    const sw = moving ? Math.sin(ph) * 34 : 0;
-    const lift = (o: number) => (moving ? Math.max(0, Math.sin(ph + o)) * 22 : 0);
+    // v13 W1: stride was +-34 px (7 cm) at a fixed 9 rad/s whatever the walking speed => feet skated. Amplitude is now 54 px and the phase
+    // comes from DISTANCE travelled (Actor.actorPose), so the stance foot moves back at ~the body speed.
+    // W2: the foot is airborne while it swings FORWARD (cos>0 here); v12 lifted it at the sine extreme (90 deg off) and ignored the walking
+    // direction, so a character walking screen-left had its feet slide the wrong way (moonwalk).
+    const sw = moving ? Math.sin(ph) * 54 * (s.walkDir ?? 1) : 0;
+    const lift = (o: number) => (moving ? Math.max(0, Math.cos(ph + o)) * 30 : 0);
     const legs: Array<[number, number, number]> = [[272, sw, 0], [368, -sw, Math.PI]];
     legs.forEach(([hx, d, o], i) => {
       const fy = 884 - lift(o);
@@ -1110,8 +1196,7 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     const talkOpen = s.talk ? (s.mouth !== undefined ? 3 + clamp(s.mouth) * 17 : 5 + Math.abs(Math.sin(frame * 0.85)) * 15) : 0;
     ctx.beginPath();
     if (talkOpen > 0 && ex.mouth !== 'laugh') {
-      ctx.ellipse(0, my + 2, 15, talkOpen, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#2b1a26'; ctx.fill(); ctx.stroke();
+      talkMouth(ctx, ex.mouth, talkOpen, my, frame);
     } else if (ex.mouth === 'flat') { ctx.moveTo(-16, my); ctx.lineTo(16, my + 1); ctx.stroke(); }
     else if (ex.mouth === 'smile') { ctx.moveTo(-30, my - 6); ctx.quadraticCurveTo(0, my + 26, 30, my - 6); ctx.stroke(); }
     else if (ex.mouth === 'smirk') { ctx.moveTo(-20, my + 2); ctx.quadraticCurveTo(8, my + 16, 34, my - 12); ctx.stroke(); }
@@ -1305,6 +1390,23 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
   }
   ctx.restore();
 
+  // v13 (animator audit R1): warm INNER rim light on the lit edge. The reference film has an orange edge-light on every character that stands in
+  // lamp light; `LightFx.rim` was a dead field since v9 (the white halo was removed, nothing replaced it) so characters looked pasted on.
+  // The rim is the silhouette minus the silhouette shifted away from the light, composited source-atop => it never leaves the outline (rule 35 holds).
+  if (fx.rim > 0 && fx.lightDir !== 0) {
+    const w = canvas.width, h = canvas.height;
+    const rc = (rimCv ??= document.createElement('canvas'));
+    if (rc.width !== w || rc.height !== h) { rc.width = w; rc.height = h; }
+    const rx = rc.getContext('2d')!;
+    rx.setTransform(1, 0, 0, 1, 0, 0); rx.globalCompositeOperation = 'source-over'; rx.globalAlpha = 1; rx.clearRect(0, 0, w, h);
+    rx.drawImage(canvas, 0, 0);
+    rx.globalCompositeOperation = 'destination-out';
+    rx.drawImage(canvas, -fx.lightDir * 8 * res, 3 * res);
+    rx.globalCompositeOperation = 'source-in';
+    rx.fillStyle = fx.tint && fx.tint !== '#ffffff' ? fx.tint : '#ffab57'; rx.fillRect(0, 0, w, h);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha = Math.min(0.66, fx.rim * 1.05);
+    ctx.drawImage(rc, 0, 0); ctx.restore();
+  }
   // v9: the pale 'paper sticker' halo (v8 F3) is REMOVED. The user's art direction: characters carry ONLY the dark ink outline —
   // no white / pale border. Integration with the 3-D world comes from scene tint, contact shadow, world ink pass and DOF instead.
 }

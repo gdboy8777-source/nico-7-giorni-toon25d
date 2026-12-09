@@ -14,6 +14,8 @@ const src = (f) => fs.readFileSync(f, 'utf8');
 const looks = [...src('src/style/characterCanvas.ts').matchAll(/^  (\w+): \{hair:/gm)].map((m) => m[1]);
 const faces = (src('src/style/characterCanvas.ts').match(/export type Face = ([^;]+);/)?.[1] || '').match(/'(\w+)'/g)?.map((s) => s.slice(1, -1)) || [];
 const envs = [...(src('src/style/envs/index.tsx').match(/export const ENVS = \{([\s\S]*?)\n\} (?:as|satisfies)/)?.[1] || '').matchAll(/^  (\w+):/gm)].map((m) => m[1]);
+// v13: emotions come from the source of truth too. `emo: "curious"` (a Face, not an Emotion) used to pass lint and then crash the renderer with "reading 'lid'" of undefined.
+const emos = (src('src/perform/acting.ts').match(/export type Emotion = ([^;]+);/)?.[1] || '').match(/'(\w+)'/g)?.map((s) => s.slice(1, -1)) || [];
 const framings = ['close', 'ots', 'two', 'wide', 'orbs', 'insert'];
 
 const errs = [], warn = [];
@@ -25,6 +27,7 @@ b.forEach((x, i) => {
   if (!(x.end > x.start)) errs.push(`${at}: end must be > start`);
   if (i && Math.abs(x.start - b[i - 1].end) > 0.02) errs.push(`${at} not contiguous with beat ${i - 1}`);
   if (envs.length && !envs.includes(x.env)) errs.push(`${at}: unknown env "${x.env}" (have ${envs.join(', ')})`);
+  for (const k of ['emo', 'emo2']) if (x[k] && emos.length && !emos.includes(x[k])) errs.push(`${at}: unknown ${k} "${x[k]}" (an Emotion is required, not a Face name; have ${emos.join(', ')})`);
   if (!framings.includes(x.framing)) errs.push(`${at}: unknown framing "${x.framing}"`);
   if (x.framing !== 'insert' && !(x.cast && x.cast.length)) errs.push(`${at}: empty cast`);
   for (const c of x.cast || []) if (looks.length && !looks.includes(c)) errs.push(`${at}: unknown cast "${c}" (have ${looks.join(', ')})`);

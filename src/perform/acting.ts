@@ -20,7 +20,9 @@ export type Emotion = 'neutral' | 'happy' | 'smug' | 'shy' | 'worried' | 'surpri
   /** v9 */
   | 'cheeky' | 'kiss' | 'awkward' | 'stunned' | 'rage' | 'sob' | 'puppy' | 'evil' | 'suspicious' | 'giggle' | 'dreamy' | 'yum' | 'whistle'
   /** v12 */
-  | 'eyeroll' | 'panic' | 'starstruck' | 'cringe' | 'mischief' | 'freezing' | 'heroic' | 'blissful';
+  | 'eyeroll' | 'panic' | 'starstruck' | 'cringe' | 'mischief' | 'freezing' | 'heroic' | 'blissful'
+  /** v13 */
+  | 'passionate' | 'offended' | 'tipsy' | 'pensive' | 'flirty' | 'nostalgic';
 export type Reaction = 'nod' | 'shake' | 'gasp' | 'tilt' | 'none';
 export type Gaze = 'partner' | 'camera' | 'away' | 'down';
 
@@ -34,6 +36,7 @@ export const EMOTION_FACE: Record<Emotion, Face> = {
   cheeky: 'cheeky', kiss: 'kiss', awkward: 'awkward', stunned: 'stunned', rage: 'rage', sob: 'sob', puppy: 'puppy', evil: 'evil', suspicious: 'suspicious',
   giggle: 'giggle', dreamy: 'dreamy', yum: 'yum', whistle: 'whistle',
   eyeroll: 'eyeroll', panic: 'panic', starstruck: 'starstruck', cringe: 'cringe', mischief: 'mischief', freezing: 'freezing', heroic: 'heroic', blissful: 'blissful',
+  passionate: 'passionate', offended: 'offended', tipsy: 'tipsy', pensive: 'pensive', flirty: 'flirty', nostalgic: 'nostalgic',
 };
 
 export interface Personality {
@@ -140,6 +143,13 @@ const CRINGE = tok('che vergogna|brutta figura|oddio no|ahi ahi|cringe|yikes');
 const MISCHIEF = tok("monello|birichino|furbetto|furbetta|ho un'idea|idea geniale|mischievous|naughty");
 const FREEZING = tok('freddo|gelido|gelida|brr+|congelo|congelando|freezing|so cold');
 const HEROIC = tok('eroe|eroica|vittoria|abbiamo vinto|campione|campioni|hero|victory|champion');
+// v13 cues (Italian + English). Checked AFTER the older cues, so an explicit shout/panic still wins.
+const PASSIONATE = tok('madonna|mamma mia|ti giuro|ma come|assolutamente|con tutto il cuore|passione|appassionat\\w*|i swear|passionate');
+const OFFENDED = tok('come ti permetti|offes\\w*|maleducat\\w*|vergogna|scandalo|ma insomma|how dare you');
+const TIPSY = tok('vino|brindisi|brindiamo|salute|ubriac\\w*|prosecco|spritz|cheers|tipsy');
+const PENSIVE = tok('forse|mah|chissà|ci devo pensare|vediamo|hmm|let me think|perhaps');
+const FLIRTY = tok('bellissim\\w*|tesoro|stasera|fascino|incantevole|flirt\\w*|gorgeous');
+const NOSTALGIC = tok('una volta|ricordi|ricordo|ai miei tempi|nostalgi\\w*|quando ero|remember when');
 const BLISSFUL = tok('beato|beata|paradiso|felicità|pace|rilassa\\w*|bliss|heaven|so peaceful');
 
 /** cheap keyword inference — only used when the author gave no `emo`. Author intent always wins. */
@@ -155,6 +165,12 @@ export function inferEmotion(text = ''): Emotion | undefined {
   if (HEROIC.test(text)) return 'heroic';
   if (STARSTRUCK.test(text)) return 'starstruck';
   if (BLISSFUL.test(text)) return 'blissful';
+  if (OFFENDED.test(text)) return 'offended';
+  if (PASSIONATE.test(text)) return 'passionate';
+  if (TIPSY.test(text)) return 'tipsy';
+  if (NOSTALGIC.test(text)) return 'nostalgic';
+  if (FLIRTY.test(text)) return 'flirty';
+  if (PENSIVE.test(text)) return 'pensive';
   if (SOB.test(text)) return 'sob';
   if (STUNNED.test(text)) return 'stunned';
   if (EVIL.test(text)) return 'evil';
@@ -274,7 +290,8 @@ export function act(look: string, inp: ActingInput, dur: number, seed: number, r
       love: 'smile', dizzy: 'neutral', terrified: 'worried', deadpan: 'bored', excited: 'smile', embarrassed: 'shy', proud: 'smug', confused: 'neutral', relieved: 'smile',
       jealous: 'pout', tired: 'sleep', hungry: 'smile', scheming: 'smug', determined: 'smirk', joycry: 'smile', nervous: 'worried', gasp: 'surprise', gloom: 'sad',
       cheeky: 'smile', kiss: 'love', awkward: 'neutral', stunned: 'surprise', rage: 'angry', sob: 'cry', puppy: 'sad', evil: 'smug', suspicious: 'neutral', giggle: 'smile', dreamy: 'smile', yum: 'smile', whistle: 'smirk',
-      eyeroll: 'bored', panic: 'worried', starstruck: 'smile', cringe: 'awkward', mischief: 'smirk', freezing: 'sad', heroic: 'smirk', blissful: 'smile'};
+      eyeroll: 'bored', panic: 'worried', starstruck: 'smile', cringe: 'awkward', mischief: 'smirk', freezing: 'sad', heroic: 'smirk', blissful: 'smile',
+      passionate: 'excited', offended: 'worried', tipsy: 'smile', pensive: 'curious', flirty: 'shy', nostalgic: 'smile'};
     faceKeys.push([dur * (0.55 + r() * 0.15), drift[target] ?? target]);
   }
   if (!emo && !inp.face && /!/.test(text) && dur > 1.6) faceKeys.splice(1, 0, [0.12, 'surprise'], [0.57, 'neutral']);
