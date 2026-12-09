@@ -1,0 +1,44 @@
+name: Render
+on:
+  workflow_dispatch:
+    inputs:
+      scale: {description: 'Render scale (0.5 = 960x540)', default: '1'}
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: sudo apt-get update && sudo apt-get install -y libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg
+      - run: npm ci
+      - run: node scripts/stills.mjs 70 175 380 466 591 716 861 --scale=0.5
+      - uses: actions/upload-artifact@v4
+        with: {name: stills, path: out/stills}
+  render:
+    runs-on: ubuntu-latest
+    needs: stills
+    strategy:
+      matrix: {chunk: [0, 1, 2, 3]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: sudo apt-get update && sudo apt-get install -y libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg
+      - run: npm ci
+      - name: Render chunk
+        run: |
+          S=$((${{ matrix.chunk }} * 225)); E=$((S + 224)); [ $E -gt 896 ] && E=896
+          npx remotion render Showcase out/chunk${{ matrix.chunk }}.mp4 --frames=$S-$E --scale=${{ github.event.inputs.scale }} --gl=swangle --concurrency=2
+      - uses: actions/upload-artifact@v4
+        with: {name: chunk-${{ matrix.chunk }}, path: out/chunk${{ matrix.chunk }}.mp4}
+  stitch:
+    runs-on: ubuntu-latest
+    needs: render
+    steps:
+      - uses: actions/download-artifact@v4
+      - run: |
+          for i in 0 1 2 3; do echo "file 'chunk-$i/chunk$i.mp4'" >> list.txt; done
+          sudo apt-get install -y ffmpeg && ffmpeg -f concat -safe 0 -i list.txt -c copy showcase.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: showcase, path: showcase.mp4}

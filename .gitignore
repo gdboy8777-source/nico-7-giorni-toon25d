@@ -1,0 +1,7 @@
+node_modules
+out
+ref
+*.mp4.tmp
+public/audio/*
+!public/audio/.gitkeep
+.DS_Store
