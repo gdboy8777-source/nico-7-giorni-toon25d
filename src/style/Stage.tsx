@@ -116,28 +116,40 @@ export const Stage: React.FC<{shot: ShotSpec}> = ({shot}) => {
       </ThreeCanvas>
 
       {/* 3D-tracked 2D UI: timers that follow the orbs in perspective */}
-      {(shot.actors ?? []).map((a, i) => {
-        if (!a.orb || (!a.orb.timer && a.orb.timer !== 0 && !a.orb.text)) return null;
-        const p = project(cam, aspect, orbWorldPos(a, t));
-        if (p.behind || Math.abs(p.x) > 1.3 || Math.abs(p.y) > 1.3) return null;
-        const px = clamp((0.13 * height) / (2 * tanH * p.dist), 11, 64) * (a.orb.size ?? 1) ** 0.3;
-        const coc = cam.aperture * (Math.abs(p.dist - cam.focusDist) / p.dist) * (height / 1080) * 0.45;
-        return (
-          <div
-            key={i}
-            style={{
-              position: 'absolute', left: ((p.x + 1) / 2) * width, top: ((1 - p.y) / 2) * height + px * 1.5,
-              transform: 'translate(-50%,0)', textAlign: 'center', fontFamily: `${FONT_DISPLAY}, ${FONT_BN}`, fontWeight: 800,
-              fontSize: px, color: '#fff', letterSpacing: '0.02em', whiteSpace: 'nowrap',
-              WebkitTextStroke: `${px * 0.1}px rgba(20,16,36,0.9)`, paintOrder: 'stroke fill',
-              filter: `blur(${Math.min(coc, 14)}px) drop-shadow(0 0 ${px * 0.25}px rgba(255,200,80,0.5))`,
-            }}
-          >
-            {a.orb.text ? <div style={{fontVariant: 'small-caps'}}>{a.orb.text}</div> : null}
-            {a.orb.timer !== undefined ? <div style={{fontSize: a.orb.text ? px * 0.7 : px, opacity: a.orb.text ? 0.8 : 1}}>{num(fmtClock(a.orb.timer + t), {numerals: shot.numerals ?? 'latin'})}</div> : null}
-          </div>
-        );
-      })}
+      {(() => {
+        // v6: labels are laid out nearest-first and a label that would sit on top of an already placed one is dropped (v5 crowd shots
+        // printed two clocks on top of each other, e.g. "0:02:04:46"). Labels also fade in over the first 8 frames instead of popping.
+        const items = (shot.actors ?? []).flatMap((a, i) => {
+          if (!a.orb || (!a.orb.timer && a.orb.timer !== 0 && !a.orb.text)) return [];
+          const p = project(cam, aspect, orbWorldPos(a, t));
+          if (p.behind || Math.abs(p.x) > 1.3 || Math.abs(p.y) > 1.3) return [];
+          const px = clamp((0.13 * height) / (2 * tanH * p.dist), 11, 64) * (a.orb.size ?? 1) ** 0.3;
+          return [{a, i, p, px, x: ((p.x + 1) / 2) * width, y: ((1 - p.y) / 2) * height + px * 1.5}];
+        }).sort((u, v) => u.p.dist - v.p.dist);
+        const placed: Array<{x: number; y: number; w: number; h: number}> = [];
+        const fadeIn = clamp(frame / 8);
+        return items.map(({a, i, p, px, x, y}) => {
+          const w = px * 5.2, h = px * (a.orb!.text ? 2.2 : 1.25);
+          if (placed.some((q) => Math.abs(q.x - x) < (q.w + w) / 2 && Math.abs(q.y - y) < (q.h + h) / 2)) return null;
+          placed.push({x, y, w, h});
+          const coc = cam.aperture * (Math.abs(p.dist - cam.focusDist) / p.dist) * (height / 1080) * 0.45;
+          return (
+            <div
+              key={i}
+              style={{
+                position: 'absolute', left: x, top: y, opacity: fadeIn,
+                transform: 'translate(-50%,0)', textAlign: 'center', fontFamily: `${FONT_DISPLAY}, ${FONT_BN}`, fontWeight: 800,
+                fontSize: px, color: '#fff', letterSpacing: '0.02em', whiteSpace: 'nowrap',
+                WebkitTextStroke: `${px * 0.1}px rgba(20,16,36,0.9)`, paintOrder: 'stroke fill',
+                filter: `blur(${Math.min(coc, 14)}px) drop-shadow(0 0 ${px * 0.25}px rgba(255,200,80,0.5))`,
+              }}
+            >
+              {a.orb!.text ? <div style={{fontVariant: 'small-caps'}}>{a.orb!.text}</div> : null}
+              {a.orb!.timer !== undefined ? <div style={{fontSize: a.orb!.text ? px * 0.7 : px, opacity: a.orb!.text ? 0.8 : 1}}>{num(fmtClock(a.orb!.timer + t), {numerals: shot.numerals ?? 'latin'})}</div> : null}
+            </div>
+          );
+        });
+      })()}
 
       {shot.overlay}
     </div>

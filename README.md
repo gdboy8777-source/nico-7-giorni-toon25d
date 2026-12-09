@@ -6,6 +6,13 @@ The original is **2-D hand-inked sprites standing inside real 3-D sets, filmed w
 
 ![preview](docs/preview/contact.jpg)
 
+> **v6 (animator pass).** Acting curves with anticipation/overshoot, body turn, weight shift, head pop/nod · OTS foreground head finally inside the frame (a v3 geometry bug) · conversation groups instead of line-ups · camera vocabulary beyond the push-in · new Italian alley set `vicolo` + living caffè (steam, neon, ticking clock) · orb-label decluttering, pen-writing notebook insert. **[docs/AUDIT_V6.md](docs/AUDIT_V6.md)**
+>
+> Before → after (same frames of `it-demo`):
+> ![before](docs/preview/v6_before_grid.jpg)
+> ![after](docs/preview/v6_after_grid.jpg)
+> ![vicolo showcase](docs/preview/v6_vicolo_grid.jpg)
+
 > **v2 (full-film audit).** The first audit sampled the film every 30 s; v2 scanned all 13:44 (313 cuts, colour/letterbox/audio stats), proved the v1 kit was ~45 % too bright, too thin-lined and too symmetric, and fixed the grade, ink weight and shot 1 accordingly. See **[docs/AUDIT_V2.md](docs/AUDIT_V2.md)** · **[docs/ANALYSIS.md](docs/ANALYSIS.md)** · updated **[SKILL.md](SKILL.md)**.
 >
 > ![v2](docs/preview/v2_grid.jpg)

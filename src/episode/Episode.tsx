@@ -23,7 +23,8 @@ export function timeline(sb: Storyboard, fps = epFps(sb)) {
 function overlayFor(b: Beat, ch: Channel, captions: boolean): React.ReactNode {
   const parts: React.ReactNode[] = [];
   if (b.tag) parts.push(<SourceTag key="tag" text={b.tag} start={4} />);
-  if (b.stamp) parts.push(<AgeStamp key="stamp" y={b.stamp.y} m={b.stamp.m} d={b.stamp.d} top="12%" size={44} start={4} lang={ch.lang} numerals={ch.numerals} />);
+  // v6: when the same beat carries an orb timer the stamp drops to the lower third (v5: stamp and orb label overlapped in close shots)
+  if (b.stamp) parts.push(<AgeStamp key="stamp" y={b.stamp.y} m={b.stamp.m} d={b.stamp.d} left={b.orb != null || b.orb2 != null ? '80%' : '50%'} top={b.orb != null || b.orb2 != null ? '13%' : '12%'} size={44} start={4} lang={ch.lang} numerals={ch.numerals} />);
   if (b.title) parts.push(<Title key="title" words={b.title.words} hi={b.title.hi} start={6} top="46%" size={44} />);
   if (captions && b.caption) parts.push(<Caption key="cap" text={b.caption} start={2} lang={ch.lang} />);
   return parts.length ? <>{parts}</> : undefined;
@@ -48,7 +49,7 @@ export const Episode: React.FC<{sb: Storyboard}> = ({sb}) => {
         return (
           <Sequence key={i} from={tl.from[i]} durationInFrames={d}>
             {b.framing === 'insert' && b.insert ? (
-              <NotebookInsert lines={b.insert.lines} dur={d / fps} />
+              <NotebookInsert lines={b.insert.lines} dur={d / fps} bar={ch.letterbox} overlay={overlayFor(b, ch, captions)} />
             ) : (
               <Stage shot={{...shots[i], dur: d / fps, bar: ch.letterbox, numerals: ch.numerals, overlay: overlayFor(b, ch, captions)} as ShotSpec} />
             )}

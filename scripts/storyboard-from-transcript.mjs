@@ -29,7 +29,7 @@ const PACK = {
   },
   it: {
     defEnv: 'caffe',
-    env: [[T('piazza|strada|fuori|campanile|fontana|sera|tramonto|passeggiata|chiesa|vicolo'), 'piazza'], [T('bar|caffè|caffe|espresso|cornetto|bancone|tazzina|banco'), 'caffe'], [T('palco|teatro|riflettore|applausi|canzone|sipario|spettacolo'), 'stage'], [T('autobus|pullman|finestrino|fermata|viaggio'), 'bus']],
+    env: [[T('vicolo|vicoli|bucato|panni|vespa|stradina|scooter|gatto|stendere|stesi'), 'vicolo'], [T('piazza|strada|fuori|campanile|fontana|sera|tramonto|passeggiata|chiesa'), 'piazza'], [T('bar|caffè|caffe|espresso|cornetto|bancone|tazzina|banco'), 'caffe'], [T('palco|teatro|riflettore|applausi|canzone|sipario|spettacolo'), 'stage'], [T('autobus|pullman|finestrino|fermata|viaggio'), 'bus']],
     insert: T('studio|studi|ricerca|ricercatori|scienziati|psicolog\\w*|esperimento|quaderno|lista|tabella|colonna|appunti|numeri'),
     cite: T('studio|studi|ricerca|ricercatori|scienziati|psicolog\\w*'),
     wide: T('piazza|tutti|ognuno|ogni|intero|tutta|famiglia|città'),

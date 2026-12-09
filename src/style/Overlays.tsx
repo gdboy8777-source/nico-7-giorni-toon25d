@@ -101,28 +101,47 @@ export const FilmOverlay: React.FC<{bar?: number}> = ({bar = 0.065}) => {
  * Pure-2D insert shot (notebook / paper) with a CSS-3D camera tilt: shows the 2D side of the mix
  * living in the same colour world as the 3D shots.
  */
-export const NotebookInsert: React.FC<{lines: string[]; dur: number}> = ({lines, dur}) => {
+export const NotebookInsert: React.FC<{lines: string[]; dur: number; overlay?: React.ReactNode; bar?: number}> = ({lines, dur, overlay, bar = 0.063}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = f / fps;
   const u = Math.min(1, t / dur);
+  // v6: the camera drifts + the page lifts a little (v5: a fixed tilt that only scaled)
   const rotX = 38 - u * 12;
   const rotZ = -6 + u * 4;
   const scale = 1 + u * 0.12;
+  const LINE = 0.55, CH_PX = 43;
+  const idx = Math.min(lines.length - 1, Math.floor(t / LINE));
+  const prog = Math.max(0, Math.min(1, (t - idx * LINE) / LINE));
+  const penX = 130 + prog * (lines[idx]?.length ?? 0) * CH_PX + Math.sin(t * 38) * 3;
+  const penY = 40 + idx * 134 + 78 + Math.cos(t * 31) * 3;
+  const enter = 1 - Math.min(1, t / 0.45); // the pen slides in from the right at the start (reference insert)
+  const hold = t > lines.length * LINE + 0.25 ? Math.min(1, (t - lines.length * LINE - 0.25) / 0.4) : 0; // and lifts away when the list is done
+  const penShift = enter * enter * 520 + hold * 260;
   return (
-    <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 40%, #4a4388, #1d1b46 75%)', perspective: 1400}}>
+    <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 40%, #5a4a86, #221b48 75%)', perspective: 1400}}>
       <div style={{position: 'absolute', left: '50%', top: '50%', width: 1200, height: 760, transform: `translate(-50%,-50%) rotateX(${rotX}deg) rotateZ(${rotZ}deg) scale(${scale})`, transformStyle: 'preserve-3d'}}>
-        <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(120deg,#e3c99c,#c2a47a)', borderRadius: 10, boxShadow: '0 60px 80px rgba(0,0,0,0.55), 0 0 0 6px #1c1727', backgroundImage: 'repeating-linear-gradient(transparent 0 66px, rgba(80,90,160,0.25) 66px 68px), linear-gradient(120deg,#e3c99c,#c2a47a)'}}>
+        <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(120deg,#ecd2b8,#cda690)', borderRadius: 10, boxShadow: '0 60px 80px rgba(0,0,0,0.55), 0 0 0 6px #1c1727', backgroundImage: 'repeating-linear-gradient(transparent 0 66px, rgba(80,90,160,0.25) 66px 68px), linear-gradient(120deg,#ecd2b8,#cda690)'}}>
           <div style={{position: 'absolute', left: 90, top: 0, bottom: 0, width: 4, background: 'rgba(220,80,80,0.5)'}} />
           {lines.map((l, i) => {
-            const reveal = Math.max(0, Math.min(1, (t - i * 0.55) / 0.55));
+            const reveal = Math.max(0, Math.min(1, (t - i * LINE) / LINE));
             return (
               <div key={i} style={{position: 'absolute', left: 130, top: 40 + i * 134, fontFamily: `${FONT_HAND}, ${FONT_HAND_BN}`, fontWeight: 700, fontSize: 84, color: '#2a2a58', clipPath: `inset(0 ${(1 - reveal) * 100}% 0 0)`, whiteSpace: 'nowrap'}}>{l}</div>
             );
           })}
+          {/* pen: tip rides the writing front, soft contact shadow on the paper */}
+          <div style={{position: 'absolute', left: penX + penShift, top: penY - hold * 60, width: 0, height: 0, opacity: 1 - hold * 0.6}}>
+            <div style={{position: 'absolute', left: 6, top: 18, width: 560, height: 34, background: 'rgba(30,20,50,0.28)', borderRadius: 20, filter: 'blur(10px)', transform: 'rotate(-30deg)', transformOrigin: '0 50%'}} />
+            <div style={{position: 'absolute', left: 0, top: -22, width: 560, height: 44, transform: 'rotate(-34deg)', transformOrigin: '0 50%', display: 'flex', alignItems: 'center'}}>
+              <div style={{width: 0, height: 0, borderTop: '10px solid transparent', borderBottom: '10px solid transparent', borderRight: '34px solid #f2d6a8'}} />
+              <div style={{width: 18, height: 6, background: '#1c1727', marginLeft: -34, borderRadius: 3}} />
+              <div style={{flex: 1, height: 40, background: 'linear-gradient(180deg,#6aa0e8,#3a62b8 55%,#2a4690)', border: '4px solid #1c1727', borderRadius: '0 22px 22px 0', marginLeft: 4, boxShadow: 'inset 0 8px 0 rgba(255,255,255,0.25)'}} />
+            </div>
+          </div>
         </div>
       </div>
-      <FilmOverlay />
+      <FilmOverlay bar={bar} />
+      {overlay}
     </AbsoluteFill>
   );
 };

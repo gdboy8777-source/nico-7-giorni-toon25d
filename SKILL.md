@@ -3,9 +3,9 @@ name: toon25d-video-reverse-engineering
 description: Reverse-engineer a reference animated video into a Remotion project that mixes 2D inked characters with real 3D (three.js) sets, camera and lens, then author many new videos in that style. Use when asked to "recreate / make more videos in the style of <video>". Evidence-first, measured, whole-film.
 ---
 
-# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v5)
+# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v6)
 
-Read first: `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
+Read first: `docs/AUDIT_V6.md` (animator pass: acting curves, OTS geometry, blocking, camera variants, vicolo set), `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
 
 ## 0. Iron rules (each one exists because an earlier run broke it)
 1. **Watch the WHOLE film before concluding anything.** Run `scripts/analyze-video.sh`, then open *every* contact sheet. Sampling every 30 s is not watching. (F1)
@@ -27,6 +27,10 @@ Read first: `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still ope
 17. **A documented behaviour needs a caller.** If SKILL/CHANNEL_STYLE says "never twice in a row", grep for who passes the memory. (v5 C1)
 18. **Per-shot randomness must be seeded per shot** (camera handheld, blinks, crowd). A constant seed makes every cut look like the same take. (v5 C3)
 19. **Culture lives in sets, cast accessories and gesture vocabulary — never in a different art style.** The user's own engine (Drive 1) is a source of *discipline*, the reference film (Drive 2) is the source of *pixels*.
+20. **Run an animator's checklist on every still**: ink weight vs the film · does the gesture have anticipation + overshoot · do two people face *each other* (body, not only eyes) · is the OTS foreground head actually inside the frame · any twin / duplicate extra · any row of people at one depth · is every cut the same camera move. (v6 D1-D8, B1-B4)
+21. **Every camera position must be inside the set.** Check it against the room's walls before you pull a camera back (v6: z 4.8 sat outside the caffè's z 4.2 wall → V 0.161, caught only because the palette gate can fail).
+22. Background people are *groups* (2-3, turned to each other, staggered in depth, scale ±7 %), never a scatter; principals are removed from the extras pool.
+23. UI that can collide must declutter itself (orb labels nearest-first, stamp moves when an orb is on the beat); insert shots receive the same overlays as 3-D shots.
 
 ## 1. Collect evidence (≈ 45 min)
 ```bash

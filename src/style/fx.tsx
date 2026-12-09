@@ -99,3 +99,22 @@ export const GlowPlane: React.FC<{pos: [number, number, number]; rot?: [number, 
     </mesh>
   );
 };
+
+/* ---------- v6: rising steam (espresso, cups, pots). Soft additive-free puffs: fade in, drift, widen, fade out ---------- */
+export const Steam: React.FC<{pos: [number, number, number]; count?: number; height?: number; size?: number; seed?: number; opacity?: number}> = ({pos, count = 7, height = 0.55, size = 0.16, seed = 1, opacity = 0.34}) => {
+  const {t} = useStage();
+  const tex = radialTex('steam', [[0, 'rgba(255,255,255,0.9)'], [0.45, 'rgba(255,255,255,0.35)'], [1, 'rgba(255,255,255,0)']]);
+  return (
+    <group position={pos}>
+      {Array.from({length: count}, (_, i) => {
+        const u = (((t * 0.32 + i / count + seed * 0.37) % 1) + 1) % 1;
+        const x = Math.sin(t * 1.6 + i * 2.3 + seed) * 0.05 * (0.4 + u * 2.4);
+        return (
+          <sprite key={i} position={[x, u * height, 0]} scale={[size * (0.5 + u * 1.7), size * (0.5 + u * 1.7), 1]}>
+            <spriteMaterial map={tex} transparent opacity={Math.sin(Math.PI * u) * opacity} depthWrite={false} toneMapped={false} color="#f4eefc" />
+          </sprite>
+        );
+      })}
+    </group>
+  );
+};

@@ -54,6 +54,8 @@ export interface Beat {
   insert?: {kind: 'notebook'; lines: string[]};
   /** hard cut is the default (reference); use 'whip' only for scene transitions */
   transition?: 'cut' | 'whip';
+  /** v6: 'push' forces the classic slow push-in; default = deterministic mix (push / pull / truck / rise / dutch drift) */
+  cam?: 'push' | 'auto';
   /** camera drift side, +1 / -1; default alternates automatically so consecutive shots are not mirror twins */
   side?: 1 | -1;
   seed?: number;

@@ -1,7 +1,7 @@
 import React, {useEffect, useLayoutEffect, useMemo, useRef} from 'react';
 import {useStage} from './stageCtx';
 import * as THREE from 'three';
-import {CW, CH, Face, Arms, Look, LOOKS, LightFx, CharState, drawCharacter} from './characterCanvas';
+import {CW, CH, Face, Arms, Look, LOOKS, LightFx, CharState, drawCharacter, armCurve} from './characterCanvas';
 import {Keyed, keyAt, clamp, ease, lerp} from './util';
 import {Orb, OrbSpec} from './fx';
 import {radialTex} from './textures';
@@ -113,7 +113,8 @@ export const Actor: React.FC<ActorSpec> = (a) => {
       lookY: keyAt(a.lookY ?? 0, st.t).value,
       armsA: armsK.prev,
       armsB: armsK.value,
-      armsT: ease.soft(clamp(armsK.since / 0.35)),
+      armsT: armsK.prev === armsK.value ? 1 : armCurve(armsK.since / 0.5), // v6: anticipation + overshoot (was a plain S-slide)
+      pop: faceBlend < 1 ? Math.sin(Math.PI * faceBlend) : 0,
       talk: talking,
       walk: pose.walking ? pose.phase : null,
       legs: a.legs ?? false,
@@ -129,13 +130,21 @@ export const Actor: React.FC<ActorSpec> = (a) => {
   const yaw = Math.atan2(st.cam.pos[0] - pose.x, st.cam.pos[2] - pose.z);
   const bounce = pose.walking ? Math.abs(Math.sin(pose.phase)) * 0.03 : 0;
   const y0 = (a.y ?? 0) + bounce;
+  // v6 weight shift: standing people rock slowly from foot to foot (rotation about the FEET + a small slide). Period 5-9 s per person,
+  // amplitude <1.2 deg; zero while walking. Before, a standing actor was frozen except for a 3 px breathing bob.
+  const swayPh = (seed % 17) * 0.7;
+  const shiftK = pose.walking ? 0 : Math.sin(st.t * (0.7 + (seed % 5) * 0.06) + swayPh);
+  const shiftRot = shiftK * 0.016;
+  const shiftX = shiftK * 0.018 * sc;
 
   return (
-    <group position={[pose.x, y0, pose.z]} rotation={[0, yaw, 0]}>
+    <group position={[pose.x + shiftX, y0, pose.z]} rotation={[0, yaw, 0]}>
+     <group rotation={[0, 0, shiftRot]}>
       <mesh position={[0, sc, 0]} scale={[(a.flip ? -1 : 1) * CW * PX * sc, CH * PX * sc, 1]}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial map={rig.tex} transparent alphaTest={0.12} color={a.tint ?? '#ffffff'} side={THREE.DoubleSide} opacity={a.opacity ?? 1} toneMapped={false} />
       </mesh>
+     </group>
       {(a.y ?? 0) >= 0 ? (
         <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.95 * sc, 0.5 * sc, 1]}>
           <planeGeometry args={[1, 1]} />

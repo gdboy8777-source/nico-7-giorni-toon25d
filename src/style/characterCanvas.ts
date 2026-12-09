@@ -11,7 +11,7 @@ export const CW = 640;
 export const CH = 960;
 export const INK = '#1c1727';
 /** Global ink-weight multiplier. Reference outlines measure ≈3.5 % of head width (agent v1 was ≈2.5 %). */
-export const INK_K = 1.35;
+export const INK_K = 1.7; // v6: 1.35 -> 1.7 (side-by-side with the film: our lines read ~35 % thinner after mip-minification)
 export const HX = 320;
 export const HY = 250;
 export const HR = 150;
@@ -91,8 +91,25 @@ export interface CharState {
   faceB?: Face;     // expression we are blending TOWARD (face = from)
   faceT?: number;   // 0..1 blend between face and faceB (numeric params lerp, mouth flips at .5)
   mouth?: number;   // 0..1 jaw opening from the speech envelope (overrides the random flap while talk=true)
+  pop?: number;     // v6: 0..1 squash/stretch accent on an expression change (peaks mid-blend)
   blink?: number;   // 0 = lids shut .. 1 = open; when set it REPLACES the built-in metronome blink
 }
+
+/**
+ * v6: arm gesture timing. The old `ease.soft` was a plain S-slide: no anticipation, no overshoot, no settle -> every gesture
+ * read as a slider moving between two poses.  This curve dips ~12 % back first (anticipation), then overshoots ~6 % and settles.
+ * Input u = seconds-since-change / duration (0..1). Output may leave 0..1 on purpose (poses are extrapolated).
+ */
+export const armCurve = (u: number) => {
+  const x = clamp(u);
+  if (x >= 1) return 1;
+  const A = 0.14, dip = -0.12;
+  if (x < A) return dip * Math.sin((x / A) * Math.PI * 0.5);
+  const y = (x - A) / (1 - A);
+  const c1 = 1.3, c3 = c1 + 1;
+  const eb = 1 + c3 * Math.pow(y - 1, 3) + c1 * Math.pow(y - 1, 2);
+  return dip + (1 - dip) * eb;
+};
 
 /** positive modulo: JS `%` keeps the sign, which made negative seeds hold the eyes wide open (audit v4 B1) */
 export const pmod = (x: number, m: number) => ((x % m) + m) % m;
@@ -286,7 +303,12 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
   const body = () => {
     const tc = look.topColor;
     ctx.save();
-    ctx.translate(0, 0);
+    // v6: body turns with the gaze (3/4 view): torso narrows and slides toward the look direction. The old rig turned only the
+    // features, so two characters 'facing each other' still had square-on shoulders to the lens.
+    const turn = clamp(s.lookX, -1, 1);
+    ctx.translate(HX + turn * 16, 0);
+    ctx.scale(1 - 0.16 * Math.abs(turn), 1);
+    ctx.translate(-HX, 0);
     ctx.translate(HX, 690);
     ctx.scale(1, 1 + breath);
     ctx.translate(-HX, -690);
@@ -299,7 +321,8 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     const R = lerpPts(pa.r, pb.r, t).map(([x, y], i) => [x, y + (i > 0 ? -idle : 0)] as P);
     if (s.armsB === 'wave' && t > 0.5) R[2] = [R[2][0] + Math.sin(frame * 0.5) * 22, R[2][1]];
     limb(ctx, L, 52, tc, bt, sd + 20);
-    shape(ctx, circlePts(L[2][0], L[2][1] + 8, 25, 26, 14), skin, sd + 21, bt, 7, 1);
+    shape(ctx, circlePts(L[2][0] + 17, L[2][1] - 2, 11, 15, 10), skin, sd + 22, bt, 6, 1); // thumb (v6: hands were bare mittens)
+    shape(ctx, circlePts(L[2][0], L[2][1] + 8, 26, 27, 14), skin, sd + 21, bt, 7, 1);
 
     // torso
     shape(ctx, polyPts([[222, 432], [418, 432], [436, 696], [204, 696]], 3), tc, sd + 30, bt, 9, 2);
@@ -342,16 +365,22 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     }
     // right arm in front of torso
     limb(ctx, R, 52, tc, bt, sd + 40);
-    shape(ctx, circlePts(R[2][0], R[2][1] + 8, 25, 26, 14), skin, sd + 41, bt, 7, 1);
+    shape(ctx, circlePts(R[2][0] - 17, R[2][1] - 2, 11, 15, 10), skin, sd + 42, bt, 6, 1);
+    shape(ctx, circlePts(R[2][0], R[2][1] + 8, 26, 27, 14), skin, sd + 41, bt, 7, 1);
     ctx.restore();
   };
 
   /* head */
   const head = () => {
     ctx.save();
+    // v6 overlapping action: head squashes on an expression change (pop), drags opposite to an arm swing, nods on speech stress
+    const pop = s.pop ?? 0;
+    const armMove = s.armsA !== s.armsB ? Math.sin(clamp(s.armsT) * Math.PI) : 0;
+    const nod = (s.mouth ?? 0) * 4;
     ctx.translate(HX, 410);
-    ctx.rotate(sway);
-    ctx.translate(-HX, -410 + bob);
+    ctx.scale(1 + pop * 0.03, 1 - pop * 0.045);
+    ctx.rotate(sway - armMove * 0.03);
+    ctx.translate(-HX, -410 + bob + nod);
     // neck
     shape(ctx, polyPts([[296, 380], [344, 380], [344, 440], [296, 440]], 2), shadeCol('#d6d0ea', 1), sd + 50, bt, 7, 1);
     // ears

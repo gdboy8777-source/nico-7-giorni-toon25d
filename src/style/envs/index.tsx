@@ -6,7 +6,7 @@ import React from 'react';
 import * as THREE from 'three';
 import {Grade, DEFAULT_GRADE} from '../Post';
 import {LightFx} from '../characterCanvas';
-import {GlowPlane, Shaft, Dust} from '../fx';
+import {GlowPlane, Shaft, Dust, Steam} from '../fx';
 import {checkerTex, chalkTex, cobbleTex, facadeTex, lockerTex, radialTex, vGradTex, windowTex} from '../textures';
 import {useStage} from '../stageCtx';
 
@@ -315,6 +315,119 @@ const Caffe: React.FC = () => {
       ))}
       <GlowPlane pos={[0, 0.02, -2]} size={[10, 7]} color="#ffd8a8" opacity={0.18} />
       <Dust box={[-5, 5, 0.4, 3.2, -8, 3]} count={70} size={0.04} vel={[0.008, 0.02, 0]} seed={31} />
+      {/* v6 life: steam off the machine and the cups, flickering neon, ticking wall clock, pastry case, plants, tricolore */}
+      <Steam pos={[-1.38, 1.22, -3.1]} seed={1} height={0.6} size={0.2} />
+      <Steam pos={[0.6, 1.2, -3.3]} seed={2} count={5} height={0.4} size={0.12} />
+      <Steam pos={[1.4, 1.2, -3.3]} seed={3} count={5} height={0.4} size={0.12} />
+      <NeonSign p={[-4.9, 2.55, -8.25]} text="CAFFÈ" />
+      <WallClock p={[4.9, 2.95, -8.28]} />
+      <group position={[0.05, 1.07, -3.2]}>
+        <Box p={[0, 0.2, 0]} s={[1.1, 0.4, 0.5]} c="#f6e8d6" unlit mul={0.12} />
+        {[-0.38, -0.19, 0, 0.19, 0.38].map((x, k) => <Box key={x} p={[x, 0.07 + (k % 2) * 0.17, 0.03]} s={[0.15, 0.07, 0.12]} c={k % 2 ? '#d89a4a' : '#e6b46a'} rot={[0, 0.3 * (k - 2), 0.2]} unlit mul={0.62} />)}
+        <Box p={[0, 0.4, 0]} s={[1.12, 0.02, 0.52]} c="#ffffff" unlit mul={0.2} />
+      </group>
+      {[[-5.5, -6.8, 1.2], [5.6, -6, 1.4]].map(([x, z, h], i) => (
+        <group key={i} position={[x, 0, z]}>
+          <Cyl p={[0, 0.3, 0]} r={[0.26, 0.2]} h={0.6} c="#a8573a" />
+          <mesh position={[0, 0.9, 0]}><sphereGeometry args={[0.42, 12, 10]} /><meshLambertMaterial color="#4f8a54" /></mesh>
+          <mesh position={[0.18, 1.25, 0.05]}><sphereGeometry args={[0.28, 12, 10]} /><meshLambertMaterial color="#5f9a60" /></mesh>
+        </group>
+      ))}
+      {[['#3f9a5a', -0.22], ['#f1eef8', 0], ['#c4443f', 0.22]].map(([c, o], i) => <Box key={i} p={[-4.6 + (o as number), 3.1, -8.2]} s={[0.2, 0.62, 0.02]} c={c as string} unlit mul={0.6} />)}
+    </group>
+  );
+};
+
+/* v6 props ----------------------------------------------------------------------------------------------------------- */
+const NeonSign: React.FC<{p: V; text: string}> = ({p, text}) => {
+  const {t} = useStage();
+  const tex = chalkTex('neon-' + text, [text], 'bold 120px "Trebuchet MS", sans-serif');
+  // irregular neon flicker: steady most of the time, 2-frame dips ~ every 2.3 s
+  const fl = 1 - (Math.floor(t * 30) % 70 < 2 ? 0.45 : 0) - (Math.floor(t * 30) % 113 < 3 ? 0.3 : 0);
+  return (
+    <group position={p}>
+      <Plane p={[0, 0, 0]} s={[2.0, 0.62]} map={tex} unlit mul={0.95 * fl} c="#ff9ab0" />
+      <Glow p={[0, 0, 0.1]} s={3.2 * fl} c={[255, 120, 150]} />
+    </group>
+  );
+};
+const WallClock: React.FC<{p: V}> = ({p}) => {
+  const {t} = useStage();
+  const tick = Math.floor(t); // second hand ticks, it doesn't glide
+  return (
+    <group position={p}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.24, 0.24, 0.05, 28]} /><meshBasicMaterial color="#8a8296" toneMapped={false} /></mesh>
+      <mesh position={[0, 0, 0.03]} rotation={[0, 0, -(tick / 60) * Math.PI * 2]}><boxGeometry args={[0.012, 0.19, 0.01]} /><meshBasicMaterial color="#c4443f" toneMapped={false} /></mesh>
+      <mesh position={[0, 0, 0.028]} rotation={[0, 0, -0.9]}><boxGeometry args={[0.022, 0.15, 0.01]} /><meshBasicMaterial color="#1c1727" toneMapped={false} /></mesh>
+      <mesh position={[0, 0, 0.026]} rotation={[0, 0, 0.5]}><boxGeometry args={[0.026, 0.1, 0.01]} /><meshBasicMaterial color="#1c1727" toneMapped={false} /></mesh>
+    </group>
+  );
+};
+
+/* ===================== VICOLO (v6: narrow Italian alley — laundry lines, Vespa, shutters, lanterns, plants) ===================== */
+const Vicolo: React.FC = () => {
+  const {t} = useStage();
+  const stones = cobbleTex('vicolo', '#6a6490', 10); stones.wrapS = stones.wrapT = THREE.RepeatWrapping; stones.repeat.set(3, 12);
+  const wl = facadeTex('vic-l', '#b8805a', '#3f5f55'); wl.wrapS = THREE.RepeatWrapping; wl.repeat.set(2, 1);
+  const wr = facadeTex('vic-r', '#c4a46e', '#5a3f4e'); wr.wrapS = THREE.RepeatWrapping; wr.repeat.set(2, 1);
+  const sky = vGradTex('vicolo-sky', [[0, '#2a2f66'], [0.5, '#6a5090'], [1, '#f0a888']]);
+  const cloth = ['#f1eef8', '#d9534a', '#6a9ad0', '#e6c04a', '#f1eef8', '#8aa05a', '#c97ab0'];
+  const lines = [[-2.6, 4.9], [-5.8, 5.3], [-9.4, 4.7], [-13, 5.1]];
+  return (
+    <group>
+      <hemisphereLight args={['#b8b4e8', '#3a3258', 1.8]} />
+      <directionalLight position={[-3, 8, 4]} intensity={0.55} color="#ffd9b8" />
+      <pointLight position={[0, 3.4, -3]} color="#ffc890" intensity={20} distance={12} decay={2} />
+      <pointLight position={[0, 3.4, -9]} color="#ffbf80" intensity={16} distance={12} decay={2} />
+      <Plane p={[0, 0, -10]} s={[6.4, 40]} rot={FLOOR} map={stones} />
+      <Plane p={[-3.2, 3.5, -10]} s={[40, 7]} rot={[0, Math.PI / 2, 0]} map={wl} />
+      <Plane p={[3.2, 3.5, -10]} s={[40, 7]} rot={[0, -Math.PI / 2, 0]} map={wr} />
+      <Plane p={[0, 12, -26]} s={[60, 30]} map={sky} unlit mul={1.0} />
+      <Plane p={[0, 8.2, -10]} s={[7, 40]} rot={FLOOR} c="#3a3560" />
+      {/* doors with warm light, steps, plants, wall lanterns (alternating sides = depth rhythm) */}
+      {[[-1, -1.5], [1, -4.2], [-1, -7], [1, -9.8], [-1, -12.5], [1, -15]].map(([sd, z], i) => (
+        <group key={i}>
+          <Box p={[sd * 3.12, 1.0, z]} s={[0.1, 2.0, 1.0]} c="#3a2a3a" />
+          <Plane p={[sd * 3.06, 1.25, z]} s={[0.62, 1.2]} rot={[0, -sd * Math.PI / 2, 0]} c="#ffcf8a" unlit mul={0.55} />
+          <Box p={[sd * 2.9, 0.07, z]} s={[0.4, 0.14, 1.1]} c="#8a8aa6" />
+          <Cyl p={[sd * 2.62, 0.25, z + 0.78]} r={[0.2, 0.15]} h={0.5} c="#a8573a" />
+          <mesh position={[sd * 2.62, 0.7, z + 0.78]}><sphereGeometry args={[0.32, 10, 9]} /><meshLambertMaterial color={i % 2 ? '#4f8a54' : '#5f9a60'} /></mesh>
+          <mesh position={[sd * 3.0, 2.7, z - 0.9]}><boxGeometry args={[0.14, 0.22, 0.14]} /><meshBasicMaterial color={new THREE.Color('#ffd89a').multiplyScalar(2.2)} toneMapped={false} /></mesh>
+          <Glow p={[sd * 2.9, 2.7, z - 0.9]} s={1.5} />
+          <GlowPlane pos={[sd * 2.2, 0.03, z]} size={[3, 3.4]} color="#ffd9a8" opacity={0.2} />
+        </group>
+      ))}
+      {/* the Vespa (foreground-right, gives the camera a soft out-of-focus anchor) */}
+      <group position={[2.35, 0, -1.7]} rotation={[0, -0.55, 0]}>
+        <Box p={[0, 0.52, 0]} s={[1.25, 0.46, 0.44]} c="#86c6b4" />
+        <Box p={[-0.58, 0.72, 0]} s={[0.1, 0.9, 0.42]} c="#86c6b4" />
+        <Box p={[0.18, 0.82, 0]} s={[0.55, 0.11, 0.36]} c="#5a3a34" />
+        <Box p={[-0.52, 1.2, 0]} s={[0.06, 0.06, 0.58]} c="#2a2636" />
+        {[-0.55, 0.5].map((x) => <mesh key={x} position={[x, 0.22, 0]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.22, 0.22, 0.13, 18]} /><meshLambertMaterial color="#1f1d2c" /></mesh>)}
+        <mesh position={[-0.68, 0.98, 0]}><sphereGeometry args={[0.09, 12, 10]} /><meshBasicMaterial color={new THREE.Color('#fff2cc').multiplyScalar(2.4)} toneMapped={false} /></mesh>
+        <Glow p={[-0.7, 0.98, 0]} s={0.9} />
+      </group>
+      {/* laundry lines: swaying clothes (pivot at the pegs), a rope that sags */}
+      {lines.map(([z, y], k) => (
+        <group key={k} position={[0, y, z]}>
+          <Box p={[0, -0.05, 0]} s={[6.1, 0.014, 0.014]} c="#d6cfe6" unlit mul={0.6} />
+          {cloth.map((c, i) => {
+            const x = -2.5 + i * 0.84 + (k % 2) * 0.2;
+            const sw = Math.sin(t * 1.3 + i * 1.7 + k * 2.1) * 0.09;
+            return (
+              <group key={i} position={[x, -0.07 + Math.sin(((x + 3) / 6) * Math.PI) * -0.12, 0]} rotation={[0, 0, sw]}>
+                <Plane p={[0, -0.3, 0]} s={[0.42 + (i % 3) * 0.1, 0.6 + (i % 2) * 0.22]} c={c} />
+              </group>
+            );
+          })}
+        </group>
+      ))}
+      {/* festoni across the alley */}
+      {[-4.5, -8.5, -12].map((z, k) => Array.from({length: 11}, (_, i) => {
+        const u = i / 10;
+        return <Glow key={`${k}-${i}`} p={[-3 + u * 6, 5.6 - Math.sin(u * Math.PI) * 0.55, z]} s={0.5} c={i % 3 ? [255, 214, 140] : [255, 170, 120]} />;
+      }))}
+      <Dust box={[-3, 3, 0.3, 5.5, -14, 5]} count={120} size={0.045} vel={[0.01, 0.025, 0.01]} seed={41} />
     </group>
   );
 };
@@ -363,6 +476,13 @@ export const ENVS = {
   piazza: {
     C: Piazza, bg: '#4a4478', fog: ['#524a82', 10, 40],
     grade: {tint: [0.98, 0.96, 1.03] as [number, number, number], vignette: 0.66, exposure: 0.74, contrast: 1.1, saturation: 0.9, bloom: 0.7},
+    light: {rim: 0.6, shade: '#14143a', shadeAmt: 0.28, lightDir: -1},
+    tint: '#f6f0ff',
+  },
+  /* v6 Italian alley */
+  vicolo: {
+    C: Vicolo, bg: '#4a4070', fog: ['#524a82', 9, 36],
+    grade: {tint: [1.0, 0.96, 1.02] as [number, number, number], vignette: 0.66, exposure: 0.76, contrast: 1.1, saturation: 0.9, bloom: 0.68},
     light: {rim: 0.6, shade: '#14143a', shadeAmt: 0.28, lightDir: -1},
     tint: '#f6f0ff',
   },

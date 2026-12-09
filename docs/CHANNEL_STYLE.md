@@ -47,7 +47,7 @@ Same rule: **art style + animation = the reference film**; only language, sets, 
 | Layer | Italian choice |
 |---|---|
 | Language | `lang: it`, Latin numerals, units `anno/anni · mese/mesi · giorno/giorni` (AgeStamp pluralises), STT `--lang it --model medium` |
-| Sets | `caffe` (bancone, macchina espresso, bottiglie, finestra sulla piazza), `piazza` (ora blu, palazzi con persiane, campanile, festoni, fontana) + generic bus/stage/hallway |
+| Sets | `vicolo` (v6: alley, laundry lines, Vespa, lanterns), `caffe` (bancone, macchina espresso, bottiglie, finestra sulla piazza), `piazza` (ora blu, palazzi con persiane, campanile, festoni, fontana) + generic bus/stage/hallway |
 | Cast | `itNonna itNonno itBarista itRagazza itRagazzo itMamma itTifoso itNerd` (coppola, baffi, grembiule, sciarpa as rig accessories) |
 | Acting | gesture rate ×1.6; `purse` (mano a borsa), `shrug`, `heart`; cues from the Italian text ("boh", "cuore", "ma che…?") |
 | Light | dim violet dusk key + warm amber lamps/orbs — inside the reference palette band |
@@ -58,3 +58,7 @@ node scripts/storyboard-from-transcript.mjs analysis/transcript.tsv episodes/mio
 npm run check && node scripts/stills.mjs 30 120 220 --comp=Episode-mio && node scripts/palette.mjs out/stills/Episode-mio*.png --channel=italiano
 ```
 Do **not** copy from the user's Bangla engine: flat scene cards, speech bubbles, flat uniform sprites. Do copy its *discipline*: acting by meaning, validators that fail, seeds, language-first details.
+
+
+### v6 additions (Italian channel)
+Camera: deterministic mix of push / pull / truck / rise / dutch drift (`cam:"push"` on a beat forces the classic move). Blocking: conversation groups, principals face each other, OTS foreground head inside the frame. Acting: anticipation + overshoot on gestures, body turn, weight shift, head pop/nod. See `docs/AUDIT_V6.md`; showcase `episodes/it-v6.json`.
