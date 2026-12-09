@@ -50,6 +50,13 @@ export const LOOKS: Record<string, Look> = {
   glassesKid: {hair: 'swoop', hairColor: '#6b4a2e', top: 'sweater', topColor: '#6a58b8', pants: '#2a2f45', glasses: true},
   blueBoy: {hair: 'bob', hairColor: '#1d1a26', top: 'jacket', topColor: '#2f5aa8', inner: '#c9c9e0', pants: '#232637'},
   greenKid: {hair: 'swoop', hairColor: '#3a2b24', top: 'sweater', topColor: '#5e9a62', pants: '#2a2f45'},
+  /* v4: Bangladeshi-flavoured cast (same pale-ink faces = same art style; only hair / clothes change) */
+  bnSchoolGirl: {hair: 'long', hairColor: '#1b1626', top: 'cardigan', topColor: '#2b3a7a', inner: '#f2efe8', pants: '#2a2f55', female: true, blush: true},
+  bnSchoolBoy: {hair: 'swoop', hairColor: '#15121c', top: 'shirt', topColor: '#e4e1ee', pants: '#2a3260', backpack: true},
+  bnShopkeeper: {hair: 'bob', hairColor: '#2b2530', top: 'shirt', topColor: '#7c8a5a', pants: '#3a3340', glasses: true},
+  bnNani: {hair: 'hijab', hairColor: '#e8e4f0', top: 'cardigan', topColor: '#8a3f5a', inner: '#efe6d2', pants: '#3a2f45', female: true},
+  bnRickshaw: {hair: 'spiky', hairColor: '#1d1a26', top: 'jacket', topColor: '#c4572b', pants: '#34364a'},
+  bnApu: {hair: 'bun', hairColor: '#241d2e', top: 'jacket', topColor: '#a03e66', inner: '#e8e0d8', pants: '#2d3b55', female: true, blush: true},
 };
 
 export interface CharState {
@@ -64,7 +71,15 @@ export interface CharState {
   legs: boolean;
   tilt: number; // head tilt radians
   seed: number;
+  /** v4 acting channels (all optional => v3 behaviour) */
+  faceB?: Face;     // expression we are blending TOWARD (face = from)
+  faceT?: number;   // 0..1 blend between face and faceB (numeric params lerp, mouth flips at .5)
+  mouth?: number;   // 0..1 jaw opening from the speech envelope (overrides the random flap while talk=true)
+  blink?: number;   // 0 = lids shut .. 1 = open; when set it REPLACES the built-in metronome blink
 }
+
+/** positive modulo: JS `%` keeps the sign, which made negative seeds hold the eyes wide open (audit v4 B1) */
+export const pmod = (x: number, m: number) => ((x % m) + m) % m;
 
 export interface LightFx {
   rim: number; // 0..1 white halo around the silhouette
@@ -188,6 +203,7 @@ const FACES: Record<Face, Ex> = {
   sleep: {lid: 0, browY: 4, tilt: -0.04, mouth: 'flat', closed: 'down'},
   sing: {lid: 0.85, browY: -4, tilt: -0.06, mouth: 'o'},
 };
+export const FACE_NAMES = Object.keys(FACES) as Face[];
 
 /* ---------------- main ---------------- */
 export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharState, frame: number, fx: LightFx, res: number) {
@@ -199,6 +215,7 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
   ctx.globalCompositeOperation = 'source-over';
   ctx.setTransform(res, 0, 0, res, 0, 0);
 
+  s = {...s, seed: Math.abs(Math.round(s.seed)) % 100003};
   const bt = Math.floor(frame / 2) + s.seed * 13; // "on twos" line boil
   const sd = s.seed * 31;
   const skin = look.skin ?? '#efeaf8';
@@ -388,15 +405,21 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
   };
 
   const drawFace = () => {
-    const ex = FACES[s.face];
+    const exA = FACES[s.face];
+    const exB = FACES[s.faceB ?? s.face];
+    const ft = clamp(s.faceT ?? 0);
+    const ex: Ex = ft <= 0 ? exA : {
+      lid: lerp(exA.lid, exB.lid, ft), browY: lerp(exA.browY, exB.browY, ft), tilt: lerp(exA.tilt, exB.tilt, ft),
+      browR: lerp(exA.browR ?? 0, exB.browR ?? 0, ft), mouth: ft < 0.5 ? exA.mouth : exB.mouth, closed: ft < 0.5 ? exA.closed : exB.closed,
+    };
     const ox = s.lookX * 40;
     const oy = s.lookY * 20 + 8;
     ctx.save();
     ctx.translate(HX + ox, HY + oy);
     ctx.scale(1 - Math.abs(s.lookX) * 0.2, 1);
     // blink
-    const bp = (frame + s.seed * 47) % 118;
-    const blink = bp < 5 ? Math.abs(bp - 2.5) / 2.5 : 1;
+    const bp = pmod(frame + s.seed * 47, 118);
+    const blink = s.blink !== undefined ? clamp(s.blink) : bp < 5 ? Math.abs(bp - 2.5) / 2.5 : 1;
     const lid = ex.lid * blink;
     if (look.blush) {
       ctx.fillStyle = 'rgba(255,120,150,0.42)';
@@ -450,7 +473,7 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     // mouth
     const my = 72;
     ctx.lineWidth = 7;
-    const talkOpen = s.talk ? 5 + Math.abs(Math.sin(frame * 0.85)) * 15 : 0;
+    const talkOpen = s.talk ? (s.mouth !== undefined ? 3 + clamp(s.mouth) * 17 : 5 + Math.abs(Math.sin(frame * 0.85)) * 15) : 0;
     ctx.beginPath();
     if (talkOpen > 0 && ex.mouth !== 'laugh') {
       ctx.ellipse(0, my + 2, 15, talkOpen, 0, 0, Math.PI * 2);

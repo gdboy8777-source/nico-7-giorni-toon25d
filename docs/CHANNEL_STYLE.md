@@ -1,0 +1,42 @@
+# Channel style — "night-toon" (new Bangla channel)
+
+## The rule
+**Art style + animation = the reference film** (2-D hand-inked pale characters standing in real 3-D lit sets, real lens: DOF, bloom, grain, 6.5 % letterbox, dim violet-grey grade V .38 / S .21, hard cuts on narration phrases, slow push-ins).
+**Do not re-use the look of the old Bangla "ছায়া-কাট" engine** (flat shadow-cut scenes, flat scene cards, speech bubbles, lungi/panjabi flat sprites). Its *ideas* are kept; its *pixels* are not.
+
+## Keep list (ported from the Bangla Studio, in `src/perform/`)
+| Idea in the Studio | Where it lives now |
+|---|---|
+| gesture chosen by meaning + emotion + personality, never twice in a row, stillness is acting | `act()` gestures, `PERSONALITIES` |
+| listener micro-reactions at phrase end | `react` / `react2`, nod/tilt/shake/gasp |
+| deterministic seeds → same story, same frames | all generators seeded by `hash(look:seed:role)` |
+| validators that can fail with severity | `validateStoryboard`, `storyboard-lint.mjs`, `palette.mjs`, CI `check` |
+| Bangla-first type, Bangla numerals/digits regex | `FONT_BN`, `FONT_HAND_BN`, `num()`, `inferEmotion()` |
+| stories as data (roles + beats) | `episodes/*.json` (beats carry cast, emo, framing) |
+
+## Don't-copy list
+flat 2-D scene backgrounds · speech-bubble dialogue as the main device · uniform flat-colour outfits without ink outline · camera as 2-D pan/zoom only.
+
+## Acting vocabulary (author these, not frames)
+| Field | Values | Effect |
+|---|---|---|
+| `emo` / `emo2` | neutral happy smug shy worried surprised sad bored laugh sleepy sing sly | face arc: neutral → target after a 0.25–0.7 s reaction, second micro-expression on long beats |
+| `gaze` | partner camera away down | glance shot (eyes saccade in ≈ 4 frames, blink on the move) |
+| `react` / `react2` | nod shake gasp tilt | head language near the end of the phrase |
+| `gesture` | rest wave cross hold point hip up | overrides the automatic, meaning-based pick |
+| `speaker` | 0 or 1 | that cast member talks (jaw follows a Bangla/English syllable envelope). Narrated films: leave empty — the reference has silent actors |
+| `orb:"cont"` | — | timer keeps ticking across the cut |
+
+## New channel in 3 steps
+1. `cp channels/night-toon.json channels/<id>.json`, edit numbers (language, numerals, grammar, grade band).
+2. In the storyboard: `"channel":"<id>"`.
+3. `node scripts/storyboard-lint.mjs episodes/x.json && node scripts/stills.mjs … && node scripts/palette.mjs out/stills/*.png` — lint and palette read the same json as the renderer.
+
+## Bangla production path
+```bash
+python3 scripts/transcribe.py narration.mp3 analysis --lang bn --model medium     # phrase timings (multilingual model)
+node scripts/storyboard-from-transcript.mjs analysis/transcript.tsv episodes/mine.json --lang bn --cast=bnApu,bnSchoolBoy,bnSchoolGirl
+# art-direct: emo / gaze / react / orb:"cont" / insert lines, add to EPISODES in src/Root.tsx
+npm run check && node scripts/stills.mjs 30 170 290 --comp=Episode-mine && node scripts/palette.mjs out/stills/*.png
+```
+Cast presets with Bangladeshi styling: `bnSchoolGirl bnSchoolBoy bnShopkeeper bnNani bnRickshaw bnApu` (+ the 12 generic ones).

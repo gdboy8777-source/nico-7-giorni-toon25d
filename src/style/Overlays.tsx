@@ -1,7 +1,10 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {FONT_BN, FONT_DISPLAY, FONT_HAND} from './fonts';
+import {FONT_BN, FONT_DISPLAY, FONT_HAND, FONT_HAND_BN} from './fonts';
 import {n2} from './util';
+import {num} from '../channel';
+
+const DISPLAY_BN = `${FONT_DISPLAY}, ${FONT_BN}`;
 
 const GOLD = '#ffc83a';
 
@@ -11,7 +14,7 @@ export const Title: React.FC<{words: string[]; hi?: number[]; start?: number; to
   const {fps} = useVideoConfig();
   return (
     <AbsoluteFill style={{alignItems: 'center', top, height: 'auto', pointerEvents: 'none'}}>
-      <div style={{display: 'flex', flexWrap: 'wrap', gap: size * 0.28, justifyContent: 'center', maxWidth: '78%', fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: size, textTransform: 'uppercase', letterSpacing: '0.03em'}}>
+      <div style={{display: 'flex', flexWrap: 'wrap', gap: size * 0.28, justifyContent: 'center', maxWidth: '78%', fontFamily: DISPLAY_BN, fontWeight: 800, fontSize: size, textTransform: 'uppercase', letterSpacing: words.some((w) => /[\u0980-\u09FF]/.test(w)) ? 0 : '0.03em'}}>
         {words.map((w, i) => {
           const s = spring({frame: f - start - i * 5, fps, config: {damping: 13, stiffness: 160}});
           const hl = hi.includes(i);
@@ -38,26 +41,27 @@ export const SourceTag: React.FC<{text: string; start?: number}> = ({text, start
   const f = useCurrentFrame();
   const o = interpolate(f, [start, start + 10], [0, 0.85], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
-    <div style={{position: 'absolute', left: '4.2%', bottom: '9.5%', fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 19, color: '#fff', opacity: o, letterSpacing: '0.04em', textShadow: '0 2px 8px #000'}}>{text}</div>
+    <div style={{position: 'absolute', left: '4.2%', bottom: '9.5%', fontFamily: DISPLAY_BN, fontWeight: 600, fontSize: 19, color: '#fff', opacity: o, letterSpacing: '0.04em', textShadow: '0 2px 8px #000'}}>{text}</div>
   );
 };
 
 /** Big "3 YEARS · 2 MONTHS · 11 DAYS" stamp with a running clock. */
-export const AgeStamp: React.FC<{y: number; m: number; d: number; left?: string; top?: string; start?: number; size?: number}> = ({y, m, d, left = '50%', top = '30%', start = 6, size = 50}) => {
+export const AgeStamp: React.FC<{y: number; m: number; d: number; left?: string; top?: string; start?: number; size?: number; lang?: 'bn' | 'en'; numerals?: 'bn' | 'latin'}> = ({y, m, d, left = '50%', top = '30%', start = 6, size = 50, lang = 'en', numerals = 'latin'}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const s = spring({frame: f - start, fps, config: {damping: 14}});
   const sec = 55500 + Math.floor(f / fps);
   const clock = `${String(Math.floor(sec / 3600) % 24).padStart(2, '0')}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  const U = lang === 'bn' ? {years: 'বছর', months: 'মাস', days: 'দিন'} : {years: 'years', months: 'months', days: 'days'};
   const unit = (n: number, u: string) => (
     <>
-      <span style={{fontSize: size}}>{n}</span> <span style={{fontSize: size * 0.7, fontVariant: 'small-caps'}}>{u}</span>
+      <span style={{fontSize: size}}>{num(n, {numerals})}</span> <span style={{fontSize: size * 0.7, fontVariant: 'small-caps'}}>{u}</span>
     </>
   );
   return (
-    <div style={{position: 'absolute', left, top, transform: `translate(-50%,0) scale(${0.85 + 0.15 * s})`, opacity: s, textAlign: 'center', fontFamily: FONT_DISPLAY, fontWeight: 800, color: '#fff', WebkitTextStroke: `${size * 0.07}px rgba(20,16,36,0.85)`, paintOrder: 'stroke fill', textShadow: '0 0 28px rgba(255,200,80,0.45)'}}>
-      <div>{unit(y, 'years')} · {unit(m, 'months')} · {unit(d, 'days')}</div>
-      <div style={{fontSize: size * 0.55, opacity: 0.85, letterSpacing: '0.08em'}}>{clock}</div>
+    <div style={{position: 'absolute', left, top, transform: `translate(-50%,0) scale(${0.85 + 0.15 * s})`, opacity: s, textAlign: 'center', fontFamily: DISPLAY_BN, fontWeight: 800, color: '#fff', WebkitTextStroke: `${size * 0.07}px rgba(20,16,36,0.85)`, paintOrder: 'stroke fill', textShadow: '0 0 28px rgba(255,200,80,0.45)'}}>
+      <div>{unit(y, U.years)} · {unit(m, U.months)} · {unit(d, U.days)}</div>
+      <div style={{fontSize: size * 0.55, opacity: 0.85, letterSpacing: '0.08em'}}>{num(clock, {numerals})}</div>
     </div>
   );
 };
@@ -101,14 +105,14 @@ export const NotebookInsert: React.FC<{lines: string[]; dur: number}> = ({lines,
   const rotZ = -6 + u * 4;
   const scale = 1 + u * 0.12;
   return (
-    <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 40%, #3a3f6e, #181a34 75%)', perspective: 1400}}>
+    <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 40%, #4a4388, #1d1b46 75%)', perspective: 1400}}>
       <div style={{position: 'absolute', left: '50%', top: '50%', width: 1200, height: 760, transform: `translate(-50%,-50%) rotateX(${rotX}deg) rotateZ(${rotZ}deg) scale(${scale})`, transformStyle: 'preserve-3d'}}>
-        <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(120deg,#f1eee4,#d9d4c4)', borderRadius: 10, boxShadow: '0 60px 80px rgba(0,0,0,0.55), 0 0 0 6px #1c1727', backgroundImage: 'repeating-linear-gradient(transparent 0 66px, rgba(80,90,160,0.25) 66px 68px), linear-gradient(120deg,#f1eee4,#d9d4c4)'}}>
+        <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(120deg,#e3c99c,#c2a47a)', borderRadius: 10, boxShadow: '0 60px 80px rgba(0,0,0,0.55), 0 0 0 6px #1c1727', backgroundImage: 'repeating-linear-gradient(transparent 0 66px, rgba(80,90,160,0.25) 66px 68px), linear-gradient(120deg,#e3c99c,#c2a47a)'}}>
           <div style={{position: 'absolute', left: 90, top: 0, bottom: 0, width: 4, background: 'rgba(220,80,80,0.5)'}} />
           {lines.map((l, i) => {
             const reveal = Math.max(0, Math.min(1, (t - i * 0.55) / 0.55));
             return (
-              <div key={i} style={{position: 'absolute', left: 130, top: 40 + i * 134, fontFamily: FONT_HAND, fontWeight: 700, fontSize: 84, color: '#2a2a58', clipPath: `inset(0 ${(1 - reveal) * 100}% 0 0)`, whiteSpace: 'nowrap'}}>{l}</div>
+              <div key={i} style={{position: 'absolute', left: 130, top: 40 + i * 134, fontFamily: `${FONT_HAND}, ${FONT_HAND_BN}`, fontWeight: 700, fontSize: 84, color: '#2a2a58', clipPath: `inset(0 ${(1 - reveal) * 100}% 0 0)`, whiteSpace: 'nowrap'}}>{l}</div>
             );
           })}
         </div>

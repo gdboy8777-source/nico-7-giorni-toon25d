@@ -14,10 +14,14 @@ The original is **2-D hand-inked sprites standing inside real 3-D sets, filmed w
 >
 > ![v3 demo episode](docs/preview/episode_demo.jpg)
 
+> **v4 (audit + acting + Bangla channel).** 16 reproduced bugs fixed (negative-seed wide eyes, texture leak, Bangla fonts, English-only STT, broken CI/ffmpeg/libs scripts …), a human **acting layer**, a **channel system** (`channels/*.json`) and a Bangla demo episode. See **[docs/AUDIT_V4.md](docs/AUDIT_V4.md)** · **[docs/CHANNEL_STYLE.md](docs/CHANNEL_STYLE.md)**.
+>
+> ![v4 Bangla episode](docs/preview/v4_bn_grid.jpg)
+
 ## Make another video in 4 commands
 ```bash
-python3 scripts/transcribe.py narration.mp3 analysis                      # phrase timings
-node scripts/storyboard-from-transcript.mjs analysis/transcript.tsv episodes/mine.json
+python3 scripts/transcribe.py narration.mp3 analysis --lang bn            # phrase timings (Bangla)
+node scripts/storyboard-from-transcript.mjs analysis/transcript.tsv episodes/mine.json --lang bn
 node scripts/storyboard-lint.mjs episodes/mine.json                        # art-direct, then lint
 npx remotion studio                                                        # Episode-mine (register it in src/Root.tsx)
 ```

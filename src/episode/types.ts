@@ -1,5 +1,6 @@
 import type {EnvName} from '../style/envs';
-import type {Face} from '../style/characterCanvas';
+import type {Face, Arms} from '../style/characterCanvas';
+import type {Emotion, Reaction, Gaze} from '../perform/acting';
 
 /**
  * Storyboard = the ONLY thing you author per video.  One beat = one shot = one narration phrase.
@@ -27,11 +28,21 @@ export interface Beat {
   framing: Framing;
   /** keys of LOOKS; cast[0] is the subject (in focus), cast[1] the partner / foreground */
   cast: string[];
+  /** explicit face (wins over `emo`) */
   face?: Face;
-  /** gold-orb timer in seconds shown above the subject (omit = no orb) */
-  orb?: number;
+  /** v4 acting: author the FEELING, the engine does blink / gaze / glance / gesture / expression arc (src/perform/acting.ts) */
+  emo?: Emotion;
+  emo2?: Emotion;
+  /** which cast member talks during this beat (dialog / lip-flap mode). Narration-only films: leave undefined. */
+  speaker?: 0 | 1;
+  react?: Reaction;
+  react2?: Reaction;
+  gaze?: Gaze;
+  gesture?: Arms;
+  /** gold-orb timer in seconds shown above the subject. 'cont' = continue the previous beat's timer (+ its length) */
+  orb?: number | 'cont';
   /** extra orb on the partner */
-  orb2?: number;
+  orb2?: number | 'cont';
   /** running age stamp, e.g. 3y 2m 11d */
   stamp?: {y: number; m: number; d: number};
   /** citation tag, bottom-left (e.g. "University of Kansas, 2016") */
@@ -50,6 +61,8 @@ export interface Beat {
 
 export interface Storyboard {
   title: string;
+  /** channel id in channels/*.json (default 'night-toon'); sets language, numerals, letterbox and the lint/palette thresholds */
+  channel?: string;
   fps?: number;
   /** file inside public/ (e.g. "audio/narration.mp3"); omit for silent preview */
   audio?: string;

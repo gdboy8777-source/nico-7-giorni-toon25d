@@ -3,9 +3,9 @@ name: toon25d-video-reverse-engineering
 description: Reverse-engineer a reference animated video into a Remotion project that mixes 2D inked characters with real 3D (three.js) sets, camera and lens, then author many new videos in that style. Use when asked to "recreate / make more videos in the style of <video>". Evidence-first, measured, whole-film.
 ---
 
-# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v3)
+# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v4)
 
-Read first: `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
+Read first: `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (the new Bangla channel = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
 
 ## 0. Iron rules (each one exists because an earlier run broke it)
 1. **Watch the WHOLE film before concluding anything.** Run `scripts/analyze-video.sh`, then open *every* contact sheet. Sampling every 30 s is not watching. (F1)
@@ -18,7 +18,11 @@ Read first: `docs/AUDIT_V3.md` (why v2 still could not make a second video; the 
 8. **Listen before you cut.** Transcribe the audio (`scripts/transcribe.py`), run `scripts/narration-law.py`. In the reference 70 % of cuts sit within ±0.2 s of a phrase boundary (random 18 %). Shots are *phrases with a framing*, never "N seconds each". (R2, R3)
 9. **A QA number must be able to fail.** Gates (`palette.mjs`, `storyboard-lint.mjs`) exit non-zero; do not write "fixed" without a PASS. (R4, R5)
 10. **Build the authoring layer first** (storyboard → video), not a demo. (R1)
-11. Never paste secrets into files/commands that persist. Use a transient remote URL for pushes and tell the user to rotate the token.
+11. Never paste secrets into files/commands that persist. `git clone https://user:TOKEN@…` writes the token into `.git/config` — reset the remote to a clean URL right after, push with a transient URL, tell the user to rotate the token.
+12. **Read every input the user links before assuming what it is** (v4: one Drive "video" was a zip of the user's own engine). State your reading in the audit.
+13. **Author feelings, not frames**: use `emo / gaze / react / gesture / speaker` (src/perform/acting.ts). Never hand-key blinks or mouth flaps.
+14. **One source of truth for numbers**: `channels/<id>.json` feeds runtime, lint and palette. Never copy a threshold into a doc or script.
+15. A Bangla channel means Bangla *everywhere*: STT model (`--lang bn`, not `.en`), fonts with Bengali glyphs, numerals, keyword pack, cast styling. Test with real Bangla text before claiming support.
 
 ## 1. Collect evidence (≈ 45 min)
 ```bash
@@ -71,15 +75,15 @@ Reject a shot if you see: symmetric standing line-ups; characters floating (no c
 ## 5b. Make a new video (the production path — v3)
 ```bash
 # 1. script → narration audio (TTS or recorded) → transcript with phrase timings
-python3 scripts/transcribe.py my_narration.mp3 analysis            # → analysis/transcript.tsv
+python3 scripts/transcribe.py my_narration.mp3 analysis --lang bn   # → analysis/transcript.tsv (Bangla: multilingual model; English: --lang en)
 # 2. first-draft storyboard (timing exact; art direction is yours)
-node scripts/storyboard-from-transcript.mjs analysis/transcript.tsv episodes/mine.json --cast=curlKid,bunGirl,longGirl
+node scripts/storyboard-from-transcript.mjs analysis/transcript.tsv episodes/mine.json --lang=bn --cast=bnApu,bnSchoolBoy,bnSchoolGirl
 # 3. art-direct episodes/mine.json: env, framing, cast, face, orb (seconds), stamp, tag, insert.notebook.lines, title, audio:"audio/narration.mp3"
 node scripts/storyboard-lint.mjs episodes/mine.json                 # median 1.6–3.4 s, close/ots/two ≥ 55 %, wide ≤ 20 %, inserts, contiguity
 # 4. register in src/Root.tsx (EPISODES = {demo, mine}) → stills → gate → render
-node scripts/stills.mjs 30 170 290 --comp=Episode-mine --scale=0.5
-node scripts/palette.mjs out/stills/*.png                           # PASS/FAIL per still
-bash scripts/compare.sh ref.mp4 25 out/stills/f0030.png             # ref ‖ render at the same beat
+node scripts/stills.mjs 30 170 290 --comp=Episode-mine --scale=0.5   # -> out/stills/Episode-mine_f0030.png …
+node scripts/palette.mjs out/stills/*.png [--channel=night-toon]    # PASS/FAIL per still (band from channels/*.json)
+bash scripts/compare.sh ref.mp4 25 out/stills/Episode-mine_f0030.png # ref ‖ render at the same beat
 ```
 Beat fields and framing recipes: `src/episode/types.ts`, `src/episode/recipes.ts` (close · ots · two · wide · orbs · insert, per env: cafeteria / hallway / bus / stage). Add a new framing or set → add a case in `recipes.ts`, nothing else changes.
 
@@ -117,3 +121,10 @@ const shot: ShotSpec = {
 
 ## 10. Audio / captions
 Narration: keep it local and `.gitignore`d (`public/audio/*`), mount with `storyboard.audio` (`public/audio/narration.mp3`). The reference has **no burned-in captions**; `captions:true` + `beat.caption` is an opt-in for Bangla/English subtitles (`Caption` uses Noto Sans Bengali). Narration is continuous (0 silent gaps, −14 LUFS, 189 wpm): cut the picture to the words, never leave dead air.
+
+## 10. v4 — acting layer, channels, Bangla (read `docs/CHANNEL_STYLE.md`)
+* Beat fields added: `emo emo2 gaze react react2 gesture speaker`, `orb:"cont"`; storyboard field `channel`.
+* `src/perform/acting.ts` generates face/arm/gaze/tilt tracks, irregular blinks and a speech-envelope mouth per principal; crowd extras keep the rig idle.
+* Rig channels (optional, backwards compatible): `faceB/faceT` blend, `mouth`, `blink`; Actor adds saccades (0.14 s) and 0.2 s face blends; textures are disposed.
+* `npm run check` = tsc + storyboard lint on both demo episodes. `episodes/bn-demo.json` is the Bangla reference episode (stills: `docs/preview/v4_bn_grid.jpg`).
+* Linux without root: `source scripts/setup-linux-libs.sh` (same shell; it no longer changes directory).

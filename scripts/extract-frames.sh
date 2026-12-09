@@ -4,12 +4,12 @@
 #   bash scripts/extract-frames.sh ref.mp4 burst 125 8     -> 8 frames 0.5 s apart from t=125 s (parallax test)
 set -euo pipefail
 IN="$1"; MODE="${2:-sheet}"
-FF="${FFMPEG:-ffmpeg}"
+FF="$(bash "$(dirname "$0")/ffmpeg-path.sh")"
 mkdir -p ref
 if [ "$MODE" = "burst" ]; then
   T="${3:-0}"; N="${4:-8}"
   $FF -v error -y -ss "$T" -i "$IN" -vf "fps=2,scale=640:-1" -frames:v "$N" "ref/burst_${T}_%02d.png"
-  $FF -v error -y -pattern_type glob -i "ref/burst_${T}_*.png" -vf "tile=4x2" -frames:v 1 "ref/burst_${T}_sheet.png"
+  $FF -v error -y -framerate 2 -i "ref/burst_${T}_%02d.png" -vf "tile=4x2" -frames:v 1 "ref/burst_${T}_sheet.png"
   echo "wrote ref/burst_${T}_sheet.png"; exit 0
 fi
 $FF -v error -y -i "$IN" -vf "fps=1/30,scale=480:-1,tile=4x3" "ref/sheet_%02d.jpg"

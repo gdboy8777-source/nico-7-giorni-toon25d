@@ -11,9 +11,7 @@
 # Needs: ffmpeg (or `npm i -D ffmpeg-static` -> auto-detected), python3. No PIL/numpy required.
 set -euo pipefail
 VID="${1:?usage: analyze-video.sh video.mp4 [outdir]}"; OUT="${2:-analysis}"
-FF="$(command -v ffmpeg || true)"
-[ -z "$FF" ] && [ -x node_modules/ffmpeg-static/ffmpeg ] && FF="node_modules/ffmpeg-static/ffmpeg"
-[ -z "$FF" ] && { echo "ffmpeg not found: npm i -D ffmpeg-static"; exit 1; }
+FF="$(bash "$(dirname "$0")/ffmpeg-path.sh")"
 mkdir -p "$OUT/thumbs" "$OUT/sheets"
 
 echo "[1/4] decode once: scene scores + 1 fps thumbs (480 px wide)"

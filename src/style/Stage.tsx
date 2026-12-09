@@ -15,7 +15,8 @@ import {CamSpec, CamState, evalCam} from './camera';
 import {Grade, Post} from './Post';
 import {LightFx} from './characterCanvas';
 import {clamp} from './util';
-import {FONT_DISPLAY} from './fonts';
+import {FONT_DISPLAY, FONT_BN} from './fonts';
+import {num} from '../channel';
 
 export interface ShotSpec {
   env: EnvName;
@@ -32,6 +33,9 @@ export interface ShotSpec {
   whipOut?: number;
   fadeIn?: number; // frames, from black
   fadeOut?: number;
+  /** letterbox fraction (channel.letterbox) */
+  bar?: number;
+  numerals?: 'bn' | 'latin';
 }
 
 const CamApply: React.FC<{cam: CamState}> = ({cam}) => {
@@ -107,7 +111,7 @@ export const Stage: React.FC<{shot: ShotSpec}> = ({shot}) => {
             <Actor key={i} tint={env.tint} {...a} />
           ))}
           {shot.extras}
-          <Post focus={cam.focusDist} aperture={cam.aperture} whip={whip} frame={frame} fade={Math.max(fadeIn, fadeOut)} bar={0.065} grade={grade} />
+          <Post focus={cam.focusDist} aperture={cam.aperture} whip={whip} frame={frame} fade={Math.max(fadeIn, fadeOut)} bar={shot.bar ?? 0.065} grade={grade} />
         </StageCtx.Provider>
       </ThreeCanvas>
 
@@ -123,14 +127,14 @@ export const Stage: React.FC<{shot: ShotSpec}> = ({shot}) => {
             key={i}
             style={{
               position: 'absolute', left: ((p.x + 1) / 2) * width, top: ((1 - p.y) / 2) * height + px * 1.5,
-              transform: 'translate(-50%,0)', textAlign: 'center', fontFamily: FONT_DISPLAY, fontWeight: 800,
+              transform: 'translate(-50%,0)', textAlign: 'center', fontFamily: `${FONT_DISPLAY}, ${FONT_BN}`, fontWeight: 800,
               fontSize: px, color: '#fff', letterSpacing: '0.02em', whiteSpace: 'nowrap',
               WebkitTextStroke: `${px * 0.1}px rgba(20,16,36,0.9)`, paintOrder: 'stroke fill',
               filter: `blur(${Math.min(coc, 14)}px) drop-shadow(0 0 ${px * 0.25}px rgba(255,200,80,0.5))`,
             }}
           >
             {a.orb.text ? <div style={{fontVariant: 'small-caps'}}>{a.orb.text}</div> : null}
-            {a.orb.timer !== undefined ? <div style={{fontSize: a.orb.text ? px * 0.7 : px, opacity: a.orb.text ? 0.8 : 1}}>{fmtClock(a.orb.timer + t)}</div> : null}
+            {a.orb.timer !== undefined ? <div style={{fontSize: a.orb.text ? px * 0.7 : px, opacity: a.orb.text ? 0.8 : 1}}>{num(fmtClock(a.orb.timer + t), {numerals: shot.numerals ?? 'latin'})}</div> : null}
           </div>
         );
       })}

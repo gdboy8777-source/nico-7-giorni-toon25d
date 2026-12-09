@@ -203,7 +203,7 @@ export const ENVS = {
   },
   bus: {
     C: Bus, bg: '#262a52', fog: ['#2c315c', 6, 24],
-    grade: {tint: [0.92, 0.95, 1.04] as [number, number, number], vignette: 0.7, bloom: 0.7, exposure: 0.8, saturation: 0.6},
+    grade: {tint: [0.92, 0.95, 1.04] as [number, number, number], vignette: 0.7, bloom: 0.7, exposure: 1.08, saturation: 0.6},
     light: {rim: 0.5, shade: '#0c1038', shadeAmt: 0.4, lightDir: -1},
     tint: '#d9dcff',
   },

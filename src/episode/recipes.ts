@@ -2,7 +2,8 @@ import type {ShotSpec} from '../style/Stage';
 import type {ActorSpec} from '../style/Actor';
 import type {CamKey} from '../style/camera';
 import {LOOKS} from '../style/characterCanvas';
-import {rng, V3} from '../style/util';
+import {rng, V3, Timeline, K} from '../style/util';
+import {act} from '../perform/acting';
 import type {Beat} from './types';
 
 /**
@@ -45,22 +46,35 @@ export function compileBeat(b: Beat, i: number): ShotSpec {
   const seed = b.seed ?? 100 + i * 7;
   const subj = b.cast[0] ?? 'curlKid';
   const mate = b.cast[1] ?? 'bunGirl';
-  const face = b.face ?? 'neutral';
+  const orbOf = (v: Beat['orb']) => (typeof v === 'number' ? v : undefined); // 'cont' is resolved in Episode (resolveOrbs)
+  const side0 = side;
+  // v4 acting: one performance track per principal; crowd extras keep the rig's own idle
+  const A0 = act(subj, {text: b.text, emo: b.emo, face: b.face, speaking: b.speaker === 0, react: b.react, gaze: b.gaze, gesture: b.gesture}, dur, seed, 0, side0);
+  const A1 = act(mate, {text: undefined, emo: b.emo2, speaking: b.speaker === 1, react: b.react2}, dur, seed + 1, 1, side0);
+  // a recipe may add a static seat lean (`tilt: number`); fold it into the acting tilt track instead of killing the reaction
+  const withTilt = (A: typeof A0, extra: Partial<ActorSpec>): Partial<ActorSpec> => {
+    if (typeof extra.tilt !== 'number' || !(A.tilt instanceof Timeline)) return {};
+    const off = extra.tilt;
+    return {tilt: K(A.tilt.keys.map(([t, v]) => [t, v + off] as [number, number]))};
+  };
   const seated = b.env === 'cafeteria';
   const y = seated ? -0.4 : undefined;
   const base: Pick<ShotSpec, 'env' | 'dur'> = {env: b.env, dur};
   const whip = b.transition === 'whip' ? {whipIn: 6, whipOut: 6} : {};
 
   const subjActor = (at: [number, number], extra: Partial<ActorSpec> = {}): ActorSpec => ({
-    look: subj, at, y, face, lookX: -0.4 * side, orb: b.orb != null ? {timer: b.orb} : undefined, seed, ...extra,
+    look: subj, at, y, ...A0, orb: orbOf(b.orb) != null ? {timer: orbOf(b.orb)} : undefined, seed, ...extra, ...withTilt(A0, extra),
   });
   const mateActor = (at: [number, number], extra: Partial<ActorSpec> = {}): ActorSpec => ({
-    look: mate, at, y, face: 'neutral', lookX: 0.4 * side, orb: b.orb2 != null ? {timer: b.orb2} : undefined, seed: seed + 1, ...extra,
+    look: mate, at, y, ...A1, orb: orbOf(b.orb2) != null ? {timer: orbOf(b.orb2)} : undefined, seed: seed + 1, ...extra, ...withTilt(A1, extra),
   });
 
   /* ------------------------------------------------------------------ bus: two seats, window mullions */
   if (b.env === 'bus') {
-    const a: CamKey = {pos: [0, 1.3, 0], look: [0.85, 1.4, 0.65], fov: b.framing === 'close' ? 40 : 52};
+    // v4: the v3 'close' camera sat 1 m from two seated heads (two giant overlapping faces) -> pull back, keep the lens tight
+    const a: CamKey = b.framing === 'close' && b.cast.length > 1
+      ? {pos: [-0.6, 1.25, -0.9], look: [0.8, 1.2, 0.62], fov: 50}
+      : {pos: [0, 1.3, 0], look: [0.85, 1.4, 0.65], fov: b.framing === 'close' ? 40 : 52};
     return {
       ...base, ...whip,
       cam: {a, b: pushed(a, push * 0.5), handheld: 0.5, dof: b.framing === 'close' ? 30 : 22, focus: [{t: 0, p: [0.85, 1.45, 0.65]}]},
@@ -166,7 +180,7 @@ export function compileBeat(b: Beat, i: number): ShotSpec {
         ...base, ...whip,
         cam: {a, b: {...pushed(a, push), roll: 0.006 * side}, handheld: 0.5, dof: 44, focus: [{t: 0, p: [-0.55 * side, 1.5, -0.5]}]},
         actors: [
-          subjActor([-0.55 * side, -0.5], {y: undefined, arms: b.cast.length > 1 ? 'hold' : 'rest'}),
+          subjActor([-0.55 * side, -0.5], {y: undefined}),
           ...(b.cast.length > 1 ? [mateActor([0.7 * side, -2.1], {y: undefined})] : []),
           ...crowd(seed, 10, [-4, -2.9, 2.9, 4], [-4, -9], {y: -0.42}),
         ],
