@@ -6,6 +6,7 @@ on:
       render: {description: 'Render the full video (true/false)', default: 'false'}
       scale: {description: 'Render scale (1 = 1920x1080)', default: '1'}
       chunks: {description: 'Parallel chunks (<= 20 on free plans)', default: '20'}
+      frames: {description: 'FAST QA: only these frame numbers (space separated) - skips contact sheet', default: ''}
 env:
   COMP: Episode-it-nico7
   APT_LIBS: libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg
@@ -30,13 +31,13 @@ jobs:
         run: node scripts/storyboard-lint.mjs episodes/it-nico7.json | tee out-lint.txt
       - name: Stills of every 4th beat + every phone insert / video frame (scale 0.6)
         run: |
-          FR=$(node scripts/pick-frames.mjs episodes/it-nico7.json 4)
+          FR="${{ github.event.inputs.frames }}"; [ -n "$FR" ] || FR=$(node scripts/pick-frames.mjs episodes/it-nico7.json 4)
           echo "frames: $FR"
           time node scripts/stills.mjs $FR --comp=$COMP --scale=0.6
       - name: Palette gate (channel italiano; can fail)
         run: node scripts/palette.mjs out/stills/${COMP}*.png --channel=italiano | tee out-palette.txt
       - name: Contact-sheet stills (EVERY beat, scale 0.3)
-        if: always()
+        if: always() && github.event.inputs.frames == ''
         continue-on-error: true
         run: |
           mv out/stills out/stills_sel || true

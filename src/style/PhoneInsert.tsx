@@ -9,7 +9,7 @@ import type {PhoneInsertSpec} from '../episode/types';
  * and a generic social UI (no real brand, no real logo). All text is real CSS text (crisp at 1080p). Light stays LOCAL: a soft cool/warm pool
  * around the handset, the rest of the frame is dark bokeh — the phone never floods the room.
  */
-const BG: Record<string, [string, string]> = {cool: ['#7a86ac', '#343a5c'], warm: ['#9a7a88', '#3c2c3c'], alert: ['#a86a7c', '#40222e']};
+const BG: Record<string, [string, string]> = {cool: ['#8a92ac', '#42465e'], warm: ['#9a7f8a', '#44343f'], alert: ['#a8707e', '#43282f']};
 const ACC: Record<string, string> = {cool: '#7fd0ff', warm: '#ffc27a', alert: '#ff7a8e'};
 const SANS = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 
