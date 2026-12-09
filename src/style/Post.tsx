@@ -16,8 +16,10 @@ export interface Grade {
   vignette: number;
   bloom: number;
   grain: number;
+  /** 1 = untouched, <1 desaturates (reference mean S≈0.21 – see docs/ANALYSIS.md) */
+  saturation: number;
 }
-export const DEFAULT_GRADE: Grade = {tint: [0.93, 0.95, 1.06], lift: [0.012, 0.012, 0.03], contrast: 1.08, exposure: 1.0, vignette: 0.55, bloom: 0.55, grain: 0.07};
+export const DEFAULT_GRADE: Grade = {tint: [0.93, 0.95, 1.06], lift: [0.012, 0.012, 0.03], contrast: 1.08, exposure: 1.0, vignette: 0.55, bloom: 0.55, grain: 0.07, saturation: 1};
 
 const VERT = /* glsl */ `
 varying vec2 vUv;
@@ -30,7 +32,7 @@ uniform sampler2D tColor; uniform sampler2D tDepth;
 uniform vec2 uRes; uniform float uNear; uniform float uFar; uniform float uFocus; uniform float uAperture;
 uniform float uWhip; uniform float uFrame; uniform float uBar; uniform float uVig; uniform float uContrast;
 uniform float uExposure; uniform float uBloom; uniform float uGrain; uniform float uFade;
-uniform vec3 uTint; uniform vec3 uLift;
+uniform vec3 uTint; uniform vec3 uLift; uniform float uSat;
 varying vec2 vUv;
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
@@ -99,6 +101,8 @@ void main(){
   col = pow(max(col, 0.0), vec3(1.0 / 2.2));
   col = (col - 0.5) * uContrast + 0.5;
   col = col * uTint + uLift;
+  float lum = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(vec3(lum), col, uSat);
 
   // chromatic fringe at edges
   float dd = distance(vUv, vec2(0.5));
@@ -139,9 +143,9 @@ export const Post: React.FC<PostProps> = ({focus, aperture, whip, frame, fade, b
       uniforms: {
         tColor: {value: rt.texture}, tDepth: {value: depthTexture},
         uRes: {value: new THREE.Vector2(w, h)}, uNear: {value: 0.1}, uFar: {value: 80},
-        uFocus: {value: 5}, uAperture: {value: 0}, uWhip: {value: 0}, uFrame: {value: 0}, uBar: {value: 0.065},
+        uFocus: {value: 5}, uAperture: {value: 0}, uWhip: {value: 0}, uFrame: {value: 0}, uBar: {value: 0.063},
         uVig: {value: 0.5}, uContrast: {value: 1}, uExposure: {value: 1}, uBloom: {value: 0.5}, uGrain: {value: 0.06}, uFade: {value: 0},
-        uTint: {value: new THREE.Vector3(1, 1, 1)}, uLift: {value: new THREE.Vector3(0, 0, 0)},
+        uSat: {value: 1}, uTint: {value: new THREE.Vector3(1, 1, 1)}, uLift: {value: new THREE.Vector3(0, 0, 0)},
       },
     });
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
@@ -157,7 +161,7 @@ export const Post: React.FC<PostProps> = ({focus, aperture, whip, frame, fade, b
   const u = rig.mat.uniforms;
   u.uFocus.value = focus; u.uAperture.value = aperture; u.uWhip.value = whip; u.uFrame.value = frame; u.uBar.value = bar; u.uFade.value = fade;
   u.uVig.value = grade.vignette; u.uContrast.value = grade.contrast; u.uExposure.value = grade.exposure; u.uBloom.value = grade.bloom; u.uGrain.value = grade.grain;
-  u.uTint.value.set(...grade.tint); u.uLift.value.set(...grade.lift);
+  u.uSat.value = grade.saturation; u.uTint.value.set(...grade.tint); u.uLift.value.set(...grade.lift);
 
   useFrame(({scene}) => {
     const cam = camera as THREE.PerspectiveCamera;

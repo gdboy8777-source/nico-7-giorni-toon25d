@@ -1,5 +1,7 @@
 # Audit & post-mortem — why the two agent repos never matched the reference video
 
+> **Superseded in part by [AUDIT_V2.md](AUDIT_V2.md)** — this v1 audit sampled only 27 frames; its shot-length ("4–6 s") and grade claims were wrong. Kept for history.
+
 Reference: *"What If You Could See How Long Someone Has a Crush on You"* (1920×1080, 30 fps, 13:44, VP9+Opus).
 Repos audited: `crush-timer-remotion` (agent 1) and `crush-timer-remotion-animation` (agent 2).
 

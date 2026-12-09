@@ -25,16 +25,19 @@ function crowd(seed: number, n: number, xs: number[], zr: [number, number], opts
   }));
 }
 
-/* 1 ─ cafeteria wide, slow dolly-in, focus on the middle of the line-up */
+/* 1 ─ cafeteria cold-open, v2: SEATED cast on the stools (tables + torsos like the reference, not a standing line-up),
+       asymmetric framing, low camera at eye-level, very slow push-in, shallow DOF. Measured against ref frames @0:02/0:12. */
 const s1: ShotSpec = {
   env: 'cafeteria', dur: 4.5, whipOut: 8,
-  cam: {a: {pos: [0.2, 1.3, 6.4], look: [0, 1.4, -3], fov: 32}, b: {pos: [0.1, 1.28, 3.4], look: [0, 1.4, -3], fov: 32}, handheld: 0.4, dof: 16, focus: [{t: 0, p: [0, 1.4, -3]}]},
+  cam: {a: {pos: [0.35, 1.12, 3.2], look: [-0.1, 1.15, -3], fov: 31}, b: {pos: [0.2, 1.12, 2.5], look: [-0.1, 1.15, -3], fov: 31}, handheld: 0.35, dof: 26, focus: [{t: 0, p: [0.5, 1.1, -0.4]}, {t: 3.2, p: [0.5, 1.1, -0.4]}, {t: 4.2, p: [-0.5, 1.1, -3.6]}]},
   actors: [
-    ...ROW.slice(0, 5).map((look, i): ActorSpec => ({
-      look, at: [-1.9 + i * 0.95, -3], legs: true, face: K([[0, 'neutral'], [2.4 + i * 0.2, i % 2 ? 'smirk' : 'smile']]),
-      orb: i === 1 ? {timer: 239} : i === 3 ? {timer: 9} : undefined, lookX: (i - 2) * -0.12,
-    })),
-    ...crowd(4, 14, [-5.9, -2.9, 0, 2.9, 5.9], [-5.5, -10.5], {legs: false}),
+    {look: 'bunGirl', at: [0.5, -0.4], y: -0.4, face: K([[0, 'neutral'], [1.6, 'smile']]), lookX: -0.45, orb: {timer: 239}},
+    {look: 'curlKid', at: [-0.55, -1.8], y: -0.4, face: K([[0, 'neutral'], [2.4, 'smirk']]), lookX: 0.4},
+    {look: 'spikyBoy', at: [-2.4, -1.8], y: -0.4, face: 'neutral', lookX: 0.5, orb: {timer: 9}},
+    {look: 'hijabGirl', at: [2.4, -2.8], y: -0.4, face: 'smile', lookX: -0.4},
+    {look: 'longGirl', at: [-0.5, -3.6], y: -0.4, face: 'bored', lookX: 0.2},
+    {look: 'glassesKid', at: [0.5, -5.0], y: -0.4, face: 'neutral', lookX: -0.2},
+    ...crowd(4, 12, [-5.35, -3.45, 3.45, 5.35, -2.4, 2.4], [-5.5, -10.5], {y: -0.4}),
   ],
   overlay: <SourceTag text="University of Kansas, 2016" />,
 };

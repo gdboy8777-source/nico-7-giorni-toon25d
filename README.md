@@ -6,6 +6,10 @@ The original is **2-D hand-inked sprites standing inside real 3-D sets, filmed w
 
 ![preview](docs/preview/contact.jpg)
 
+> **v2 (full-film audit).** The first audit sampled the film every 30 s; v2 scanned all 13:44 (313 cuts, colour/letterbox/audio stats), proved the v1 kit was ~45 % too bright, too thin-lined and too symmetric, and fixed the grade, ink weight and shot 1 accordingly. See **[docs/AUDIT_V2.md](docs/AUDIT_V2.md)** · **[docs/ANALYSIS.md](docs/ANALYSIS.md)** · updated **[SKILL.md](SKILL.md)**.
+>
+> ![v2](docs/preview/v2_grid.jpg)
+
 ## What you get
 | | |
 |---|---|
@@ -20,6 +24,8 @@ The original is **2-D hand-inked sprites standing inside real 3-D sets, filmed w
 ```bash
 npm install
 npm run dev                                   # Remotion Studio
+bash scripts/analyze-video.sh ref.mp4 analysis # whole-film evidence report (cuts, colour, audio, sheets)
+node scripts/palette.mjs out/stills/*.png      # measure stills vs reference targets
 node scripts/stills.mjs 70 175 380 --scale=0.5 # QA stills -> out/stills
 npx remotion render Showcase out/showcase.mp4 --gl=angle     # full 30 s demo (GPU) – use --gl=swangle on CPU-only boxes
 # minimal Linux without root:  source scripts/setup-linux-libs.sh

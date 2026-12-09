@@ -5,3 +5,5 @@ ref
 public/audio/*
 !public/audio/.gitkeep
 .DS_Store
+analysis
+*.mp4

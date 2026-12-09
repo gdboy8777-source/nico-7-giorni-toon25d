@@ -191,19 +191,19 @@ export interface EnvDef {
 export const ENVS = {
   cafeteria: {
     C: Cafeteria, bg: '#40436a', fog: ['#4a4e78', 14, 46],
-    grade: {tint: [0.9, 0.93, 1.08] as [number, number, number], vignette: 0.62, exposure: 0.66, contrast: 1.12},
+    grade: {tint: [0.99, 0.96, 1.02] as [number, number, number], vignette: 0.66, exposure: 0.46, contrast: 1.14, saturation: 0.95},
     light: {rim: 0.55, shade: '#14143a', shadeAmt: 0.22, lightDir: -1},
     tint: '#ffffff',
   },
   hallway: {
     C: Hallway, bg: '#3a3d62', fog: ['#454873', 8, 30],
-    grade: {tint: [0.96, 0.92, 1.08] as [number, number, number], vignette: 0.64, exposure: 0.72, contrast: 1.1},
+    grade: {tint: [1.0, 0.96, 1.03] as [number, number, number], vignette: 0.66, exposure: 0.52, contrast: 1.12, saturation: 0.95},
     light: {rim: 0.6, shade: '#1a1a42', shadeAmt: 0.3, lightDir: 1},
     tint: '#f2eeff',
   },
   bus: {
     C: Bus, bg: '#262a52', fog: ['#2c315c', 6, 24],
-    grade: {tint: [0.84, 0.9, 1.1] as [number, number, number], vignette: 0.7, bloom: 0.7, exposure: 0.85},
+    grade: {tint: [0.84, 0.9, 1.1] as [number, number, number], vignette: 0.7, bloom: 0.7, exposure: 0.78, saturation: 1.0},
     light: {rim: 0.5, shade: '#0c1038', shadeAmt: 0.4, lightDir: -1},
     tint: '#d9dcff',
   },

@@ -10,6 +10,8 @@ import {n2, clamp, lerp} from './util';
 export const CW = 640;
 export const CH = 960;
 export const INK = '#1c1727';
+/** Global ink-weight multiplier. Reference outlines measure ≈3.5 % of head width (agent v1 was ≈2.5 %). */
+export const INK_K = 1.35;
 export const HX = 320;
 export const HY = 250;
 export const HR = 150;
@@ -111,7 +113,7 @@ function shape(ctx: CanvasRenderingContext2D, pts: P[], fill: string | CanvasGra
   ctx.fillStyle = fill;
   ctx.fill();
   if (lw > 0) {
-    ctx.lineWidth = lw;
+    ctx.lineWidth = lw * INK_K;
     ctx.strokeStyle = INK;
     ctx.lineJoin = 'round';
     ctx.stroke();
@@ -132,7 +134,7 @@ function limb(ctx: CanvasRenderingContext2D, pts: P[], width: number, fill: stri
   ctx.lineJoin = 'round';
   path();
   ctx.strokeStyle = INK;
-  ctx.lineWidth = width + 14;
+  ctx.lineWidth = width + 14 * INK_K;
   ctx.stroke();
   path();
   ctx.strokeStyle = fill;
@@ -331,7 +333,7 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       fringe();
       ctx.closePath();
       ctx.fillStyle = hc; ctx.fill();
-      ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.lineWidth = 9 * INK_K; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
     };
     const sx = HX + (HR + 2) * Math.cos(Math.PI * 2 - 0.1);
     const sy = HY + (HR + 2) * Math.sin(Math.PI * 2 - 0.1);
@@ -371,7 +373,7 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         }
         ctx.lineTo(HX + HR - 20, HY - 50); ctx.quadraticCurveTo(HX, HY - 100, HX - HR + 20, HY - 50);
         ctx.closePath(); ctx.fillStyle = hc; ctx.fill();
-        ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+        ctx.lineWidth = 9 * INK_K; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
         break;
       }
       case 'hijab':
@@ -379,7 +381,7 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         ctx.ellipse(HX, HY + 4, HR + 24, HR + 28, 0, 0, Math.PI * 2);
         ctx.ellipse(HX, HY + 20, HR - 34, HR - 40, 0, 0, Math.PI * 2, true);
         ctx.fillStyle = hc; ctx.fill('evenodd');
-        ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.stroke();
+        ctx.lineWidth = 9 * INK_K; ctx.strokeStyle = INK; ctx.stroke();
         break;
       default: break;
     }
