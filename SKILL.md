@@ -3,9 +3,9 @@ name: toon25d-video-reverse-engineering
 description: Reverse-engineer a reference animated video into a Remotion project that mixes 2D inked characters with real 3D (three.js) sets, camera and lens, then author many new videos in that style. Use when asked to "recreate / make more videos in the style of <video>". Evidence-first, measured, whole-film.
 ---
 
-# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v11)
+# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v12)
 
-Read first: `docs/AUDIT_V11.md` (egg heads · tapered neck + collar · hair strands + shine · sneakers · tapered brows · fuller beards · set `terrazza` · 7 cast · fog-proof skylines · crowd stagger), `docs/AUDIT_V10.md` (REAL hands with fingers · alive idle faces instead of bored 'neutral' · speaker feels from frame 0 · tear ribbons · time of day · directional contact shadow · 12 more cast with skin tones), `docs/AUDIT_V9.md` (NO white border on characters · every shot ≤ 5 s via auto-split · 16 camera moves · SFX ≤ 10 % of narration · 51 faces · inked 3-D world), `docs/AUDIT_V8.md` (crisp ink: auto-focus + DOF dead zone + adaptive sprite res + crisp sticker halo; 38 faces + comic FX; body acting; 14 props; canale/gelateria/pizzeria; 18 cast), `docs/AUDIT_V7.md` (20 faces, body yaw, living groups, 3 new sets, 10 new cast), `docs/AUDIT_V6.md` (animator pass: acting curves, OTS geometry, blocking, camera variants, vicolo set), `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
+Read first: `docs/AUDIT_V12.md` (star-eye white-fill bug · petals on the face · sly/smug twins · mouth parallax · FaceLab sheet · 8 new faces · 9 cast · set `lungomare`), `docs/AUDIT_V11.md` (egg heads · tapered neck + collar · hair strands + shine · sneakers · tapered brows · fuller beards · set `terrazza` · 7 cast · fog-proof skylines · crowd stagger), `docs/AUDIT_V10.md` (REAL hands with fingers · alive idle faces instead of bored 'neutral' · speaker feels from frame 0 · tear ribbons · time of day · directional contact shadow · 12 more cast with skin tones), `docs/AUDIT_V9.md` (NO white border on characters · every shot ≤ 5 s via auto-split · 16 camera moves · SFX ≤ 10 % of narration · 51 faces · inked 3-D world), `docs/AUDIT_V8.md` (crisp ink: auto-focus + DOF dead zone + adaptive sprite res + crisp sticker halo; 38 faces + comic FX; body acting; 14 props; canale/gelateria/pizzeria; 18 cast), `docs/AUDIT_V7.md` (20 faces, body yaw, living groups, 3 new sets, 10 new cast), `docs/AUDIT_V6.md` (animator pass: acting curves, OTS geometry, blocking, camera variants, vicolo set), `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
 
 ## 0. Iron rules (each one exists because an earlier run broke it)
 1. **Watch the WHOLE film before concluding anything.** Run `scripts/analyze-video.sh`, then open *every* contact sheet. Sampling every 30 s is not watching. (F1)
@@ -65,6 +65,15 @@ Read first: `docs/AUDIT_V11.md` (egg heads · tapered neck + collar · hair stra
 50. **Wide shots: ≤ 5 extras, staggered z over ≥ 4 m, never 12 people in a row.** Count hats — three chef hats is a clone army. (v11 F8)
 51. **Run the palette gate after EVERY new set** — a new golden-hour set failed V 0.541 > 0.53 on first render. (v11 F10)
 52. **Tell the user what you did NOT verify** (v11 honesty note: only 4 reference frames compared).
+
+53. **Look at EVERY face on one sheet before you add a face.** `npm run facelab` renders all expressions in big cells; v11 shipped a right eye filled white for 4 versions because nobody looked at the whole vocabulary at once. (v12 F1, F6)
+54. **Canvas state leaks between iterations.** Any `[-1,1].forEach(side …)` that sets `fillStyle/strokeStyle/lineWidth` must reset them first; the second eye inherits the first eye's state. (v12 F1)
+55. **FX must not touch the face.** Anything that falls/flies (petals, notes, stars) is placed OUTSIDE the head radius; pink dots on skin read as pimples. (v12 F2)
+56. **Two faces that differ only by lid height are one face.** Give each its own eyes OR brows OR mouth OR FX (sly = sideways glance, smug = glint). (v12 F3)
+57. **A turned head turns EVERYTHING**: eyes, brows, mouth, moustache, nose. (v12 F4)
+58. **Every new set needs an `AMBIENCE` key** — a missing key silently plays the indoor room tone on a rooftop. grep `AMBIENCE` when adding an env. (v12 F5)
+59. **Before naming a new look, `grep` the key.** Duplicate object keys overwrite silently in JS; `tsc` catches them (TS1117) — run it before rendering. (v12 F9)
+60. **A new set's first render decides its camera**: boats/lighthouse hidden behind a wall = camera too low. Render the wide, then move cameras, not props. (v12 F8)
 
 ## 1. Collect evidence (≈ 45 min)
 ```bash

@@ -25,7 +25,9 @@ export type Face = 'neutral' | 'smirk' | 'sly' | 'smile' | 'laugh' | 'surprise' 
   /** v9 expressions (anime/manga): 13 more, each with its own eyes / mouth / comic mark */
   | 'cheeky' | 'kiss' | 'awkward' | 'stunned' | 'rage' | 'sob' | 'puppy' | 'evil' | 'suspicious' | 'giggle' | 'dreamy' | 'yum' | 'whistle'
   /** v10 "alive idle" faces: v9 idled on 'neutral' (lid .8 + flat mouth + lid line touching the bead) = every listener looked bored/dead */
-  | 'attentive' | 'curious' | 'amused';
+  | 'attentive' | 'curious' | 'amused'
+  /** v12 faces: eye-roll, panic, star-struck, cringe, mischief, freezing, heroic, blissful (each its own eyes/brows/mouth/FX + body motion + cue) */
+  | 'eyeroll' | 'panic' | 'starstruck' | 'cringe' | 'mischief' | 'freezing' | 'heroic' | 'blissful';
 export type Arms = 'rest' | 'wave' | 'cross' | 'hold' | 'point' | 'hip' | 'up'
   /** v5 Italian gesture vocabulary: mano a borsa (pinched hand raised), open-palms shrug, hand on heart */
   | 'purse' | 'shrug' | 'heart'
@@ -149,6 +151,16 @@ export const LOOKS: Record<string, Look> = {
   itScooterGirl: {hair: 'none', hairColor: '#2a1a1e', top: 'jacket', topColor: '#2a6a8a', inner: '#f2efe8', pants: '#2a2f45', female: true, blush: true, hat: 'helmet', hatColor: '#f3d27a', skin: '#e8dbd0'},
   itNerdBimbo: {hair: 'curl', hairColor: '#17141f', top: 'sweater', topColor: '#3fa66a', pants: '#3d5e93', glasses: true, size: 0.74, freckles: true, prop: 'gelato', skin: '#dacbbd'},
   itNonnoPiccione: {hair: 'none', hairColor: '#cfcbd9', top: 'vest', topColor: '#5a6a4a', inner: '#efe6d2', pants: '#3a3340', hat: 'beret', hatColor: '#6a5a4a', mustache: '#cfcbd9', prop: 'newspaper', skin: '#e9dccf'},
+  /** v12 cast (Lungomare + more street life) */
+  itPescatoreVecchio: {hair: 'none', hairColor: '#4a3022', top: 'sweater', topColor: '#2f4a7a', pants: '#3a3a52', hat: 'beanie', hatColor: '#b8484a', beard: '#cfcad8', skin: '#e3d0bc', stripes: '#f2eee6'},
+  itFarista: {hair: 'none', hairColor: '#4a3022', top: 'jacket', topColor: '#e0b43c', inner: '#2f4a7a', pants: '#2a2f45', hat: 'beanie', hatColor: '#2f4a7a', beard: '#d8d4e0', mustache: '#d8d4e0', skin: '#e6d4c2'},
+  itPittrice: {hair: 'bun', hairColor: '#8a3a2a', top: 'shirt', topColor: '#f2eee6', pants: '#34405e', female: true, blush: true, freckles: true, hat: 'beret', hatColor: '#2a2f55', apron: '#8fa0c8', pencil: true},
+  itViolinista: {hair: 'swoop', hairColor: '#1a1620', top: 'vest', topColor: '#2a2630', inner: '#f2efe8', pants: '#1f1c28', bowtie: '#b8484a', skin: '#e4d3c4'},
+  itNuotatrice: {hair: 'bob', hairColor: '#3a2318', top: 'hoodie', topColor: '#2fa6c8', pants: '#34405e', female: true, blush: true, scarf: '#f2cf43', skin: '#e8d6c6'},
+  itVigileUrbano: {hair: 'none', hairColor: '#3a2318', top: 'jacket', topColor: '#2f4a7a', inner: '#f2eee6', pants: '#232a45', hat: 'cop', hatColor: '#f2eee6', mustache: '#3a2318'},
+  itAdolescente: {hair: 'spiky', hairColor: '#d4562e', top: 'hoodie', topColor: '#7a62c8', pants: '#2a2f45', backpack: true, freckles: true, skin: '#dccdbf'},
+  itFotografa: {hair: 'long', hairColor: '#2a1a1e', top: 'jacket', topColor: '#4a6a5a', inner: '#efe6d2', pants: '#34405e', female: true, blush: true, glasses: true, prop: 'camera'},
+  itSindaco: {hair: 'none', hairColor: '#cfc3b0', top: 'vest', topColor: '#7b3f55', inner: '#f2efe8', pants: '#2f2a3d', hat: 'tophat', hatColor: '#2a2630', mustache: '#cfc3b0', bowtie: '#2f8a4a', scarf: '#2f8a4a', skin: '#ecdfd2', size: 1.04},
   bnApu: {hair: 'bun', hairColor: '#241d2e', top: 'jacket', topColor: '#a03e66', inner: '#e8e0d8', pants: '#2d3b55', female: true, blush: true},
 };
 
@@ -413,7 +425,7 @@ interface Ex {
   lid: number; browY: number; tilt: number; browR?: number;
   mouth: 'flat' | 'smile' | 'smirk' | 'frown' | 'o' | 'laugh' | 'wavy' | 'grimace' | 'wail' | 'shout' | 'pout' | 'grin' | 'drool' | 'yawn' | 'clench' | 'lopsided' | 'tongue' | 'kiss' | 'cat';
   /** v8 eye style (default = black bead) */
-  eyes?: 'heart' | 'spiral' | 'tiny' | 'dot' | 'star' | 'side' | 'fire' | 'blank' | 'puppy' | 'slit';
+  eyes?: 'heart' | 'spiral' | 'tiny' | 'dot' | 'star' | 'side' | 'fire' | 'blank' | 'puppy' | 'slit' | 'roll';
   /** v8 comic effects drawn around the head */
   fx?: Array<'hearts' | 'sparkles' | 'question' | 'shock' | 'gloom' | 'stars' | 'bags' | 'exhale' | 'glint' | 'zzz' | 'notes' | 'exclaim' | 'steam' | 'petals' | 'sweatdrop'>;
   closed?: 'up' | 'down';
@@ -431,7 +443,7 @@ const FACES: Record<Face, Ex> = {
   curious: {lid: 1.05, browY: -8, tilt: 0, browR: -14, mouth: 'smirk'},
   amused: {lid: 0.92, browY: -6, tilt: -0.1, mouth: 'smile', flush: 0.15},
   smirk: {lid: 0.72, browY: 0, tilt: 0.05, browR: -9, mouth: 'smirk'},
-  sly: {lid: 0.58, browY: 2, tilt: 0.28, mouth: 'smirk'},
+  sly: {lid: 0.58, browY: 2, tilt: 0.28, mouth: 'smirk', eyes: 'side'}, // v12: sideways glance, no longer a twin of smirk/smug
   smile: {lid: 0.88, browY: -4, tilt: -0.05, mouth: 'smile'},
   laugh: {lid: 0, browY: -6, tilt: -0.1, mouth: 'laugh', closed: 'up'},
   surprise: {lid: 1.15, browY: -20, tilt: -0.08, mouth: 'o'},
@@ -448,7 +460,7 @@ const FACES: Record<Face, Ex> = {
   disgust: {lid: 0.46, browY: 4, tilt: 0.3, browR: -6, mouth: 'grimace'},
   shout: {lid: 0.7, browY: -6, tilt: 0.32, mouth: 'shout'},
   pout: {lid: 0.66, browY: 1, tilt: 0.22, mouth: 'pout', flush: 0.45},
-  smug: {lid: 0.5, browY: -3, tilt: 0.12, browR: -8, mouth: 'smirk'},
+  smug: {lid: 0.5, browY: -3, tilt: 0.12, browR: -8, mouth: 'smirk', fx: ['glint']}, // v12: was a twin of 'smirk'
   love: {lid: 1, browY: -8, tilt: -0.15, mouth: 'smile', eyes: 'heart', flush: 0.9, fx: ['hearts']},
   dizzy: {lid: 1, browY: 2, tilt: -0.3, mouth: 'wavy', eyes: 'spiral', fx: ['stars']},
   terrified: {lid: 1.2, browY: -20, tilt: -0.6, mouth: 'wail', eyes: 'tiny', sweat: true, fx: ['shock', 'gloom']},
@@ -480,6 +492,15 @@ const FACES: Record<Face, Ex> = {
   giggle: {lid: 0, browY: -6, tilt: -0.12, mouth: 'cat', closed: 'up', flush: 0.8, fx: ['sparkles']},
   dreamy: {lid: 0.6, browY: -6, tilt: -0.2, mouth: 'smile', eyes: 'star', flush: 0.55, fx: ['petals']},
   yum: {lid: 0, browY: -4, tilt: -0.2, mouth: 'cat', closed: 'up', flush: 0.5, fx: ['sparkles']},
+  /** v12 */
+  eyeroll: {lid: 0.62, browY: -3, tilt: 0.05, browR: -12, mouth: 'flat', eyes: 'roll'},
+  panic: {lid: 1.25, browY: -22, tilt: -0.65, mouth: 'shout', eyes: 'tiny', sweat: true, fx: ['shock']},
+  starstruck: {lid: 1.2, browY: -18, tilt: -0.1, mouth: 'o', eyes: 'star', flush: 0.6, fx: ['sparkles']},
+  cringe: {lid: 0.55, browY: -6, tilt: -0.45, browR: 6, mouth: 'clench', sweat: true, flush: 0.3},
+  mischief: {lid: 0.66, browY: -10, tilt: 0.4, browR: -18, mouth: 'cat', flush: 0.2, fx: ['glint']},
+  freezing: {lid: 0.75, browY: -2, tilt: -0.3, mouth: 'clench', flush: 0.35, fx: ['exhale']},
+  heroic: {lid: 0.78, browY: -8, tilt: 0.3, mouth: 'smirk', flush: 0.1, fx: ['glint', 'sparkles']},
+  blissful: {lid: 0, browY: -6, tilt: -0.25, mouth: 'smile', closed: 'up', flush: 0.9, fx: ['hearts']},
   whistle: {lid: 0.7, browY: -3, tilt: -0.05, mouth: 'kiss', eyes: 'side', fx: ['notes']},
 };
 // sleeping / singing get their own comic marks
@@ -1026,10 +1047,18 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         else if (ex.eyes === 'spiral') { ctx.lineWidth = 5; ctx.beginPath(); const rot = frame * 0.45 * side; for (let i = 0; i <= 44; i++) { const a = i * 0.46 + rot, r = i * 0.64; const px = ex0 + Math.cos(a) * r, py = cy + Math.sin(a) * r; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); } ctx.stroke(); }
         else if (ex.eyes === 'tiny') { const jx = Math.sin(frame * 1.7 + side) * 1.5; ctx.fillStyle = '#fbfaff'; ctx.beginPath(); ctx.ellipse(ex0, cy, 23, 25, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(ex0 + jx, cy, 4.8, 0, Math.PI * 2); ctx.fill(); }
         else if (ex.eyes === 'dot') { ctx.beginPath(); ctx.arc(ex0, cy + 2, 5.6, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 24, cy - 10); ctx.lineTo(x + 24, cy - 10); ctx.stroke(); }
-        else if (ex.eyes === 'star') { ctx.beginPath(); ctx.ellipse(ex0, cy, 13, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; starPath(ctx, ex0 + 3, cy - 5, 9 + Math.sin(frame * 0.4 + side) * 2, 4); ctx.fill(); ctx.beginPath(); ctx.arc(ex0 - 5, cy + 7, 3, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(x - 24, cy - 17); ctx.quadraticCurveTo(x, cy - 28, x + 24, cy - 17); ctx.stroke(); }
+        else if (ex.eyes === 'star') { ctx.fillStyle = INK; // v12 FIX: v11 left fillStyle='#fff' from the left eye's star, so the RIGHT eye's bead was filled WHITE (hungry/excited/dreamy)
+          // v12: bigger bead + violet iris ring + crisp sparkle (v11: 13x17 bead with an 11 px white star = a white blob that read as a hole in the face)
+          ctx.beginPath(); ctx.ellipse(ex0, cy, 19, 23, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#7a62c8'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.ellipse(ex0, cy + 1, 14.5, 18.5, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#fff'; starPath(ctx, ex0 + 4, cy - 6, 10 + Math.sin(frame * 0.4 + side) * 1.6, 4); ctx.fill(); ctx.beginPath(); ctx.arc(ex0 - 7, cy + 9, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(ex0 + 8, cy + 11, 1.8, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(x - 26, cy - 22); ctx.quadraticCurveTo(x, cy - 34, x + 26, cy - 22); ctx.stroke(); }
         else if (ex.eyes === 'side') { ctx.beginPath(); ctx.ellipse(x + 15, cy + 2, 9, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 24, cy - 7); ctx.lineTo(x + 26, cy - 7); ctx.stroke(); }
         else if (ex.eyes === 'blank') { ctx.fillStyle = '#fbfaff'; ctx.beginPath(); ctx.ellipse(ex0, cy, 24, 27, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = INK; }
         else if (ex.eyes === 'puppy') { const sh = Math.sin(frame * 0.18 + side) * 1.5; ctx.beginPath(); ctx.ellipse(ex0, cy + 2, 17, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.beginPath(); ctx.arc(ex0 + 6 + sh, cy - 7, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(ex0 - 6, cy + 9 + sh, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = INK; }
+        else if (ex.eyes === 'roll') { // v12 eye-roll: the pupil circles up and over once (0.9 s), then stays high
+          const ph = clamp((s.since ?? 9) / 0.9), an = Math.PI * 0.62 + ph * Math.PI * 1.38;
+          ctx.fillStyle = '#fbfaff'; ctx.beginPath(); ctx.ellipse(ex0, cy, 19, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 5; ctx.stroke();
+          ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(ex0 + Math.cos(an) * 8, cy + Math.sin(an) * 8, 7.5, 0, Math.PI * 2); ctx.fill();
+          ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 24, cy - 10); ctx.quadraticCurveTo(x, cy - 16, x + 24, cy - 10); ctx.stroke(); }
         else if (ex.eyes === 'slit') { ctx.beginPath(); ctx.ellipse(ex0, cy + 3, 9, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x - side * 26, cy - 16 - 6); ctx.lineTo(x + side * 26, cy - 4); ctx.stroke(); }
         else { ctx.beginPath(); ctx.ellipse(ex0, cy, 10.5, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ff9a2e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(ex0, cy, 17, 21, 0, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = INK; ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(ex0 + 3, cy - 5, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 24, cy - 14); ctx.quadraticCurveTo(x, cy - 20, x + 24, cy - 10 + (side > 0 ? 0 : 0)); ctx.stroke(); }
       } else {
@@ -1074,7 +1103,8 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       ctx.fillStyle = INK; ctx.fill();
       ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.stroke();
     });
-    // mouth
+    // mouth (v12: shifts with the turn like the eyes do, v11 left it glued to the centre line = flat sticker on a 3/4 head)
+    ctx.save(); ctx.translate(lk * 7, 0);
     const my = 72;
     ctx.lineWidth = 7;
     const talkOpen = s.talk ? (s.mouth !== undefined ? 3 + clamp(s.mouth) * 17 : 5 + Math.abs(Math.sin(frame * 0.85)) * 15) : 0;
@@ -1147,6 +1177,7 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       ctx.quadraticCurveTo(30, 66, 52, 58); ctx.quadraticCurveTo(26, 38, 0, 50);
       ctx.closePath(); ctx.fill(); ctx.stroke();
     }
+    ctx.restore();
     if (look.glasses) {
       ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.fillStyle = 'rgba(255,255,255,0.12)';
       [-54, 54].forEach((x) => { ctx.beginPath(); ctx.arc(x, 2, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
@@ -1236,8 +1267,8 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         [-1, 1].forEach((sd2) => { const k = 6 + 7 * Math.max(0, Math.sin(frame * 0.16 + (sd2 > 0 ? 1 : 0))); starPath(ctx, HX + ox + sd2 * 54 - 7, HY + oy - 2, k, 4); ctx.fillStyle = '#fff'; ctx.fill(); });
       } else if (f === 'steam') {
         [-1, 1].forEach((sd2) => { for (let i = 0; i < 3; i++) { const ph = ((frame * 0.7 + i * 14 + (sd2 > 0 ? 7 : 0)) % 42) / 42; ctx.globalAlpha = a * (1 - ph); ctx.fillStyle = '#f4f1fc'; ctx.strokeStyle = 'rgba(40,30,70,0.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(HX + ox + sd2 * (HR + 8 + ph * 26), HY + oy - 20 - ph * 70, 10 + ph * 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } });
-      } else if (f === 'petals') {
-        for (let i = 0; i < 6; i++) { const ph = ((frame * 0.45 + i * 17) % 100) / 100; const x = HX - 120 + i * 48 + Math.sin(ph * 7 + i) * 20, y = HY - HR - 20 + ph * 220; ctx.globalAlpha = a * Math.sin(Math.PI * ph) * 0.95; ctx.save(); ctx.translate(x, y); ctx.rotate(ph * 6 + i); ctx.fillStyle = i % 2 ? '#ffb7cf' : '#ff8fb4'; ctx.beginPath(); ctx.ellipse(0, 0, 11, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore(); }
+      } else if (f === 'petals') { // v12: petals drift down BESIDE the head (v11 scattered them over the face: they read as pimples)
+        for (let i = 0; i < 7; i++) { const sd2 = i % 2 ? 1 : -1, ph = ((frame * 0.45 + i * 15) % 100) / 100; const x = HX + sd2 * (HR + 18 + (i % 3) * 20 + Math.sin(ph * 7 + i) * 12), y = HY - HR * 0.7 + ph * 300; ctx.globalAlpha = a * Math.sin(Math.PI * ph) * 0.95; ctx.save(); ctx.translate(x, y); ctx.rotate(ph * 6 + i); ctx.fillStyle = i % 2 ? '#ffb7cf' : '#ff8fb4'; ctx.beginPath(); ctx.ellipse(0, 0, 15, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore(); }
       } else if (f === 'sweatdrop') {
         ctx.fillStyle = 'rgba(170,220,255,0.95)'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(HX + HR - 4, HY - HR + 30); ctx.quadraticCurveTo(HX + HR + 20, HY - HR + 70, HX + HR - 4, HY - HR + 86); ctx.quadraticCurveTo(HX + HR - 28, HY - HR + 70, HX + HR - 4, HY - HR + 30); ctx.fill(); ctx.stroke();
       } else if (f === 'zzz') {

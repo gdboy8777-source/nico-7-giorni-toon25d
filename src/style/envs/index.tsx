@@ -12,6 +12,7 @@ import {useStage} from '../stageCtx';
 import {Trattoria, Mercato, Stazione, Vespa, Cat, Pigeon, Bicycle} from './italy2';
 import {Canale, Gelateria, Pizzeria} from './italy3';
 import {Terrazza} from './italy4';
+import {Lungomare} from './italy5';
 
 type V = [number, number, number];
 
@@ -530,6 +531,13 @@ export const ENVS = {
     grade: {tint: [1.03, 0.96, 1.0] as [number, number, number], vignette: 0.66, exposure: 0.7, contrast: 1.1, saturation: 0.88, bloom: 0.72},
     light: {rim: 0.62, shade: '#2a1a46', shadeAmt: 0.3, lightDir: -1},
     tint: '#ffe6cf',
+  },
+  /* v12 Italian set: seaside promenade at blue hour (lighthouse beam, boats, moon path) */
+  lungomare: {
+    C: Lungomare, bg: '#2a3070', fog: ['#343c82', 24, 110],
+    grade: {tint: [0.98, 0.97, 1.04] as [number, number, number], vignette: 0.66, exposure: 0.74, contrast: 1.1, saturation: 0.86, bloom: 0.72},
+    light: {rim: 0.6, shade: '#141a46', shadeAmt: 0.3, lightDir: -1},
+    tint: '#eaf0ff',
   },
   stazione: {
     C: Stazione, bg: '#4a4478', fog: ['#524a82', 9, 40],

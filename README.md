@@ -6,6 +6,11 @@ The original is **2-D hand-inked sprites standing inside real 3-D sets, filmed w
 
 ![preview](docs/preview/contact.jpg)
 
+> **v12 (expression bugs + FaceLab + Lungomare).** Found by reading the render as an animator: the right eye of every *star-eyed* face was filled **white** (state leak), petals drifted over faces like pimples, sly/smug were twins of smirk, the mouth stayed glued to the centre on turned heads, the rooftop played an indoor tone. Fixed + **8 new faces** (eyeroll, panic, starstruck, cringe, mischief, freezing, heroic, blissful), **9 cast**, **set `lungomare`** (lighthouse beam, boats, moon path), **FaceLab** contact sheet. **[docs/AUDIT_V12.md](docs/AUDIT_V12.md)** · demo `Episode-it-v12` (`npm run stills:v12`, `npm run facelab`)
+>
+> ![v12 lungomare](docs/preview/v12_lungomare_wide.jpg)
+> ![v12 facelab](docs/preview/v12_facelab_b.jpg)
+
 > **v8 (crisp ink + acting 10×).** The "ugly blur" had **five** causes (focus target off the hero, Euclidean-vs-depth focus, no DOF dead zone, fixed-res sprite texture, blurred halo + aliased alpha) → hero ink is now razor-crisp with a clean paper-sticker border. **38 faces** with manga/anime FX (hearts, spiral eyes, `?`/`!`, shock/gloom lines, sparkles), whole-body emotion motion (hop + squash/stretch, shiver, sob, jiggle), walking arm swing, **14 hand props**, 3 new sets (**canale, gelateria, pizzeria**), 18 new characters. **[docs/AUDIT_V8.md](docs/AUDIT_V8.md)** · demo `Episode-it-v8` (`npm run stills:v8`)
 >
 > ![v8 cry](docs/preview/v8_cry_crisp.jpg)

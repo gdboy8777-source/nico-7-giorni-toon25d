@@ -301,10 +301,10 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
   }
 
   /* ------------------------------------------------------------------ Italian sets: caffè · piazza · vicolo (v5/v6) + trattoria · mercato · stazione (v7) */
-  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione' || b.env === 'canale' || b.env === 'gelateria' || b.env === 'pizzeria' || b.env === 'terrazza') {
+  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione' || b.env === 'canale' || b.env === 'gelateria' || b.env === 'pizzeria' || b.env === 'terrazza' || b.env === 'lungomare') {
     const cf = b.env === 'caffe', vi = b.env === 'vicolo', tr = b.env === 'trattoria', me = b.env === 'mercato', stz = b.env === 'stazione';
     // v8 sets: each carries its own staging numbers (all positions verified inside the set bounds)
-    const ca = b.env === 'canale', ge = b.env === 'gelateria', pz = b.env === 'pizzeria', te = b.env === 'terrazza';
+    const ca = b.env === 'canale', ge = b.env === 'gelateria', pz = b.env === 'pizzeria', te = b.env === 'terrazza', lm = b.env === 'lungomare';
     const ov = ca ? {
       centers: [[-4.8, -1.0], [4.6, 1.0], [-2.6, 2.6], [2.4, -0.2]] as Array<[number, number]>, wb: [-5, 5] as [number, number], wz: [-0.9, -0.2],
       wide: {pos: [1.0 * side, 2.1, 6.4], look: [0, 1.3, -6], fov: 40} as CamKey, orb: {pos: [0, 1.7, 5.4], look: [0, 1.5, -6], fov: 38} as CamKey,
@@ -318,6 +318,10 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
       // v11 terrazza: table + pergola at z -2.4 .. 0.8, balustrade at z -4.85, camera stays inside z <= 5.6
       centers: [[-3.5, 0.9], [3.4, -0.5], [-1.4, -3.5], [1.9, -3.9]] as Array<[number, number]>, wb: [-3.8, 3.8] as [number, number], wz: [-3.3, -4.1],
       wide: {pos: [0.9 * side, 1.9, 5.4], look: [0, 1.5, -4.5], fov: 42, roll: 0.012 * side} as CamKey, orb: {pos: [0, 1.7, 4.8], look: [0, 1.7, -4.5], fov: 42} as CamKey,
+    } : lm ? {
+      // v12 lungomare: promenade z -2.9 .. 6, sea wall z -3.2; camera stays inside z <= 5.4, walkers stay in front of the wall
+      centers: [[-4.2, 2.2], [3.8, 0.4], [-1.4, -1.9], [1.9, -2.5]] as Array<[number, number]>, wb: [-4, 4] as [number, number], wz: [-1.7, -2.4],
+      wide: {pos: [1.1 * side, 2.7, 5.3], look: [0, 1.0, -7], fov: 44, roll: 0.01 * side} as CamKey, orb: {pos: [0, 1.7, 4.8], look: [0, 1.6, -6], fov: 42} as CamKey,
     } : null;
     const interior = cf || tr || ge || pz;
     // conversation groups, staggered in depth — never one line of identical scale

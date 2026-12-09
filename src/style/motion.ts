@@ -55,6 +55,15 @@ export function emoMotion(face: Face, since: number, t: number, seed: number): E
     case 'dreamy': return {dx: Math.sin(t * 0.9 + ph) * 0.018, dy: Math.sin(t * 1.8 + ph) * 0.008, rz: Math.sin(t * 0.9 + ph) * 0.03, sx: 1, sy: 1};
     case 'yum': { const w = Math.sin(t * 5 + ph); return {dx: w * 0.008, dy: Math.abs(w) * 0.008, rz: w * 0.03, sx: 1, sy: 1}; }
     case 'whistle': return {dx: Math.sin(t * 2.2 + ph) * 0.01, dy: 0, rz: Math.sin(t * 2.2 + ph) * 0.016, sx: 1, sy: 1};
+    // v12
+    case 'eyeroll': return {dx: 0, dy: 0, rz: Math.sin(Math.PI * clamp(u / 0.9)) * -0.035, sx: 1, sy: 1 - 0.008 * clamp(u / 0.5)};
+    case 'panic': { const sh = Math.sin(t * 64 + ph) * 0.012; const h = hop(u, 0.08); return {dx: sh + h.dx, dy: h.dy + Math.abs(Math.sin(t * 9 + ph)) * 0.01, rz: sh * 0.6, sx: h.sx, sy: h.sy}; }
+    case 'starstruck': { const h = hop(u, 0.045); const b = Math.abs(Math.sin(t * 4 + ph)) * 0.012; return {dx: 0, dy: h.dy + b, rz: Math.sin(t * 2 + ph) * 0.012, sx: h.sx, sy: h.sy + b}; }
+    case 'cringe': { const k = clamp(u / 0.3); return {dx: Math.sin(t * 22 + ph) * 0.003, dy: -0.005 * k, rz: 0.03 * k, sx: 1 + 0.015 * k, sy: 1 - 0.035 * k}; }
+    case 'mischief': { const w = Math.sin(t * 3.4 + ph); return {dx: w * 0.008, dy: Math.abs(w) * 0.005, rz: w * 0.022, sx: 1, sy: 1 + 0.01 * clamp(u / 0.4)}; }
+    case 'freezing': { const sh = Math.sin(t * 52 + ph) * 0.011; return {dx: sh, dy: 0, rz: sh * 0.4, sx: 1 + 0.012 * clamp(u / 0.3), sy: 1 - 0.025 * clamp(u / 0.3)}; }
+    case 'heroic': { const k = clamp(u / 0.35); return {dx: 0, dy: 0.008 * k, rz: Math.sin(t * 1.2 + ph) * 0.006, sx: 1 + 0.02 * k, sy: 1 + 0.04 * k}; }
+    case 'blissful': return {dx: Math.sin(t * 0.8 + ph) * 0.014, dy: Math.sin(t * 1.6 + ph) * 0.006, rz: Math.sin(t * 0.8 + ph) * 0.028, sx: 1, sy: 1};
     default: return ID;
   }
 }

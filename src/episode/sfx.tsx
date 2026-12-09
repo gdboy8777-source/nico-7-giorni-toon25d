@@ -21,13 +21,14 @@ export interface AmbBed {from: number; dur: number; file: string}
 
 const AMBIENCE: Record<string, string> = {
   cafeteria: 'room', hallway: 'room', bus: 'hum', stage: 'room', caffe: 'cafe', piazza: 'piazza', vicolo: 'street', trattoria: 'cafe',
-  mercato: 'piazza', canale: 'water', gelateria: 'cafe', pizzeria: 'cafe', stazione: 'hall',
+  mercato: 'piazza', canale: 'water', gelateria: 'cafe', pizzeria: 'cafe', stazione: 'hall', terrazza: 'piazza', lungomare: 'water',
 };
 const STING: Partial<Record<string, SfxName>> = {
   awe: 'ding', excited: 'sparkle', proud: 'sparkle', relieved: 'sparkle', dreamy: 'sparkle', giggle: 'sparkle', yum: 'sparkle',
   surprised: 'boing', gasp: 'boing', cheeky: 'boing', stunned: 'boing', confused: 'boing',
   love: 'heart', kiss: 'kiss', sad: 'sad', cry: 'sad', sob: 'sad', gloom: 'sad', puppy: 'sad',
   angry: 'zap', rage: 'zap', shout: 'zap', terrified: 'tension', nervous: 'tension', dizzy: 'dizzy', scheming: 'evil', evil: 'evil',
+  panic: 'tension', starstruck: 'sparkle', blissful: 'sparkle', heroic: 'ding', mischief: 'evil', cringe: 'boing',
 };
 const LEN: Record<SfxName, number> = {whoosh: 0.55, pop: 0.14, tick: 0.05, paper: 0.28, ding: 1.1, boing: 0.55, heart: 0.7, sad: 0.95, zap: 0.55, tension: 1.3, dizzy: 1.05, evil: 1.0, sparkle: 0.7, step: 0.11, kiss: 0.16};
 
