@@ -14,30 +14,30 @@ import {useStage} from '../stageCtx';
 type V = [number, number, number];
 const FLOOR: V = [-Math.PI / 2, 0, 0];
 
-const Bx: React.FC<{p: V; s: V; c: string; rot?: V; map?: THREE.Texture; unlit?: boolean; mul?: number}> = ({p, s, c, rot, map, unlit, mul = 1}) => (
+export const Bx: React.FC<{p: V; s: V; c: string; rot?: V; map?: THREE.Texture; unlit?: boolean; mul?: number}> = ({p, s, c, rot, map, unlit, mul = 1}) => (
   <mesh position={p} rotation={rot}>
     <boxGeometry args={s} />
     {unlit ? <meshBasicMaterial color={new THREE.Color(c).multiplyScalar(mul)} map={map} toneMapped={false} /> : <meshLambertMaterial color={c} map={map} />}
   </mesh>
 );
-const Pl: React.FC<{p: V; s: [number, number]; c?: string; rot?: V; map?: THREE.Texture; unlit?: boolean; mul?: number}> = ({p, s, c = '#ffffff', rot, map, unlit, mul = 1}) => (
+export const Pl: React.FC<{p: V; s: [number, number]; c?: string; rot?: V; map?: THREE.Texture; unlit?: boolean; mul?: number}> = ({p, s, c = '#ffffff', rot, map, unlit, mul = 1}) => (
   <mesh position={p} rotation={rot}>
     <planeGeometry args={s} />
     {unlit ? <meshBasicMaterial color={new THREE.Color(c).multiplyScalar(mul)} map={map} toneMapped={false} side={THREE.DoubleSide} /> : <meshLambertMaterial color={c} map={map} side={THREE.DoubleSide} />}
   </mesh>
 );
-const Cy: React.FC<{p: V; r: [number, number]; h: number; c: string; rot?: V; seg?: number}> = ({p, r, h, c, rot, seg = 16}) => (
+export const Cy: React.FC<{p: V; r: [number, number]; h: number; c: string; rot?: V; seg?: number}> = ({p, r, h, c, rot, seg = 16}) => (
   <mesh position={p} rotation={rot}><cylinderGeometry args={[r[0], r[1], h, seg]} /><meshLambertMaterial color={c} /></mesh>
 );
-const Sp: React.FC<{p: V; s: V; c: string; unlit?: boolean}> = ({p, s, c, unlit}) => (
+export const Sp: React.FC<{p: V; s: V; c: string; unlit?: boolean}> = ({p, s, c, unlit}) => (
   <mesh position={p} scale={s}><sphereGeometry args={[1, 14, 12]} />{unlit ? <meshBasicMaterial color={c} toneMapped={false} /> : <meshLambertMaterial color={c} />}</mesh>
 );
-const Gl: React.FC<{p: V; s: number; c?: [number, number, number]}> = ({p, s, c = [255, 205, 130]}) => (
+export const Gl: React.FC<{p: V; s: number; c?: [number, number, number]}> = ({p, s, c = [255, 205, 130]}) => (
   <sprite position={p} scale={[s, s, 1]}>
     <spriteMaterial map={radialTex(`it-glow-${c.join('-')}`, [[0, `rgba(${c.join(',')},1)`], [0.28, `rgba(${c.join(',')},0.5)`], [1, `rgba(${c.join(',')},0)`]])} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
   </sprite>
 );
-const Bulb: React.FC<{p: V; s?: number; glow?: number}> = ({p, s = 0.1, glow = 1.4}) => (
+export const Bulb: React.FC<{p: V; s?: number; glow?: number}> = ({p, s = 0.1, glow = 1.4}) => (
   <group position={p}>
     <mesh><sphereGeometry args={[s, 10, 8]} /><meshBasicMaterial color={new THREE.Color('#ffd89a').multiplyScalar(2.3)} toneMapped={false} /></mesh>
     <Gl p={[0, 0, 0]} s={glow} />

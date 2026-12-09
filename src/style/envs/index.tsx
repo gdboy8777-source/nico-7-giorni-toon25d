@@ -10,6 +10,7 @@ import {GlowPlane, Shaft, Dust, Steam} from '../fx';
 import {checkerTex, chalkTex, cobbleTex, facadeTex, lockerTex, radialTex, vGradTex, windowTex} from '../textures';
 import {useStage} from '../stageCtx';
 import {Trattoria, Mercato, Stazione, Vespa, Cat, Pigeon, Bicycle} from './italy2';
+import {Canale, Gelateria, Pizzeria} from './italy3';
 
 type V = [number, number, number];
 
@@ -502,6 +503,25 @@ export const ENVS = {
     grade: {tint: [1.0, 0.96, 1.02] as [number, number, number], vignette: 0.66, exposure: 0.76, contrast: 1.1, saturation: 0.86, bloom: 0.68},
     light: {rim: 0.6, shade: '#14143a', shadeAmt: 0.28, lightDir: -1},
     tint: '#f6f0ff',
+  },
+  /* v8 Italian sets */
+  canale: {
+    C: Canale, bg: '#4a4478', fog: ['#524a82', 10, 40],
+    grade: {tint: [0.98, 0.96, 1.04] as [number, number, number], vignette: 0.68, exposure: 0.8, contrast: 1.1, saturation: 0.88, bloom: 0.72},
+    light: {rim: 0.6, shade: '#14143a', shadeAmt: 0.28, lightDir: -1},
+    tint: '#f2eeff',
+  },
+  gelateria: {
+    C: Gelateria, bg: '#4a3a5c', fog: ['#4e3e62', 9, 28],
+    grade: {tint: [1.01, 0.96, 1.01] as [number, number, number], vignette: 0.64, exposure: 0.56, contrast: 1.12, saturation: 0.74, bloom: 0.6},
+    light: {rim: 0.58, shade: '#2a1a3a', shadeAmt: 0.26, lightDir: 1},
+    tint: '#fff1ea',
+  },
+  pizzeria: {
+    C: Pizzeria, bg: '#3a2a40', fog: ['#46334a', 9, 26],
+    grade: {tint: [1.02, 0.95, 0.98] as [number, number, number], vignette: 0.68, exposure: 0.78, contrast: 1.12, saturation: 0.66, bloom: 0.62},
+    light: {rim: 0.55, shade: '#241238', shadeAmt: 0.3, lightDir: 1},
+    tint: '#ffe8d8',
   },
   stazione: {
     C: Stazione, bg: '#4a4478', fog: ['#524a82', 9, 40],

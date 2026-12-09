@@ -210,7 +210,7 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
   // Principals keep the kid's smaller *feel* (0.9 of the adult scale) but are framed like adults.
   const kidK = (l: string) => { const sz = LOOKS[l]?.size ?? 1; return sz < 1 ? 0.9 / sz : 1; };
   const subjActor = (at: [number, number], extra: Partial<ActorSpec> = {}): ActorSpec => ({
-    look: subj, at, y, ...A0, orb: orbOf(b.orb) != null ? {timer: orbOf(b.orb)} : undefined, seed, ...extra, scale: (extra.scale ?? 1) * kidK(subj), ...withTilt(A0, extra),
+    look: subj, at, y, focus: true, ...A0, orb: orbOf(b.orb) != null ? {timer: orbOf(b.orb)} : undefined, seed, ...extra, scale: (extra.scale ?? 1) * kidK(subj), ...withTilt(A0, extra),
   });
   const mateActor = (at: [number, number], extra: Partial<ActorSpec> = {}): ActorSpec => ({
     look: mate, at, y, ...A1, orb: orbOf(b.orb2) != null ? {timer: orbOf(b.orb2)} : undefined, seed: seed + 1, ...extra, scale: (extra.scale ?? 1) * kidK(mate), ...withTilt(A1, extra),
@@ -272,11 +272,23 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
   }
 
   /* ------------------------------------------------------------------ Italian sets: caffè · piazza · vicolo (v5/v6) + trattoria · mercato · stazione (v7) */
-  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione') {
+  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione' || b.env === 'canale' || b.env === 'gelateria' || b.env === 'pizzeria') {
     const cf = b.env === 'caffe', vi = b.env === 'vicolo', tr = b.env === 'trattoria', me = b.env === 'mercato', stz = b.env === 'stazione';
-    const interior = cf || tr;
+    // v8 sets: each carries its own staging numbers (all positions verified inside the set bounds)
+    const ca = b.env === 'canale', ge = b.env === 'gelateria', pz = b.env === 'pizzeria';
+    const ov = ca ? {
+      centers: [[-4.8, -1.0], [4.6, 1.0], [-2.6, 2.6], [2.4, -0.2]] as Array<[number, number]>, wb: [-5, 5] as [number, number], wz: [-0.9, -0.2],
+      wide: {pos: [1.0 * side, 2.1, 6.4], look: [0, 1.3, -6], fov: 40} as CamKey, orb: {pos: [0, 1.7, 5.4], look: [0, 1.5, -6], fov: 38} as CamKey,
+    } : ge ? {
+      centers: [[-3.2, -1.8], [3.2, -1.5], [-1.3, -2.2], [1.5, -2.0]] as Array<[number, number]>, wb: [-3.5, 3.5] as [number, number], wz: [-1.2, -2.2],
+      wide: {pos: [0.8 * side, 1.9, 3.4], look: [0, 1.3, -4], fov: 46} as CamKey, orb: {pos: [0, 1.75, 3.6], look: [0, 1.4, -4], fov: 46} as CamKey,
+    } : pz ? {
+      centers: [[-3.6, -2.6], [3.0, -2.2], [-0.8, -2.9], [1.8, -3.2]] as Array<[number, number]>, wb: [-3.2, 3.2] as [number, number], wz: [-2.0, -2.9],
+      wide: {pos: [0.8 * side, 1.9, 3.5], look: [0, 1.3, -4.5], fov: 46} as CamKey, orb: {pos: [0, 1.75, 3.7], look: [0, 1.4, -4.5], fov: 46} as CamKey,
+    } : null;
+    const interior = cf || tr || ge || pz;
     // conversation groups, staggered in depth — never one line of identical scale
-    const centers: Array<[number, number]> = cf
+    const centers: Array<[number, number]> = ov ? ov.centers : cf
       ? [[-3.7, -1.6], [3.5, -2.2], [-2.0, -2.6], [1.6, -1.5]]
       : tr ? [[-3.4, -4.8], [3.0, -5.6], [-1.4, -8.0], [1.6, -9.8]]
       : me ? [[-1.6, -4.2], [1.6, -5.8], [-1.7, -8.0], [1.6, -9.8], [-1.5, -12], [1.5, -13.6]]
@@ -284,21 +296,21 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
       : vi ? [[-1.7, -4.8], [1.7, -7.4], [-1.4, -10.2], [1.5, -12.8]]
       : [[-3.4, -4.2], [3.6, -5.8], [-1.4, -8.6], [1.8, -10.2], [-5, -7], [5.2, -3.4]];
     // ambient walkers (v7): the piazza/mercato/stazione/caffè have people crossing; the alley has people walking toward us
-    const walkBounds: [number, number] = stz ? [-3.2, 2.2] : me ? [-2.3, 2.3] : cf ? [-3.5, 3.5] : tr ? [-3, 3] : [-5, 5];
-    const walkZ: number[] = cf ? [-3.4, -4.6] : tr ? [-3.2, -6] : me ? [-3.4, -7] : stz ? [-4, -8] : [-4, -8];
+    const walkBounds: [number, number] = ov ? ov.wb : stz ? [-3.2, 2.2] : me ? [-2.3, 2.3] : cf ? [-3.5, 3.5] : tr ? [-3, 3] : [-5, 5];
+    const walkZ: number[] = ov ? ov.wz : cf ? [-3.4, -4.6] : tr ? [-3.2, -6] : me ? [-3.4, -7] : stz ? [-4, -8] : [-4, -8];
     const ambient = (n: number) => (vi ? walkers(seed, n, 'z', [-9, -3.2], [-1.6, 1.6]) : walkers(seed, n, 'x', walkZ, walkBounds));
     const bg = (n: number) => [...groups(seed, centers.slice(0, Math.max(1, Math.ceil(n / 2.3))), {y: undefined, legs: true}), ...ambient(n > 5 ? 2 : 1)];
     const baristaIn = cf && !b.cast.includes('itBarista'); // v6: no second barista behind the one the beat already staged
     const barista: ActorSpec[] = baristaIn ? [{look: 'itBarista', at: [1.5 + (i % 2) * 0.7, -4.35] as [number, number], res: 0.5, seed: seed + 9, face: 'neutral' as const, lookX: -0.3 * side, blinks: undefined}] : [];
     const fz = -0.9;
     // camera rigs per set (every position verified INSIDE the set; v6 audit rule 21)
-    const wideCam = (): CamKey => cf ? {pos: [1.0 * side, 2.0, 3.7], look: [0, 1.2, -4], fov: 46}
+    const wideCam = (): CamKey => ov ? ov.wide : cf ? {pos: [1.0 * side, 2.0, 3.7], look: [0, 1.2, -4], fov: 46}
       : tr ? {pos: [0.8 * side, 1.9, 3.6], look: [0, 1.3, -5], fov: 46}
       : me ? {pos: [0.9 * side, 2.0, 6.0], look: [0, 1.5, -7], fov: 38}
       : stz ? {pos: [0.8 * side, 1.9, 6.0], look: [-0.5, 1.5, -10], fov: 36}
       : vi ? {pos: [0.9 * side, 1.9, 6.2], look: [0, 1.7, -7], fov: 36}
       : {pos: [1.2 * side, 2.4, 7.4], look: [0, 1.2, -5], fov: 38};
-    const orbCam = (): CamKey => cf ? {pos: [0, 1.75, 4.0], look: [0, 1.4, -4], fov: 46}
+    const orbCam = (): CamKey => ov ? ov.orb : cf ? {pos: [0, 1.75, 4.0], look: [0, 1.4, -4], fov: 46}
       : tr ? {pos: [0, 1.75, 3.8], look: [0, 1.4, -6], fov: 46}
       : me ? {pos: [0, 1.7, 5.5], look: [0, 1.6, -8], fov: 36}
       : stz ? {pos: [-0.4, 1.7, 5.5], look: [-0.4, 1.6, -10], fov: 36}
@@ -324,7 +336,7 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
       case 'orbs': {
         const a = orbCam();
         // groups with their orbs (different heights, different depths) instead of one row
-        const oc: Array<[number, number]> = cf ? [[-3.6, -1.2], [3.5, -1.8], [-1.8, -2.4], [1.9, -0.6], [-0.2, -2.9]] : tr ? centers : vi ? [[-1.7, -3.6], [1.7, -6.0], [-1.4, -8.8], [1.6, -11.5]] : me || stz ? centers : [[-4.6, -2.2], [4.2, -3.4], [-2.2, -5.8], [2.4, -7.6], [-4.4, -9.4], [3.9, -11.2], [0, -12.8]];
+        const oc: Array<[number, number]> = cf ? [[-3.6, -1.2], [3.5, -1.8], [-1.8, -2.4], [1.9, -0.6], [-0.2, -2.9]] : tr || ov ? centers : vi ? [[-1.7, -3.6], [1.7, -6.0], [-1.4, -8.8], [1.6, -11.5]] : me || stz ? centers : [[-4.6, -2.2], [4.2, -3.4], [-2.2, -5.8], [2.4, -7.6], [-4.4, -9.4], [3.9, -11.2], [0, -12.8]];
         const people = groups(seed, oc, {y: undefined, legs: true, res: 0.4}).map((p, k) => ({...p, orb: {timer: (k * 37 + seed) % 600, size: 0.9}}));
         // v7: the hero stands to the SIDE (v6: dead centre, her head hid the nearest timer) and turns toward the crowd
         return {...base, ...whip, cam: {a, b: pushed(a, push), handheld: 0.4, dof: 12, focus: [{t: 0, p: [0, 1.3, -3]}]}, actors: [subjActor([(vi ? 1.45 : 1.7) * side, vi ? -0.9 : -0.8], {y: undefined, facing: -0.45 * side}), ...people, ...ambient(1)]};

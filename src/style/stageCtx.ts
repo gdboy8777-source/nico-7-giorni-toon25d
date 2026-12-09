@@ -8,6 +8,8 @@ export interface StageState {
   fps: number;
   cam: CamState;
   light: LightFx;
+  /** output height in px (sprite texture resolution follows the on-screen size) */
+  height: number;
 }
 export const StageCtx = createContext<StageState>(null as unknown as StageState);
 export const useStage = () => useContext(StageCtx);

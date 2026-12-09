@@ -6,6 +6,12 @@ The original is **2-D hand-inked sprites standing inside real 3-D sets, filmed w
 
 ![preview](docs/preview/contact.jpg)
 
+> **v8 (crisp ink + acting 10×).** The "ugly blur" had **five** causes (focus target off the hero, Euclidean-vs-depth focus, no DOF dead zone, fixed-res sprite texture, blurred halo + aliased alpha) → hero ink is now razor-crisp with a clean paper-sticker border. **38 faces** with manga/anime FX (hearts, spiral eyes, `?`/`!`, shock/gloom lines, sparkles), whole-body emotion motion (hop + squash/stretch, shiver, sob, jiggle), walking arm swing, **14 hand props**, 3 new sets (**canale, gelateria, pizzeria**), 18 new characters. **[docs/AUDIT_V8.md](docs/AUDIT_V8.md)** · demo `Episode-it-v8` (`npm run stills:v8`)
+>
+> ![v8 cry](docs/preview/v8_cry_crisp.jpg)
+> ![v8 canale](docs/preview/v8_canale.jpg)
+> ![v8 hearts](docs/preview/v8_love_hearts.jpg)
+
 > **v7 (animator pass 2).** 20 expressions (angry/worried/awe/wink/cry/shy/disgust/shout/pout/smug added; v6 *aliased* shy→smile, worried→sad) · **body yaw** (`facing`: 3/4 turns, nose bridge on turn) · talking, glancing, gesturing background groups · ambient walkers, pigeons, cat · 10 new Italian characters (hats, beard, freckles, sunglasses, child size) · 3 new sets: **trattoria, mercato, stazione** · real Vespa. 6 self-introduced bugs caught on stills (child framing, beard mask, …). **[docs/AUDIT_V7.md](docs/AUDIT_V7.md)** · demo: `Episode-it-v7` (`npm run stills:v7`)
 >
 > ![v7 mercato](docs/preview/v7_f0130.jpg)

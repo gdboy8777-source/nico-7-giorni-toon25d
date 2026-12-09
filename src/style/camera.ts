@@ -15,10 +15,18 @@ export interface CamSpec {
   handheld?: number; // 0..1.5
   /** rack focus keys: world point or camera distance */
   focus?: Array<{t: number; p: V3 | number}>;
+  /** v8: when true (default) the focus follows the actor flagged `focus` (principal) instead of an authored world point that drifts off the hero */
+  autoFocus?: boolean;
   /** aperture in px (at 1080p). 0 = everything sharp */
   dof?: number;
   /** v5: handheld noise seed. Without it EVERY shot started with the identical shake phase (hx/hy/... sampled from t=0) -> cuts looked like the same take */
   seed?: number;
+}
+/** v8: view-space depth of a world point (what the DOF shader measures) */
+export function viewDepth(pos: V3, look: V3, p: V3): number {
+  const f: V3 = [look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]];
+  const n = Math.hypot(...f) || 1;
+  return Math.max(0.2, ((p[0] - pos[0]) * f[0] + (p[1] - pos[1]) * f[1] + (p[2] - pos[2]) * f[2]) / n);
 }
 export interface CamState {
   pos: V3;
@@ -54,8 +62,12 @@ export function evalCam(c: CamSpec, t: number, dur: number): CamState {
   }
 
   let focusDist = Math.hypot(look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]);
+  // v8 audit F1: the DOF shader compares the focal distance with *view-space depth* (distance along the optical axis) but this
+  // function returned the *Euclidean* distance -> every off-axis subject was slightly out of focus. Use depth along the axis.
+  const fwdN = Math.hypot(look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]) || 1;
+  const fw: V3 = [(look[0] - pos[0]) / fwdN, (look[1] - pos[1]) / fwdN, (look[2] - pos[2]) / fwdN];
   if (c.focus && c.focus.length) {
-    const dist = (p: V3 | number) => (typeof p === 'number' ? p : Math.hypot(p[0] - pos[0], p[1] - pos[1], p[2] - pos[2]));
+    const dist = (p: V3 | number) => (typeof p === 'number' ? p : Math.max(0.2, (p[0] - pos[0]) * fw[0] + (p[1] - pos[1]) * fw[1] + (p[2] - pos[2]) * fw[2]));
     const f = c.focus;
     if (t <= f[0].t) focusDist = dist(f[0].p);
     else if (t >= f[f.length - 1].t) focusDist = dist(f[f.length - 1].p);

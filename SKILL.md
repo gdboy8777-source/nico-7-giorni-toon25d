@@ -3,9 +3,9 @@ name: toon25d-video-reverse-engineering
 description: Reverse-engineer a reference animated video into a Remotion project that mixes 2D inked characters with real 3D (three.js) sets, camera and lens, then author many new videos in that style. Use when asked to "recreate / make more videos in the style of <video>". Evidence-first, measured, whole-film.
 ---
 
-# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v7)
+# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v8)
 
-Read first: `docs/AUDIT_V7.md` (20 faces, body yaw, living groups, 3 new sets, 10 new cast), `docs/AUDIT_V6.md` (animator pass: acting curves, OTS geometry, blocking, camera variants, vicolo set), `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
+Read first: `docs/AUDIT_V8.md` (crisp ink: auto-focus + DOF dead zone + adaptive sprite res + crisp sticker halo; 38 faces + comic FX; body acting; 14 props; canale/gelateria/pizzeria; 18 cast), `docs/AUDIT_V7.md` (20 faces, body yaw, living groups, 3 new sets, 10 new cast), `docs/AUDIT_V6.md` (animator pass: acting curves, OTS geometry, blocking, camera variants, vicolo set), `docs/AUDIT_V5.md` (Italian channel, 12 more bugs, what is still open), `docs/AUDIT_V4.md` (16 bugs found/fixed, what is still open), `docs/CHANNEL_STYLE.md` (channels: Bangla + Italian = reference art style + acting engine), `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
 
 ## 0. Iron rules (each one exists because an earlier run broke it)
 1. **Watch the WHOLE film before concluding anything.** Run `scripts/analyze-video.sh`, then open *every* contact sheet. Sampling every 30 s is not watching. (F1)
@@ -37,6 +37,13 @@ Read first: `docs/AUDIT_V7.md` (20 faces, body yaw, living groups, 3 new sets, 1
 26. **Background = scenes, not statues**: speaking windows, glances, a different face per person, ambient walkers and animals. (v7 E3/E5)
 27. **A new accessory/size field must be run through the framing recipes** (child size pushed the head out of frame; a beard polygon covered the mouth; sunglasses hid a cry). Render the stills of every new look in close AND OTS before committing. (v7 R1-R4)
 28. **Props must read as what they are**: if a stranger would call the Vespa a cart, rebuild it. (v7 E7)
+
+29. **"Blur" has five causes, check all**: focus target ≠ hero, Euclidean vs view-depth focus, no DOF dead zone, sprite texture below screen resolution, blurred halo / un-antialiased alpha edge. Measure the ink line on a 1:1 crop before and after. (v8 F1-F6)
+30. **A post effect must never mix blurred and unblurred samples** (v8 R1: raw R/B + blurred G = green ghosts). Apply per-channel offsets at the base sample.
+31. **Emotion = face + FX + body**. A new face needs: its own eyes/mouth, a comic mark if the genre has one, a body motion in `motion.ts`, a keyword cue, a `drift` partner. grep `EMOTION_FACE` for aliases.
+32. **Props are drawn before the head** — anything tall (balloon, umbrella, flower) must be placed beside the head or it hides behind it. Render each prop in a close-up.
+33. **Props, hats and looks need a still in close AND wide** before commit; a QA gate that can FAIL caught two sets that were too hot/bright (v8 R3).
+34. **Staging rows**: after adding a set, render the *wide*; if heads sit on one horizontal line, stagger z by ≥ 1.5 m.
 
 ## 1. Collect evidence (≈ 45 min)
 ```bash

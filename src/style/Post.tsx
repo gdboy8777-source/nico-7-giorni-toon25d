@@ -40,6 +40,9 @@ float lin(float d){ float z = d*2.0-1.0; return (2.0*uNear*uFar)/(uFar+uNear - z
 vec2 cocAt(vec2 uv){
   float d = lin(texture2D(tDepth, uv).x);
   float c = uAperture * abs(d - uFocus) / max(d, 0.05);
+  // v8 DEAD ZONE: anything within ~1.8px of the focal plane is perfectly sharp. v7 blurred (44 random taps) every pixel with c>0.7,
+  // so a hero standing 3% off the focus point lost its ink edge (the 'ugly blur on the outline').
+  c = max(c - 1.8, 0.0);
   c = min(c, 46.0) * (uRes.y / 1080.0);
   return vec2(c, d);
 }
@@ -48,9 +51,13 @@ void main(){
   vec2 px = 1.0 / uRes;
   vec2 cd = cocAt(vUv);
   float R = cd.x; float D = cd.y;
-  vec3 col = texture2D(tColor, vUv).rgb;
+  // v8 lens fringe: applied at the BASE sample only (per-channel offset toward the frame edge). A first draft mixed raw R/B into the
+  // already-blurred colour -> green ghost halos on every out-of-focus character. Fringe is also faded out where the image is blurred.
+  vec2 fdir = normalize(vUv - vec2(0.5) + 1e-5);
+  float fr = smoothstep(0.35, 0.8, distance(vUv, vec2(0.5))) * 0.0014 * (1.0 - smoothstep(0.0, 6.0, R));
+  vec3 col = vec3(texture2D(tColor, vUv + fdir * fr).r, texture2D(tColor, vUv).g, texture2D(tColor, vUv - fdir * fr).b);
 
-  if (R > 0.7) {
+  if (R > 0.9) {
     vec3 acc = col; float wsum = 1.0;
     float rot = hash(vUv * uRes + uFrame) * 6.2831;
     const int N = 44;
@@ -69,8 +76,17 @@ void main(){
       acc += s * w; wsum += w;
     }
     col = acc / wsum;
-  } else if (R > 0.0) {
-    // soft blend into the blurred regime
+  }
+
+  // v8 unsharp mask on the in-focus plane: keeps the 3px ink line crisp after MSAA resolve + bilinear magnification.
+  {
+    float sharpW = 1.0 - smoothstep(0.0, 4.0, R);
+    if (sharpW > 0.01) {
+      vec3 n1 = texture2D(tColor, vUv + vec2(px.x, 0.0)).rgb + texture2D(tColor, vUv - vec2(px.x, 0.0)).rgb
+              + texture2D(tColor, vUv + vec2(0.0, px.y)).rgb + texture2D(tColor, vUv - vec2(0.0, px.y)).rgb;
+      vec3 hp = clamp(col - n1 * 0.25, vec3(-0.12), vec3(0.12));
+      col += hp * 0.9 * sharpW;
+    }
   }
 
   // whip-pan blur + chromatic split
@@ -104,10 +120,9 @@ void main(){
   float lum = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(lum), col, uSat);
 
-  // chromatic fringe at edges
   float dd = distance(vUv, vec2(0.5));
-  col *= 1.0 - uVig * smoothstep(0.32, 0.92, dd * 1.25);
-  col += (hash(vUv * uRes + uFrame * 1.7) - 0.5) * uGrain;
+  // grain lighter on bright, in-focus detail so it never eats the ink line (luma-weighted)
+  col += (hash(vUv * uRes + uFrame * 1.7) - 0.5) * uGrain * 0.72 * (1.15 - 0.5 * lum);
   col *= (1.0 - uFade);
 
   float bar = step(0.5 - uBar, abs(vUv.y - 0.5));

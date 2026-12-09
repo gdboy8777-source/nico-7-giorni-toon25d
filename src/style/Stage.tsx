@@ -9,9 +9,9 @@ import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import {ENVS, EnvName, mergeGrade} from './envs';
-import {Actor, ActorSpec, orbWorldPos} from './Actor';
+import {Actor, ActorSpec, orbWorldPos, actorPose, HEAD_TOP, lookOf} from './Actor';
 import {StageCtx, StageState} from './stageCtx';
-import {CamSpec, CamState, evalCam} from './camera';
+import {CamSpec, CamState, evalCam, viewDepth} from './camera';
 import {Grade, Post} from './Post';
 import {LightFx} from './characterCanvas';
 import {clamp} from './util';
@@ -78,6 +78,16 @@ export const Stage: React.FC<{shot: ShotSpec}> = ({shot}) => {
   const t = frame / fps;
   const env = ENVS[shot.env];
   const cam = evalCam(shot.cam, t, shot.dur);
+  // v8 autofocus: the lens locks onto the head of the actor flagged `focus` (single authored focus key => follow the hero; rack-focus shots keep their keys)
+  const hero = (shot.actors ?? []).find((a) => a.focus);
+  if (hero && shot.cam.autoFocus !== false && (shot.cam.focus?.length ?? 0) <= 1) {
+    const hp = actorPose(hero, t);
+    const hs = (hero.scale ?? 1) * (lookOf(hero.look).size ?? 1);
+    const eyeY = (hero.y ?? 0) + HEAD_TOP * hs * 0.9;
+    const hd = viewDepth(cam.pos, cam.look, [hp.x, eyeY, hp.z]);
+    // only snap when the authored focus clearly *meant* the hero (within 35 %); an OTS foreground / far crowd focus stays as authored
+    if (Math.abs(cam.focusDist - hd) / hd < 0.35) cam.focusDist = hd;
+  }
   const light: LightFx = {...env.light, ...(shot.light ?? {})};
   const grade: Grade = mergeGrade({...env.grade, ...(shot.grade ?? {})});
   const total = Math.round(shot.dur * fps);
@@ -88,7 +98,7 @@ export const Stage: React.FC<{shot: ShotSpec}> = ({shot}) => {
   const fadeIn = shot.fadeIn ? 1 - clamp(frame / shot.fadeIn) : 0;
   const fadeOut = shot.fadeOut ? clamp((frame - (total - shot.fadeOut)) / shot.fadeOut) : 0;
 
-  const state: StageState = {t, frame, fps, cam, light};
+  const state: StageState = {t, frame, fps, cam, light, height};
   const Env = env.C;
   const aspect = width / height;
   const tanH = Math.tan((cam.fov * Math.PI) / 360);

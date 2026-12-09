@@ -1,7 +1,8 @@
 import React, {useEffect, useLayoutEffect, useMemo, useRef} from 'react';
 import {useStage} from './stageCtx';
 import * as THREE from 'three';
-import {CW, CH, Face, Arms, Look, LOOKS, LightFx, CharState, drawCharacter, armCurve} from './characterCanvas';
+import {CW, CH, Face, Arms, Look, LOOKS, LightFx, CharState, Prop, drawCharacter, armCurve} from './characterCanvas';
+import {emoMotion} from './motion';
 import {Keyed, keyAt, clamp, ease, lerp} from './util';
 import {Orb, OrbSpec} from './fx';
 import {radialTex} from './textures';
@@ -40,6 +41,10 @@ export interface ActorSpec {
   tint?: string;
   /** whole-body opacity (fade in/out) */
   opacity?: number;
+  /** v8: this actor is the subject of the shot -> the lens auto-focuses on the head (v7 used a fixed world point that drifted off the hero) */
+  focus?: boolean;
+  /** v8: handheld prop (cup, phone, gelato, valigia ...). Overrides Look.prop */
+  prop?: Keyed<Prop | undefined>;
 }
 
 export const PX = 2 / CH; // metres per canvas pixel at scale 1
@@ -71,9 +76,16 @@ export const orbWorldPos = (a: ActorSpec, t: number): [number, number, number] =
 
 export const Actor: React.FC<ActorSpec> = (a) => {
   const st = useStage();
-  const res = a.res ?? 1;
   const look: Look = typeof a.look === 'string' ? LOOKS[a.look] : a.look;
   const sc = (a.scale ?? 1) * (look.size ?? 1);
+  // v8 audit F2: the sprite canvas was a fixed 640x960 (res 1) -> in a close-up the head is magnified ~2x on screen and the ink line goes
+  // soft. Resolution now follows the on-screen size: texels per screen pixel >= 1 (quantised so the canvas is rarely re-allocated).
+  const dist0 = Math.max(0.6, Math.hypot(st.cam.pos[0] - a.at[0], st.cam.pos[2] - a.at[1]));
+  const screenPx = ((CH * PX * sc) / (2 * Math.tan((st.cam.fov * Math.PI) / 360) * dist0)) * st.height;
+  const wantRes = a.res ?? (screenPx / CH > 1.15 ? 2 : screenPx / CH > 0.8 ? 1.5 : 1);
+  const resRef = useRef(wantRes);
+  if (a.res === undefined && wantRes > resRef.current) resRef.current = wantRes; // only ever grow during a shot
+  const res = a.res ?? resRef.current;
   const seed = a.seed ?? Math.round(a.at[0] * 7 + a.at[1] * 13 + 3);
 
   const rig = useMemo(() => {
@@ -82,7 +94,7 @@ export const Actor: React.FC<ActorSpec> = (a) => {
     c.height = Math.round(CH * res);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = 8;
     tex.generateMipmaps = true;
     tex.minFilter = THREE.LinearMipmapLinearFilter;
     return {c, tex};
@@ -122,6 +134,9 @@ export const Actor: React.FC<ActorSpec> = (a) => {
       armsA: armsK.prev,
       armsB: armsK.value,
       armsT: armsK.prev === armsK.value ? 1 : armCurve(armsK.since / 0.5), // v6: anticipation + overshoot (was a plain S-slide)
+      since: faceK.since,
+      prop: (keyAt(a.prop ?? (undefined as Prop | undefined), st.t).value ?? look.prop) as Prop | undefined,
+      t: st.t,
       pop: faceBlend < 1 ? Math.sin(Math.PI * faceBlend) : 0,
       talk: talking,
       walk: pose.walking ? pose.phase : null,
@@ -137,7 +152,7 @@ export const Actor: React.FC<ActorSpec> = (a) => {
 
   const yaw = Math.atan2(st.cam.pos[0] - pose.x, st.cam.pos[2] - pose.z);
   const bounce = pose.walking ? Math.abs(Math.sin(pose.phase)) * 0.03 : 0;
-  const y0 = (a.y ?? 0) + bounce;
+  const y0 = (a.y ?? 0) + bounce * 1.4;
   // v6 weight shift: standing people rock slowly from foot to foot (rotation about the FEET + a small slide). Period 5-9 s per person,
   // amplitude <1.2 deg; zero while walking. Before, a standing actor was frozen except for a 3 px breathing bob.
   const swayPh = (seed % 17) * 0.7;
@@ -145,12 +160,20 @@ export const Actor: React.FC<ActorSpec> = (a) => {
   const shiftRot = shiftK * 0.016;
   const shiftX = shiftK * 0.018 * sc;
 
+  // v8 whole-body emotion motion (hop + squash/stretch on surprise, shiver when scared, sob, laugh jiggle, angry tremble, slump when tired)
+  const em = pose.walking ? {dy: 0, rz: 0, sx: 1, sy: 1, dx: 0} : emoMotion(faceK.value, faceK.since, st.t, seed);
+  // walking: stride bob + lean into the walk, squash on each footfall
+  const stride = pose.walking ? Math.abs(Math.sin(pose.phase)) : 0;
+  const walkSy = pose.walking ? 1 + (0.5 - stride) * 0.035 : 1;
+  const walkLean = pose.walking ? -pose.dirX * 0.045 + Math.sin(pose.phase) * 0.012 : 0;
+
   return (
-    <group position={[pose.x + shiftX, y0, pose.z]} rotation={[0, yaw + facing * 0.42, 0]}>
-     <group rotation={[0, 0, shiftRot]}>
+    <group position={[pose.x + shiftX + em.dx * sc, y0 + em.dy * sc, pose.z]} rotation={[0, yaw + facing * 0.42, 0]}>
+     <group rotation={[0, 0, shiftRot + em.rz + walkLean]} scale={[em.sx, em.sy * walkSy, 1]}>
       <mesh position={[0, sc, 0]} scale={[(a.flip ? -1 : 1) * CW * PX * sc, CH * PX * sc, 1]}>
         <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial map={rig.tex} transparent alphaTest={0.12} color={a.tint ?? '#ffffff'} side={THREE.DoubleSide} opacity={a.opacity ?? 1} toneMapped={false} />
+        {/* alphaToCoverage: with MSAA the sprite edge is anti-aliased (plain alphaTest gave a staircase halo) */}
+        <meshBasicMaterial map={rig.tex} transparent alphaTest={0.4} alphaToCoverage color={a.tint ?? '#ffffff'} side={THREE.DoubleSide} opacity={a.opacity ?? 1} toneMapped={false} />
       </mesh>
      </group>
       {(a.y ?? 0) >= 0 ? (

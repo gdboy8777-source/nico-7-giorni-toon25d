@@ -62,3 +62,9 @@ Do **not** copy from the user's Bangla engine: flat scene cards, speech bubbles,
 
 ### v6 additions (Italian channel)
 Camera: deterministic mix of push / pull / truck / rise / dutch drift (`cam:"push"` on a beat forces the classic move). Blocking: conversation groups, principals face each other, OTS foreground head inside the frame. Acting: anticipation + overshoot on gestures, body turn, weight shift, head pop/nod. See `docs/AUDIT_V6.md`; showcase `episodes/it-v6.json`.
+
+
+## v8 acting vocabulary additions
+`emo` / `emo2` now also accept: love dizzy terrified deadpan excited embarrassed proud confused relieved jealous tired hungry scheming determined joycry nervous gasp gloom.
+Hand props live on the Look (`prop:'espresso'|'phone'|'gelato'|'pizza'|'valigia'|'umbrella'|'map'|'flower'|'camera'|'baguette'|'cane'|'balloon'|'newspaper'|'wine'`) or per actor (`ActorSpec.prop`).
+New Italian sets: `canale`, `gelateria`, `pizzeria`. A principal gets `focus:true` automatically (lens locks onto the head).

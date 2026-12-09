@@ -18,15 +18,21 @@ export const HR = 150;
 
 export type Face = 'neutral' | 'smirk' | 'sly' | 'smile' | 'laugh' | 'surprise' | 'bored' | 'sad' | 'sleep' | 'sing'
   /** v7 expressions (v6 had 10 and ALIASED shy->smile, worried->sad, smug->smirk, so those feelings could never be shown) */
-  | 'angry' | 'worried' | 'awe' | 'wink' | 'cry' | 'shy' | 'disgust' | 'shout' | 'pout' | 'smug';
+  | 'angry' | 'worried' | 'awe' | 'wink' | 'cry' | 'shy' | 'disgust' | 'shout' | 'pout' | 'smug'
+  /** v8 expressions (manga/anime vocabulary): 18 more faces with their own eyes, mouths and comic effects */
+  | 'love' | 'dizzy' | 'terrified' | 'deadpan' | 'excited' | 'embarrassed' | 'proud' | 'confused' | 'relieved' | 'jealous' | 'tired'
+  | 'hungry' | 'scheming' | 'determined' | 'joycry' | 'nervous' | 'gasp' | 'gloom';
 export type Arms = 'rest' | 'wave' | 'cross' | 'hold' | 'point' | 'hip' | 'up'
   /** v5 Italian gesture vocabulary: mano a borsa (pinched hand raised), open-palms shrug, hand on heart */
   | 'purse' | 'shrug' | 'heart'
   /** v7 gestures: chin-stroke (thinking), raised fist (anger / victory), clap, beckon ("vieni qua") */
-  | 'think' | 'fist' | 'clap' | 'beckon';
+  | 'think' | 'fist' | 'clap' | 'beckon'
+  /** v8: right hand raised to hold a prop (cup, phone ...) */
+  | 'propUp';
+export type Prop = 'espresso' | 'phone' | 'gelato' | 'pizza' | 'valigia' | 'umbrella' | 'map' | 'flower' | 'camera' | 'baguette' | 'cane' | 'balloon' | 'newspaper' | 'wine';
 export type Hair = 'curl' | 'bun' | 'long' | 'spiky' | 'hijab' | 'bob' | 'swoop' | 'none';
 export type Top = 'hoodie' | 'jacket' | 'cardigan' | 'shirt' | 'sweater' | 'cassock' | 'vest';
-export type Hat = 'chef' | 'cop' | 'sun' | 'beret' | 'helmet' | 'beanie';
+export type Hat = 'chef' | 'cop' | 'sun' | 'beret' | 'helmet' | 'beanie' | 'gondolier' | 'carabiniere' | 'tophat';
 
 export interface Look {
   skin?: string;
@@ -52,6 +58,10 @@ export interface Look {
   beard?: string;     // stubble / short beard colour
   freckles?: boolean;
   sunglasses?: boolean;
+  /** v8 */
+  bowtie?: string;    // cameriere
+  stripes?: string;   // horizontal stripes on the torso (gondoliere)
+  prop?: Prop;        // default handheld prop (right hand; valigia = left hand)
   /** body size multiplier (children ~0.72) so a kid is not a scaled-down adult-height clone */
   size?: number;
 }
@@ -96,6 +106,24 @@ export const LOOKS: Record<string, Look> = {
   itPittore: {hair: 'none', hairColor: '#cfcbd9', top: 'sweater', topColor: '#d9d2c0', pants: '#4a4a5e', hat: 'beret', hatColor: '#b0443a', beard: '#8f8a9c', apron: '#e8e2d2'},
   itStudentessa: {hair: 'bun', hairColor: '#3a2318', top: 'cardigan', topColor: '#d0a04a', inner: '#efe6d2', pants: '#34405e', female: true, blush: true, glasses: true, freckles: true, backpack: true},
   itGelataia: {hair: 'long', hairColor: '#8a3a2a', top: 'shirt', topColor: '#f7d3e0', pants: '#3a3a52', female: true, blush: true, apron: '#8fd0c8', hat: 'beanie', hatColor: '#f7d3e0'},
+  /* v8: twelve more (props in hand: the cast can now HOLD things) */
+  itGondoliere: {hair: 'none', hairColor: '#1d1620', top: 'shirt', topColor: '#f4f1fa', stripes: '#2a3f7a', pants: '#1d1a26', hat: 'gondolier', hatColor: '#e2c779', mustache: '#1d1620', scarf: '#c4443f'},
+  itCarabiniere: {hair: 'none', hairColor: '#1d1620', top: 'jacket', topColor: '#1d2438', inner: '#dfe3f2', pants: '#1d2438', hat: 'carabiniere', mustache: '#1d1620'},
+  itCameriere: {hair: 'swoop', hairColor: '#1d1620', top: 'shirt', topColor: '#f6f3fc', pants: '#1d1a26', bowtie: '#1d1620', apron: '#eeeaf6', mustache: '#1d1620', prop: 'wine'},
+  itSuora: {hair: 'hijab', hairColor: '#1d1a26', top: 'cassock', topColor: '#26222f', pants: '#26222f', female: true, glasses: true},
+  itNonnoBastone: {hair: 'none', hairColor: '#cfcbd9', top: 'vest', topColor: '#6a5a4a', inner: '#efe6d2', pants: '#3a3340', cap: '#4a4a5a', mustache: '#cfcbd9', prop: 'cane'},
+  itModella: {hair: 'long', hairColor: '#e8d9a0', top: 'jacket', topColor: '#1b1a24', inner: '#f2efe8', pants: '#1b1a24', female: true, sunglasses: true, scarf: '#d0455a', prop: 'phone'},
+  itFotoTurista: {hair: 'none', hairColor: '#4a3022', top: 'shirt', topColor: '#e0a24a', pants: '#8a7f62', hat: 'sun', hatColor: '#eadfae', freckles: true, glasses: true, prop: 'camera'},
+  itViaggiatore: {hair: 'none', hairColor: '#4a3022', top: 'sweater', topColor: '#5aa89a', pants: '#34405e', hat: 'sun', hatColor: '#e5c872', sunglasses: true, freckles: true, prop: 'valigia'},
+  itGelataio: {hair: 'swoop', hairColor: '#2a1a1e', top: 'shirt', topColor: '#f7e3ea', pants: '#3a3a52', apron: '#8fd0c8', hat: 'beanie', hatColor: '#8fd0c8', mustache: '#2a1a1e', prop: 'gelato'},
+  itFornaio: {hair: 'none', hairColor: '#cfcbd9', top: 'shirt', topColor: '#f6f3fc', pants: '#3a3340', apron: '#d9c9a8', hat: 'chef', hatColor: '#f6f3fc', mustache: '#cfcbd9', prop: 'baguette'},
+  itPoeta: {hair: 'spiky', hairColor: '#2a2030', top: 'sweater', topColor: '#4a3f6e', pants: '#2a2f45', scarf: '#c4443f', beard: '#2a2030', glasses: true, prop: 'newspaper'},
+  itBimba: {hair: 'bun', hairColor: '#2a1a1e', top: 'cardigan', topColor: '#e8667a', inner: '#f2efe8', pants: '#3d5e93', female: true, blush: true, freckles: true, size: 0.72, prop: 'balloon'},
+  itClienteCaffe: {hair: 'swoop', hairColor: '#3a2318', top: 'jacket', topColor: '#7a5a3a', inner: '#e8e0d8', pants: '#2c3350', beard: '#3a2318', prop: 'espresso'},
+  itPizzaMan: {hair: 'none', hairColor: '#241a20', top: 'shirt', topColor: '#f4f1fa', pants: '#2a2630', apron: '#b0443a', hat: 'chef', hatColor: '#f6f3fc', mustache: '#241a20', prop: 'pizza'},
+  itSignoraFiore: {hair: 'bob', hairColor: '#cfc3b0', top: 'cardigan', topColor: '#c46a82', inner: '#f2efe8', pants: '#2f2a3d', female: true, blush: true, prop: 'flower'},
+  itTuristaMappa: {hair: 'curl', hairColor: '#2b2030', top: 'hoodie', topColor: '#d4562e', pants: '#2a2f45', backpack: true, glasses: true, prop: 'map'},
+  itOmbrello: {hair: 'bob', hairColor: '#1d1a26', top: 'jacket', topColor: '#3a4a7a', inner: '#e8e0d8', pants: '#232637', prop: 'umbrella'},
   bnApu: {hair: 'bun', hairColor: '#241d2e', top: 'jacket', topColor: '#a03e66', inner: '#e8e0d8', pants: '#2d3b55', female: true, blush: true},
 };
 
@@ -120,6 +148,10 @@ export interface CharState {
   facing?: number;
   /** v7: speech stress 0..1; non-rest gestures bounce on it (beat gestures) */
   stress?: number;
+  /** v8: seconds since the current expression started, shot time, handheld prop */
+  since?: number;
+  t?: number;
+  prop?: Prop;
   blink?: number;   // 0 = lids shut .. 1 = open; when set it REPLACES the built-in metronome blink
 }
 
@@ -241,6 +273,7 @@ const SL: P = [236, 458];
 const SR: P = [404, 458];
 const ARMS: Record<Arms, {l: P[]; r: P[]}> = {
   rest: {l: [SL, [200, 560], [210, 655]], r: [SR, [440, 560], [430, 655]]},
+  propUp: {l: [SL, [200, 560], [210, 655]], r: [SR, [456, 540], [404, 520]]},
   hold: {l: [SL, [205, 570], [285, 610]], r: [SR, [435, 570], [355, 610]]},
   cross: {l: [SL, [212, 560], [340, 585]], r: [SR, [428, 560], [300, 560]]},
   wave: {l: [SL, [200, 560], [210, 655]], r: [SR, [490, 430], [510, 320]]},
@@ -260,7 +293,11 @@ const lerpPts = (a: P[], b: P[], t: number): P[] => a.map((p, i) => [lerp(p[0], 
 /* ---------------- expressions ---------------- */
 interface Ex {
   lid: number; browY: number; tilt: number; browR?: number;
-  mouth: 'flat' | 'smile' | 'smirk' | 'frown' | 'o' | 'laugh' | 'wavy' | 'grimace' | 'wail' | 'shout' | 'pout';
+  mouth: 'flat' | 'smile' | 'smirk' | 'frown' | 'o' | 'laugh' | 'wavy' | 'grimace' | 'wail' | 'shout' | 'pout' | 'grin' | 'drool' | 'yawn' | 'clench' | 'lopsided';
+  /** v8 eye style (default = black bead) */
+  eyes?: 'heart' | 'spiral' | 'tiny' | 'dot' | 'star' | 'side' | 'fire';
+  /** v8 comic effects drawn around the head */
+  fx?: Array<'hearts' | 'sparkles' | 'question' | 'shock' | 'gloom' | 'stars' | 'bags' | 'exhale' | 'glint' | 'zzz' | 'notes' | 'exclaim'>;
   closed?: 'up' | 'down';
   /** v7: 1 = right eye shut (wink), -1 = left */
   wink?: 1 | -1;
@@ -289,8 +326,136 @@ const FACES: Record<Face, Ex> = {
   shout: {lid: 0.7, browY: -6, tilt: 0.32, mouth: 'shout'},
   pout: {lid: 0.66, browY: 1, tilt: 0.22, mouth: 'pout', flush: 0.45},
   smug: {lid: 0.5, browY: -3, tilt: 0.12, browR: -8, mouth: 'smirk'},
+  love: {lid: 1, browY: -8, tilt: -0.15, mouth: 'smile', eyes: 'heart', flush: 0.9, fx: ['hearts']},
+  dizzy: {lid: 1, browY: 2, tilt: -0.3, mouth: 'wavy', eyes: 'spiral', fx: ['stars']},
+  terrified: {lid: 1.2, browY: -20, tilt: -0.6, mouth: 'wail', eyes: 'tiny', sweat: true, fx: ['shock', 'gloom']},
+  deadpan: {lid: 0.62, browY: 0, tilt: 0, mouth: 'flat', eyes: 'dot'},
+  excited: {lid: 1.1, browY: -14, tilt: -0.12, mouth: 'grin', eyes: 'star', flush: 0.5, fx: ['sparkles']},
+  embarrassed: {lid: 0.6, browY: -2, tilt: -0.3, mouth: 'lopsided', flush: 1, sweat: true},
+  proud: {lid: 0, browY: -8, tilt: -0.06, mouth: 'smirk', closed: 'up', flush: 0.25, fx: ['sparkles']},
+  confused: {lid: 0.9, browY: -6, tilt: 0, browR: -16, mouth: 'wavy', fx: ['question']},
+  relieved: {lid: 0, browY: -2, tilt: -0.3, mouth: 'smile', closed: 'down', fx: ['exhale']},
+  jealous: {lid: 0.5, browY: 2, tilt: 0.35, mouth: 'pout', eyes: 'side', flush: 0.15},
+  tired: {lid: 0.36, browY: 5, tilt: -0.1, mouth: 'yawn', fx: ['bags']},
+  hungry: {lid: 1, browY: -6, tilt: -0.15, mouth: 'drool', eyes: 'star'},
+  scheming: {lid: 0.55, browY: 3, tilt: 0.45, mouth: 'grin', fx: ['glint']},
+  determined: {lid: 0.8, browY: 4, tilt: 0.55, mouth: 'clench', eyes: 'fire'},
+  joycry: {lid: 0, browY: -8, tilt: -0.4, mouth: 'laugh', closed: 'up', tears: true},
+  nervous: {lid: 0.95, browY: -8, tilt: -0.4, mouth: 'clench', sweat: true},
+  gasp: {lid: 1.25, browY: -22, tilt: -0.1, mouth: 'o', eyes: 'tiny', fx: ['exclaim']},
+  gloom: {lid: 0.5, browY: 6, tilt: -0.3, mouth: 'frown', fx: ['gloom']},
 };
+// sleeping / singing get their own comic marks
+FACES.sleep.fx = ['zzz']; FACES.sing.fx = ['notes']; FACES.sad.fx = ['gloom'];
 export const FACE_NAMES = Object.keys(FACES) as Face[];
+
+/* ---------------- v8 small shape helpers ---------------- */
+function heartPath(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.9);
+  ctx.bezierCurveTo(x - s * 1.5, y - s * 0.1, x - s * 0.8, y - s * 1.1, x, y - s * 0.35);
+  ctx.bezierCurveTo(x + s * 0.8, y - s * 1.1, x + s * 1.5, y - s * 0.1, x, y + s * 0.9);
+  ctx.closePath();
+}
+function starPath(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, pts: number) {
+  ctx.beginPath();
+  const n = pts * 2;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const rr = i % 2 ? r * (pts === 4 ? 0.28 : 0.45) : r;
+    const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+    if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+  }
+  ctx.closePath();
+}
+const rr = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string, lw = 6) => {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+};
+/** v8 handheld props. (x,y) = the hand; props are drawn UNDER the fist so the hand grips them. 'valigia' hangs from the LEFT hand. */
+function drawProp(ctx: CanvasRenderingContext2D, prop: Prop, x: number, y: number, frame: number, look: Look) {
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  switch (prop) {
+    case 'espresso': {
+      ctx.beginPath(); ctx.ellipse(x, y + 8, 44, 11, 0, 0, Math.PI * 2); ctx.fillStyle = '#f1eef8'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+      rr(ctx, x - 26, y - 34, 52, 42, 12, '#f6f3fc', 6);
+      ctx.beginPath(); ctx.arc(x + 30, y - 14, 15, -1.2, 1.2); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.fillStyle = '#5a3524'; ctx.beginPath(); ctx.ellipse(x, y - 33, 22, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 5;
+      for (let i = 0; i < 2; i++) { const ph = (frame * 0.7 + i * 20) % 40; ctx.globalAlpha = 1 - ph / 40; ctx.beginPath(); ctx.moveTo(x - 8 + i * 16, y - 40 - ph); ctx.quadraticCurveTo(x - 16 + i * 16 + Math.sin(ph * 0.3) * 6, y - 52 - ph, x - 8 + i * 16, y - 62 - ph); ctx.stroke(); }
+      break; }
+    case 'phone': {
+      ctx.save(); ctx.translate(x + 4, y - 18); ctx.rotate(0.14);
+      rr(ctx, -19, -44, 38, 72, 8, '#1d1a28', 6); ctx.fillStyle = `rgba(140,200,255,${0.8 + Math.sin(frame * 0.2) * 0.1})`; ctx.beginPath(); ctx.roundRect(-14, -38, 28, 56, 4); ctx.fill();
+      ctx.restore(); break; }
+    case 'gelato': {
+      ctx.beginPath(); ctx.moveTo(x - 20, y - 8); ctx.lineTo(x + 20, y - 8); ctx.lineTo(x, y + 52); ctx.closePath(); ctx.fillStyle = '#e6b66a'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(120,70,20,0.5)'; ctx.beginPath(); ctx.moveTo(x - 12, y - 6); ctx.lineTo(x + 6, y + 30); ctx.moveTo(x + 12, y - 6); ctx.lineTo(x - 6, y + 30); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y - 26, 27, 0, Math.PI * 2); ctx.fillStyle = '#f7a8c4'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + 4, y - 62, 22, 0, Math.PI * 2); ctx.fillStyle = '#9fe0cf'; ctx.fill(); ctx.stroke();
+      break; }
+    case 'pizza': {
+      ctx.beginPath(); ctx.moveTo(x - 38, y - 70); ctx.quadraticCurveTo(x, y - 84, x + 38, y - 70); ctx.lineTo(x + 4, y + 6); ctx.closePath(); ctx.fillStyle = '#efb347'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 38, y - 70); ctx.quadraticCurveTo(x, y - 84, x + 38, y - 70); ctx.lineWidth = 14; ctx.strokeStyle = '#c98a35'; ctx.stroke();
+      [[x - 14, y - 50], [x + 12, y - 40], [x - 2, y - 20]].forEach(([px, py]) => { ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fillStyle = '#c4443f'; ctx.fill(); });
+      ctx.strokeStyle = 'rgba(255,240,180,0.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 26, y - 62); ctx.quadraticCurveTo(x - 20, y - 20, x - 4, y - 4); ctx.stroke();
+      break; }
+    case 'valigia': {
+      ctx.beginPath(); ctx.moveTo(x - 6, y + 10); ctx.lineTo(x - 6, y + 34); ctx.moveTo(x + 6, y + 10); ctx.lineTo(x + 6, y + 34); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+      rr(ctx, x - 50, y + 30, 100, 76, 10, '#9a5a3a', 7);
+      ctx.strokeStyle = '#d9a35a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x - 50, y + 56); ctx.lineTo(x + 50, y + 56); ctx.moveTo(x - 50, y + 80); ctx.lineTo(x + 50, y + 80); ctx.stroke();
+      rr(ctx, x - 9, y + 62, 18, 14, 4, '#e8c25a', 4);
+      break; }
+    case 'umbrella': {
+      ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(x + 4, y + 70); ctx.lineTo(x + 20, y - 150); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 6, y + 10); ctx.quadraticCurveTo(x + 6, y - 40, x + 18, y - 150); ctx.lineTo(x + 30, y - 150); ctx.quadraticCurveTo(x + 36, y - 40, x + 10, y + 10); ctx.closePath(); ctx.fillStyle = look.topColor || '#b0443a'; ctx.fill(); ctx.lineWidth = 6; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x - 6, y + 82, 12, 0.3, Math.PI * 1.1); ctx.lineWidth = 10; ctx.stroke();
+      break; }
+    case 'map': {
+      ctx.save(); ctx.translate(x + 6, y - 26); ctx.rotate(-0.1);
+      rr(ctx, -46, -40, 92, 80, 4, '#efe2b8', 6); ctx.strokeStyle = 'rgba(90,60,30,0.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-15, -40); ctx.lineTo(-15, 40); ctx.moveTo(16, -40); ctx.lineTo(16, 40); ctx.stroke();
+      ctx.strokeStyle = '#c4443f'; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(-36, 24); ctx.quadraticCurveTo(-4, -30, 34, -8); ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore(); break; }
+    case 'flower': {
+      ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x + 4, y - 74); ctx.stroke(); ctx.strokeStyle = '#4f9a58'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x + 4, y - 74); ctx.stroke();
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + 0.3; ctx.beginPath(); ctx.arc(x + 4 + Math.cos(a) * 17, y - 88 + Math.sin(a) * 17, 13, 0, Math.PI * 2); ctx.fillStyle = '#e8506a'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(x + 4, y - 88, 11, 0, Math.PI * 2); ctx.fillStyle = '#f2c230'; ctx.fill(); ctx.stroke();
+      break; }
+    case 'camera': {
+      ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x - 30, y - 50); ctx.quadraticCurveTo(x - 60, y - 120, x - 100, y - 70); ctx.stroke();
+      rr(ctx, x - 44, y - 52, 88, 60, 10, '#3a3648', 6); rr(ctx, x - 22, y - 62, 30, 14, 4, '#524d66', 5);
+      ctx.beginPath(); ctx.arc(x, y - 22, 20, 0, Math.PI * 2); ctx.fillStyle = '#15121f'; ctx.fill(); ctx.lineWidth = 6; ctx.stroke(); ctx.beginPath(); ctx.arc(x - 6, y - 28, 6, 0, Math.PI * 2); ctx.fillStyle = 'rgba(160,200,255,0.8)'; ctx.fill();
+      break; }
+    case 'baguette': {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(0.42);
+      rr(ctx, -15, -170, 30, 190, 15, '#d9a24e', 7); ctx.strokeStyle = 'rgba(120,70,20,0.55)'; ctx.lineWidth = 4;
+      for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-8, -150 + i * 32); ctx.lineTo(8, -138 + i * 32); ctx.stroke(); }
+      ctx.restore(); break; }
+    case 'cane': {
+      ctx.strokeStyle = INK; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.lineTo(x + 6, y + 220); ctx.stroke(); ctx.strokeStyle = '#8a6a4a'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.lineTo(x + 6, y + 220); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(x + 14, y - 4, 16, Math.PI * 0.9, Math.PI * 2.1); ctx.stroke(); ctx.strokeStyle = '#8a6a4a'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(x + 14, y - 4, 16, Math.PI * 0.9, Math.PI * 2.1); ctx.stroke();
+      break; }
+    case 'balloon': {
+      const sw = Math.sin(frame * 0.05) * 8;
+      ctx.strokeStyle = 'rgba(40,30,60,0.8)'; ctx.lineWidth = 3; const bx = Math.max(x + 96, 520); // v8 fix: the balloon floated BEHIND the head (props are drawn before the head) -> it floats beside it
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 30 + sw, y - 120, bx + sw * 1.5, y - 250); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(bx + sw * 1.5, y - 296, 40, 50, 0.1, 0, Math.PI * 2); ctx.fillStyle = '#e24a5a'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(bx - 16 + sw * 1.5, y - 314, 9, 15, 0.5, 0, Math.PI * 2); ctx.fill();
+      break; }
+    case 'newspaper': {
+      ctx.save(); ctx.translate(x + 2, y - 30); ctx.rotate(0.12);
+      rr(ctx, -42, -56, 84, 92, 3, '#e8e2d2', 6); ctx.fillStyle = 'rgba(40,30,50,0.65)'; ctx.fillRect(-32, -46, 64, 9);
+      ctx.strokeStyle = 'rgba(40,30,50,0.45)'; ctx.lineWidth = 3; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(-32, -26 + i * 11); ctx.lineTo(32, -26 + i * 11); ctx.stroke(); }
+      ctx.restore(); break; }
+    case 'wine': {
+      ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 36); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - 16, y + 4); ctx.lineTo(x + 16, y + 4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 24, y - 92); ctx.quadraticCurveTo(x - 26, y - 40, x, y - 36); ctx.quadraticCurveTo(x + 26, y - 40, x + 24, y - 92); ctx.closePath(); ctx.fillStyle = 'rgba(245,242,255,0.85)'; ctx.fill(); ctx.lineWidth = 6; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 24, y - 66); ctx.quadraticCurveTo(x, y - 60, x + 24, y - 66); ctx.quadraticCurveTo(x + 24, y - 40, x, y - 37); ctx.quadraticCurveTo(x - 24, y - 40, x - 24, y - 66); ctx.fillStyle = '#8a1f3a'; ctx.fill();
+      break; }
+  }
+  ctx.restore();
+}
+const LEFT_PROPS: Prop[] = ['valigia'];
+const rimCache = new Map<string, HTMLCanvasElement>();
 
 /* ---------------- main ---------------- */
 export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharState, frame: number, fx: LightFx, res: number) {
@@ -364,12 +529,23 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     ctx.scale(1, 1 + breath);
     ctx.translate(-HX, -690);
     // arms behind torso: left (viewer-left)
-    const pa = ARMS[s.armsA];
-    const pb = ARMS[s.armsB];
+    const prop = s.prop ?? look.prop;
+    const rightProp = !!prop && !LEFT_PROPS.includes(prop) && prop !== 'cane' && prop !== 'umbrella' && prop !== 'balloon';
+    const holdPose = (a: Arms): Arms => (a === 'rest' && rightProp && s.walk === null ? 'propUp' : a);
+    const pa = ARMS[holdPose(s.armsA)];
+    const pb = ARMS[holdPose(s.armsB)];
     const t = clamp(s.armsT);
     const idle = Math.sin(frame * 0.05 + s.seed) * 4;
     const L = lerpPts(pa.l, pb.l, t).map(([x, y], i) => [x, y + (i > 0 ? idle : 0)] as P);
     const R = lerpPts(pa.r, pb.r, t).map(([x, y], i) => [x, y + (i > 0 ? -idle : 0)] as P);
+    // v8 walking: opposite arm swing (v7 arms hung dead while the legs walked) + shoulders ride the footfalls
+    if (s.walk !== null && s.armsB === 'rest' && s.armsA === 'rest') {
+      const sw = Math.sin(s.walk) * 30;
+      if (!LEFT_PROPS.includes(prop as Prop)) { L[1][0] += -sw * 0.5; L[2][0] += -sw; L[2][1] -= Math.abs(sw) * 0.18; }
+      if (!rightProp) { R[1][0] += sw * 0.5; R[2][0] += sw; R[2][1] -= Math.abs(sw) * 0.18; }
+    }
+    // v8 shoulders breathe: the whole arm chain lifts a few px on the inhale (was: only the torso scaled)
+    L[0][1] -= breath * 120; R[0][1] -= breath * 120;
     if (s.armsB === 'wave' && t > 0.5) R[2] = [R[2][0] + Math.sin(frame * 0.5) * 22, R[2][1]];
     if (s.armsB === 'clap' && t > 0.5) { const c = Math.abs(Math.sin(frame * 0.55)) * 34; L[2] = [L[2][0] - c, L[2][1]]; R[2] = [R[2][0] + c, R[2][1]]; }
     if (s.armsB === 'beckon' && t > 0.5) R[2] = [R[2][0] - Math.max(0, Math.sin(frame * 0.4)) * 30, R[2][1] + Math.sin(frame * 0.4) * 10];
@@ -380,11 +556,17 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       R.forEach((pt, i) => { if (i > 0) pt[1] -= b * (i === 2 ? 1 : 0.5); });
     }
     limb(ctx, L, 52, tc, bt, sd + 20);
+    if (prop && LEFT_PROPS.includes(prop)) drawProp(ctx, prop, L[2][0], L[2][1], frame, look);
     shape(ctx, circlePts(L[2][0] + 17, L[2][1] - 2, 11, 15, 10), skin, sd + 22, bt, 6, 1); // thumb (v6: hands were bare mittens)
     shape(ctx, circlePts(L[2][0], L[2][1] + 8, 26, 27, 14), skin, sd + 21, bt, 7, 1);
 
     // torso
     shape(ctx, polyPts([[222, 432], [418, 432], [436, 696], [204, 696]], 3), tc, sd + 30, bt, 9, 2);
+    if (look.stripes) { // v8 breton stripes clipped to the torso
+      ctx.save(); ctx.beginPath(); ctx.moveTo(224, 434); ctx.lineTo(416, 434); ctx.lineTo(434, 694); ctx.lineTo(206, 694); ctx.closePath(); ctx.clip();
+      ctx.fillStyle = look.stripes; for (let yy = 452; yy < 700; yy += 44) ctx.fillRect(190, yy, 260, 20);
+      ctx.restore();
+    }
     const dark = shadeCol(tc.startsWith('#') ? tc : '#888888', 0.78);
     if (look.top === 'hoodie') {
       shape(ctx, polyPts([[246, 590], [394, 590], [410, 672], [230, 672]], 3), dark, sd + 31, bt, 7, 1.5);
@@ -430,6 +612,13 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     }
     // right arm in front of torso
     limb(ctx, R, 52, tc, bt, sd + 40);
+    if (prop && !LEFT_PROPS.includes(prop)) drawProp(ctx, prop, R[2][0], R[2][1], frame, look);
+    if (look.bowtie) { // drawn here so it sits on the collar in front of the torso
+      ctx.save(); ctx.fillStyle = look.bowtie; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(HX, 452); ctx.lineTo(HX - 34, 436); ctx.lineTo(HX - 34, 468); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(HX, 452); ctx.lineTo(HX + 34, 436); ctx.lineTo(HX + 34, 468); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(HX, 452, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
     shape(ctx, circlePts(R[2][0] - 17, R[2][1] - 2, 11, 15, 10), skin, sd + 42, bt, 6, 1);
     shape(ctx, circlePts(R[2][0], R[2][1] + 8, 26, 27, 14), skin, sd + 41, bt, 7, 1);
     ctx.restore();
@@ -475,6 +664,9 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     const stroke = () => { ctx.lineWidth = 9 * INK_K; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke(); };
     const fillPath = (c: string) => { ctx.fillStyle = c; ctx.fill(); stroke(); };
     ctx.save();
+    // v8 secondary motion: the hat lags the head (spring), lifts on an expression pop and bounces on speech stress
+    const lag = Math.sin(frame * 0.09 + s.seed) * 0.012 - (s.pop ?? 0) * 0.07 - (s.stress ?? 0) * 0.02;
+    ctx.translate(HX, HY - 40); ctx.rotate(lag); ctx.translate(-HX, -(HY - 40) - (s.pop ?? 0) * 10 - (s.stress ?? 0) * 3);
     if (h === 'chef') {
       [[246, 82, 46], [320, 56, 54], [394, 82, 46]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); fillPath(hc); });
       ctx.beginPath(); ctx.roundRect(226, 96, 188, 52, 10); fillPath(hc);
@@ -498,6 +690,20 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       ctx.beginPath(); ctx.roundRect(172, 150, 296, 56, 18); ctx.fillStyle = '#1d1a28'; ctx.fill(); stroke();
       ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.roundRect(196, 160, 120, 10, 5); ctx.fill();
       ctx.fillStyle = '#f1eef8'; ctx.beginPath(); ctx.roundRect(300, 52, 40, 92, 8); ctx.fill();
+    } else if (h === 'gondolier') {
+      ctx.beginPath(); ctx.ellipse(320, 138, 206, 30, 0, 0, Math.PI * 2); fillPath(hc);
+      ctx.beginPath(); ctx.roundRect(236, 62, 168, 82, 12); fillPath(hc);
+      ctx.beginPath(); ctx.roundRect(236, 104, 168, 26, 4); ctx.fillStyle = '#c4443f'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.strokeStyle = 'rgba(120,90,30,0.4)'; ctx.lineWidth = 3; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(250 + i * 28, 70); ctx.lineTo(250 + i * 28, 100); ctx.stroke(); }
+    } else if (h === 'carabiniere') {
+      ctx.beginPath(); ctx.moveTo(178, 156); ctx.quadraticCurveTo(176, 56, 320, 56); ctx.quadraticCurveTo(464, 56, 462, 156); ctx.closePath(); fillPath('#1c2236');
+      ctx.beginPath(); ctx.roundRect(180, 116, 280, 20, 4); ctx.fillStyle = '#c4443f'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(320, 160, 170, 24, 0, 0, Math.PI * 2); fillPath('#11141f');
+      ctx.beginPath(); ctx.arc(320, 96, 16, 0, Math.PI * 2); ctx.fillStyle = '#d9d6e4'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+    } else if (h === 'tophat') {
+      ctx.beginPath(); ctx.ellipse(320, 128, 190, 28, 0, 0, Math.PI * 2); fillPath(hc);
+      ctx.beginPath(); ctx.roundRect(232, -44, 176, 180, 12); fillPath(hc);
+      ctx.beginPath(); ctx.roundRect(232, 86, 176, 28, 4); ctx.fillStyle = '#c4443f'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
     } else if (h === 'beanie') {
       ctx.beginPath(); ctx.moveTo(172, 176); ctx.quadraticCurveTo(168, 46, 320, 46); ctx.quadraticCurveTo(472, 46, 468, 176); ctx.closePath(); fillPath(hc);
       ctx.beginPath(); ctx.roundRect(166, 148, 308, 46, 20); fillPath(dk);
@@ -593,11 +799,13 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     const ex: Ex = ft <= 0 ? exA : {
       lid: lerp(exA.lid, exB.lid, ft), browY: lerp(exA.browY, exB.browY, ft), tilt: lerp(exA.tilt, exB.tilt, ft),
       browR: lerp(exA.browR ?? 0, exB.browR ?? 0, ft), mouth: pick.mouth, closed: pick.closed,
-      wink: pick.wink, sparkle: pick.sparkle, tears: pick.tears, sweat: pick.sweat, vein: pick.vein,
+      wink: pick.wink, sparkle: pick.sparkle, tears: pick.tears, sweat: pick.sweat, vein: pick.vein, eyes: pick.eyes, fx: pick.fx,
       flush: lerp(exA.flush ?? 0, exB.flush ?? 0, ft),
     };
     // v7: head yaw = gaze + body facing; features may travel further (3/4 -> near profile) and the face narrows more
-    const lk = clamp(s.lookX + (s.facing ?? 0), -1.5, 1.5);
+    // v8 micro-saccades: the eyes of a living person never rest on one pixel; tiny jumps every ~0.6-1.3 s
+    const micro = n2('ms' + s.seed, Math.floor(frame / 31), 0) * 0.07;
+    const lk = clamp(s.lookX + (s.facing ?? 0) + micro, -1.5, 1.5);
     const ox = lk * 46;
     const oy = s.lookY * 20 + 8;
     ctx.save();
@@ -632,6 +840,16 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         if (ex.closed === 'up' || winkShut) { ctx.moveTo(x - 24, y + 6); ctx.quadraticCurveTo(x, y - 20, x + 24, y + 6); }
         else { ctx.moveTo(x - 24, y - 4); ctx.quadraticCurveTo(x, y + 18, x + 24, y - 4); }
         ctx.stroke();
+      } else if (ex.eyes) {
+        const cy = y + 6;
+        const ex0 = x + lk * 3;
+        if (ex.eyes === 'heart') { const k = 1 + Math.sin(frame * 0.35) * 0.1; heartPath(ctx, ex0, cy, 24 * k); ctx.fillStyle = '#ff3f6f'; ctx.fill(); ctx.lineWidth = 5; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(ex0 - 9, cy - 8, 4, 0, Math.PI * 2); ctx.fill(); }
+        else if (ex.eyes === 'spiral') { ctx.lineWidth = 5; ctx.beginPath(); const rot = frame * 0.45 * side; for (let i = 0; i <= 44; i++) { const a = i * 0.46 + rot, r = i * 0.64; const px = ex0 + Math.cos(a) * r, py = cy + Math.sin(a) * r; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); } ctx.stroke(); }
+        else if (ex.eyes === 'tiny') { const jx = Math.sin(frame * 1.7 + side) * 1.5; ctx.fillStyle = '#fbfaff'; ctx.beginPath(); ctx.ellipse(ex0, cy, 23, 25, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(ex0 + jx, cy, 4.8, 0, Math.PI * 2); ctx.fill(); }
+        else if (ex.eyes === 'dot') { ctx.beginPath(); ctx.arc(ex0, cy + 2, 5.6, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 24, cy - 10); ctx.lineTo(x + 24, cy - 10); ctx.stroke(); }
+        else if (ex.eyes === 'star') { ctx.beginPath(); ctx.ellipse(ex0, cy, 13, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; starPath(ctx, ex0 + 3, cy - 5, 9 + Math.sin(frame * 0.4 + side) * 2, 4); ctx.fill(); ctx.beginPath(); ctx.arc(ex0 - 5, cy + 7, 3, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(x - 24, cy - 17); ctx.quadraticCurveTo(x, cy - 28, x + 24, cy - 17); ctx.stroke(); }
+        else if (ex.eyes === 'side') { ctx.beginPath(); ctx.ellipse(x + 15, cy + 2, 9, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 24, cy - 7); ctx.lineTo(x + 26, cy - 7); ctx.stroke(); }
+        else { ctx.beginPath(); ctx.ellipse(ex0, cy, 10.5, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ff9a2e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(ex0, cy, 17, 21, 0, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = INK; ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(ex0 + 3, cy - 5, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 24, cy - 14); ctx.quadraticCurveTo(x, cy - 20, x + 24, cy - 10 + (side > 0 ? 0 : 0)); ctx.stroke(); }
       } else {
         const eh = Math.max(4, 12 * Math.min(lid, 1.2));
         const cy = y + 6;
@@ -661,7 +879,7 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
     ctx.lineWidth = 7;
     [-1, 1].forEach((side) => {
       const x = side * 54;
-      const y = -46 + ex.browY + (side === 1 && ex.browR ? ex.browR : 0);
+      const y = -46 + ex.browY + (side === 1 && ex.browR ? ex.browR : 0) - (s.stress ? clamp(s.stress) * 6 : 0);
       const inner = ex.tilt * 34; // + = inner end down (sly/angry), - = inner end up (sad)
       ctx.beginPath();
       ctx.moveTo(x - side * 27, y + inner);
@@ -697,6 +915,20 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       ctx.ellipse(0, my + 10, 34, o, 0, 0, Math.PI * 2); ctx.fillStyle = '#2b1a26'; ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#e0607a'; ctx.beginPath(); ctx.ellipse(0, my + 10 + o * 0.55, 20, o * 0.4, 0, 0, Math.PI * 2); ctx.fill();
     }
+    else if (ex.mouth === 'grin' || ex.mouth === 'drool') {
+      ctx.moveTo(-34, my - 6); ctx.lineTo(34, my - 6); ctx.quadraticCurveTo(28, my + 32, 0, my + 34); ctx.quadraticCurveTo(-28, my + 32, -34, my - 6); ctx.closePath();
+      ctx.fillStyle = '#2b1a26'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f6f3fc'; ctx.beginPath(); ctx.roundRect(-29, my - 4, 58, 11, 4); ctx.fill();
+      ctx.fillStyle = '#e0607a'; ctx.beginPath(); ctx.ellipse(0, my + 26, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
+      if (ex.mouth === 'drool') { const dl = 14 + ((frame * 0.7) % 30); ctx.fillStyle = 'rgba(190,225,255,0.95)'; ctx.strokeStyle = 'rgba(60,90,160,0.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(22, my + 28); ctx.quadraticCurveTo(26, my + 30 + dl, 20, my + 34 + dl); ctx.quadraticCurveTo(14, my + 30 + dl, 22, my + 28); ctx.fill(); ctx.stroke(); }
+    }
+    else if (ex.mouth === 'yawn') { const o = 26 + Math.sin(frame * 0.12) * 5; ctx.ellipse(0, my + 10, 20, o, 0, 0, Math.PI * 2); ctx.fillStyle = '#2b1a26'; ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e0607a'; ctx.beginPath(); ctx.ellipse(0, my + 10 + o * 0.5, 13, o * 0.38, 0, 0, Math.PI * 2); ctx.fill(); }
+    else if (ex.mouth === 'clench') {
+      ctx.moveTo(-32, my - 2); ctx.quadraticCurveTo(0, my - 8, 32, my - 2); ctx.lineTo(27, my + 17); ctx.quadraticCurveTo(0, my + 24, -27, my + 17); ctx.closePath();
+      ctx.fillStyle = '#f6f3fc'; ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-30, my + 8); ctx.quadraticCurveTo(0, my + 12, 30, my + 8); [-12, 0, 12].forEach((x) => { ctx.moveTo(x, my - 4); ctx.lineTo(x, my + 20); }); ctx.stroke();
+    }
+    else if (ex.mouth === 'lopsided') { ctx.moveTo(-24, my + 6); ctx.quadraticCurveTo(-4, my - 8, 10, my + 6); ctx.quadraticCurveTo(24, my + 14, 32, my - 6); ctx.stroke(); }
     else if (ex.mouth === 'pout') { ctx.moveTo(-14, my + 2); ctx.quadraticCurveTo(0, my - 8, 14, my + 2); ctx.quadraticCurveTo(0, my + 12, -14, my + 2); ctx.stroke(); }
     else if (ex.mouth === 'laugh') {
       const o = 8 + Math.abs(Math.sin(frame * 0.7)) * 12;
@@ -754,6 +986,46 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
       ctx.restore();
     }
     ctx.restore();
+    // v8 comic effects, faded in/out with the expression blend
+    const ftt = clamp(s.faceT ?? 0);
+    if (ftt <= 0) drawFx(exA, 1, ox, oy); else { drawFx(exA, 1 - ftt, ox, oy); drawFx(exB, ftt, ox, oy); }
+  };
+
+  const drawFx = (ex: Ex, a: number, ox: number, oy: number) => {
+    if (!ex.fx || a < 0.02) return;
+    const age = s.since ?? 9;
+    const pulse = clamp(age / 0.18); // pop-in
+    ctx.save(); ctx.globalAlpha = a; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ex.fx.forEach((f) => {
+      if (f === 'hearts') {
+        for (let i = 0; i < 3; i++) { const ph = ((frame * 0.55 + i * 30) % 90) / 90; const x = HX + 70 + i * 44 - 40 + Math.sin(ph * 6 + i) * 12, y = HY - HR + 10 - ph * 100; ctx.globalAlpha = a * Math.sin(Math.PI * ph); heartPath(ctx, x, y, 11 + (1 - ph) * 9); ctx.fillStyle = '#ff5c8a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke(); }
+      } else if (f === 'sparkles') {
+        [[HX - HR + 6, HY - HR + 36], [HX + HR + 4, HY - HR + 8], [HX + HR + 30, HY + 20], [HX - HR - 18, HY + 6]].forEach(([x, y], i) => { const k = (9 + 8 * Math.abs(Math.sin(frame * 0.22 + i * 1.9))) * pulse; starPath(ctx, x, y, k, 4); ctx.fillStyle = '#ffe27a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); });
+      } else if (f === 'question' || f === 'exclaim') {
+        ctx.save(); ctx.translate(HX + HR - 6, HY - HR - 10 - Math.sin(Math.PI * clamp(age / 0.4)) * 14); ctx.rotate(0.22); ctx.scale(pulse, pulse);
+        ctx.font = '900 96px "Montserrat", "Arial Black", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 14; ctx.strokeStyle = INK; ctx.strokeText(f === 'question' ? '?' : '!', 0, 0); ctx.fillStyle = f === 'question' ? '#fff3b0' : '#ff7a6a'; ctx.fillText(f === 'question' ? '?' : '!', 0, 0); ctx.restore();
+      } else if (f === 'shock') {
+        ctx.strokeStyle = INK; ctx.lineWidth = 8; const e = 0.6 + 0.4 * Math.abs(Math.sin(frame * 0.5));
+        for (let i = 0; i < 7; i++) { const an = Math.PI * (1.12 + (i / 6) * 0.76); const r0 = HR + 22, r1 = HR + 22 + 34 * e * pulse; ctx.beginPath(); ctx.moveTo(HX + Math.cos(an) * r0, HY + Math.sin(an) * r0); ctx.lineTo(HX + Math.cos(an) * r1, HY + Math.sin(an) * r1); ctx.stroke(); }
+      } else if (f === 'gloom') {
+        ctx.strokeStyle = 'rgba(70,56,120,0.85)'; ctx.lineWidth = 7;
+        [[-96, 30], [-58, 52], [-18, 38], [24, 58], [64, 36], [100, 48]].forEach(([dx, len], i) => { const l = len * pulse * (0.9 + 0.1 * Math.sin(frame * 0.2 + i)); ctx.beginPath(); ctx.moveTo(HX + ox * 0.5 + dx, HY - HR + 36); ctx.lineTo(HX + ox * 0.5 + dx, HY - HR + 36 + l); ctx.stroke(); });
+      } else if (f === 'stars') {
+        for (let i = 0; i < 3; i++) { const an = frame * 0.14 + i * 2.094; starPath(ctx, HX + Math.cos(an) * 96, HY - HR - 14 + Math.sin(an) * 20, 13, 5); ctx.fillStyle = '#ffd84a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); }
+      } else if (f === 'bags') {
+        ctx.strokeStyle = 'rgba(90,70,140,0.7)'; ctx.lineWidth = 5; [-1, 1].forEach((sd2) => { ctx.beginPath(); ctx.arc(HX + ox + sd2 * 54, HY + oy + 24, 24, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke(); });
+      } else if (f === 'exhale') {
+        for (let i = 0; i < 3; i++) { const ph = ((frame * 0.5 + i * 14) % 42) / 42; ctx.globalAlpha = a * (1 - ph) * 0.9; ctx.fillStyle = '#f4f1fc'; ctx.strokeStyle = 'rgba(40,30,70,0.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(HX + ox + 56 + ph * 80, HY + oy + 84 - ph * 18, 10 + ph * 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      } else if (f === 'glint') {
+        [-1, 1].forEach((sd2) => { const k = 6 + 7 * Math.max(0, Math.sin(frame * 0.16 + (sd2 > 0 ? 1 : 0))); starPath(ctx, HX + ox + sd2 * 54 - 7, HY + oy - 2, k, 4); ctx.fillStyle = '#fff'; ctx.fill(); });
+      } else if (f === 'zzz') {
+        for (let i = 0; i < 3; i++) { const ph = ((frame * 0.4 + i * 26) % 78) / 78; ctx.save(); ctx.globalAlpha = a * Math.sin(Math.PI * ph); ctx.translate(HX + HR - 20 + ph * 60, HY - HR + 30 - ph * 90); ctx.font = `900 ${34 + i * 12}px "Arial Black", sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.strokeText('Z', 0, 0); ctx.fillStyle = '#d8e4ff'; ctx.fillText('Z', 0, 0); ctx.restore(); }
+      } else if (f === 'notes') {
+        for (let i = 0; i < 2; i++) { const ph = ((frame * 0.5 + i * 36) % 72) / 72; const x = HX + HR - 10 + ph * 70 + i * 20, y = HY - HR + 40 - ph * 80; ctx.globalAlpha = a * Math.sin(Math.PI * ph); ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(x, y, 13, 9, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x + 11, y - 2); ctx.lineTo(x + 11, y - 46); ctx.quadraticCurveTo(x + 30, y - 38, x + 24, y - 20); ctx.stroke(); }
+      }
+    });
+    ctx.restore();
   };
 
   backHair();
@@ -782,12 +1054,27 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
   ctx.restore();
 
   if (fx.rim > 0) {
+    // v8 audit F3: the halo was ONE 9px gaussian blur of the silhouette = a fuzzy white glow that smeared the ink line ('ugly blur').
+    // The film has a CRISP pale paper-sticker border + a faint soft falloff. Dilate the silhouette with offset copies (hard edge), then
+    // add a very soft glow BEHIND it.
+    const W = canvas.width, H = canvas.height;
+    const key = `${W}x${H}`;
+    let tmp = rimCache.get(key);
+    if (!tmp) { tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; rimCache.set(key, tmp); }
+    const tc = tmp.getContext('2d')!;
+    tc.setTransform(1, 0, 0, 1, 0, 0); tc.globalCompositeOperation = 'source-over'; tc.globalAlpha = 1; tc.filter = 'none'; tc.clearRect(0, 0, W, H);
+    const r = Math.max(2.5, 6.2 * res);
+    const n = res >= 0.8 ? 12 : 8;
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; tc.drawImage(canvas, Math.cos(a) * r, Math.sin(a) * r); }
+    tc.globalCompositeOperation = 'source-in'; tc.fillStyle = 'rgb(236,233,247)'; tc.fillRect(0, 0, W, H);
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'destination-over';
-    ctx.filter = `blur(${Math.max(2, 9 * res)}px) brightness(0) invert(1)`;
-    ctx.globalAlpha = fx.rim;
-    ctx.drawImage(canvas, 0, 0);
+    ctx.globalAlpha = Math.min(1, 0.45 + fx.rim * 1.1);
+    ctx.drawImage(tmp, 0, 0);
+    ctx.filter = `blur(${Math.max(2, 7 * res)}px)`;
+    ctx.globalAlpha = fx.rim * 0.5;
+    ctx.drawImage(tmp, 0, 0);
     ctx.restore();
   }
 }
