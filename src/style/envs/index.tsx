@@ -573,13 +573,13 @@ export const ENVS = {
   },
   liceo_corridor: {
     C: LiceoCorridor, bg: '#60668a', fog: ['#6c7298', 10, 34],
-    grade: {tint: [0.9, 1.0, 1.14] as [number, number, number], vignette: 0.68, exposure: 0.66, contrast: 1.12, saturation: 2.1, bloom: 0.45},
+    grade: {tint: [0.95, 1.0, 1.1] as [number, number, number], vignette: 0.68, exposure: 0.66, contrast: 1.12, saturation: 2.6, bloom: 0.45},
     light: {rim: 0.5, shade: '#181c3c', shadeAmt: 0.3, lightDir: 1},
     tint: '#ecf0fa',
   },
   camera_nico: {
     C: CameraNico, bg: '#2a2c4c', fog: ['#30325a', 8, 22],
-    grade: {tint: [0.96, 0.96, 1.06] as [number, number, number], vignette: 0.7, exposure: 1.85, contrast: 1.08, saturation: 0.8, bloom: 0.55},
+    grade: {tint: [0.96, 0.96, 1.06] as [number, number, number], lift: [0.018, 0.018, 0.03] as [number, number, number], vignette: 0.6, exposure: 2.3, contrast: 1.08, saturation: 0.8, bloom: 0.55},
     light: {rim: 0.55, shade: '#0e1034', shadeAmt: 0.36, lightDir: -1},
     tint: '#cdd4f2',
   },
@@ -591,7 +591,7 @@ export const ENVS = {
   },
   casa_party: {
     C: CasaParty, bg: '#3a2c4e', fog: ['#43345a', 11, 34],
-    grade: {tint: [1.04, 0.96, 1.0] as [number, number, number], vignette: 0.68, exposure: 2.2, contrast: 1.08, saturation: 0.7, bloom: 0.62},
+    grade: {tint: [1.04, 0.96, 1.0] as [number, number, number], lift: [0.04, 0.028, 0.034] as [number, number, number], vignette: 0.52, exposure: 2.9, contrast: 1.06, saturation: 0.72, bloom: 0.6},
     light: {rim: 0.62, shade: '#1c1038', shadeAmt: 0.32, lightDir: 1},
     tint: '#ffe4cc',
   },
