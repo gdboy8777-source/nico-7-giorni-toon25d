@@ -19,6 +19,9 @@ import type {Beat} from './types';
  */
 const EXTRAS = Object.keys(LOOKS).filter((k) => !/^(it|bn)/.test(k)); // generic pool (v5: no longer mixes Italian/Bangla specials into other channels' crowds)
 const ITALIAN = Object.keys(LOOKS).filter((k) => k.startsWith('it'));
+/** v16: the Nico episode is a liceo story — extras are TEENAGERS (the generic Italian pool has gondolieri, carabinieri, nonni and a priest) */
+const TEEN_ENVS = new Set(['liceo_aula', 'liceo_corridor', 'camera_nico', 'bagno_nico', 'casa_party']);
+const TEENS = ['curlKid', 'bunGirl', 'longGirl', 'spikyBoy', 'blondeGirl', 'bobGirl', 'swoopBoy', 'glassesKid', 'blueBoy', 'greenKid', 'itRagazza', 'itRagazzo', 'itStudentessa', 'itRagazzaOcchiali', 'itNerd', 'amicaGiada', 'amicaMia', 'matteo', 'ragazzaA', 'ragazzaB'];
 const POOLS: Record<string, string[]> = {it: ITALIAN, bn: Object.keys(LOOKS).filter((k) => /^bn/.test(k)).concat(EXTRAS.slice(0, 4))};
 
 function crowdAt(seed: number, n: number, xs: number[], zr: [number, number], opts: Partial<ActorSpec> = {}, pool: string[] = EXTRAS): ActorSpec[] {
@@ -260,9 +263,27 @@ export function clearFront(framing: string, actors: ActorSpec[]): ActorSpec[] {
   });
 }
 
+/** v16: a classroom / bedroom beat can seat its principals (b.sit = which cast indices sit). Seats are fixed marks that match the chairs / bed edge in italy9. */
+const SEATS: Record<string, Array<[number, number]>> = {liceo_aula: [[-0.7, -0.6], [0.9, -1.0]], camera_nico: [[0.55, -0.75], [-0.9, -0.6]]};
+export function seatPrincipals(b: Beat, actors: ActorSpec[]): ActorSpec[] {
+  if (b.videoFrame) { // portrait pillar-box keeps the centre 40 %: principals stand near the optical axis
+    let n = 0;
+    actors = actors.map((a) => (isExtra(a) || a.back || a.walk ? a : {...a, at: [n++ === 0 ? 0.08 : 0.62, n === 1 ? a.at[1] : -1.3] as [number, number]}));
+  }
+  const marks = SEATS[String(b.env)];
+  if (!marks || !b.sit?.length) return actors;
+  let k = -1;
+  return actors.map((a) => {
+    if (isExtra(a) || a.back || a.walk) return a;
+    k++;
+    if (!b.sit!.includes(k as 0 | 1) || !marks[k]) return a;
+    return {...a, sit: true, legs: true, at: marks[k]};
+  });
+}
+
 export function compileBeat(b: Beat, i: number, ctx: CompileCtx = {}): CompiledShot {
   const shot0 = compileShot(b, i, ctx);
-  const shot = shot0.actors ? {...shot0, actors: declump(seatOnBenches(String(b.env), clearFront(String(b.framing), shot0.actors)))} : shot0;
+  const shot = shot0.actors ? {...shot0, actors: declump(seatOnBenches(String(b.env), clearFront(String(b.framing), seatPrincipals(b, shot0.actors))))} : shot0;
   const seed = b.seed ?? 100 + i * 7;
   const walks = (shot.actors ?? []).some((a) => a.walk); // walking shots keep the authored push (the walkers define the move)
   const cam = walks || b.cam === 'push' ? shot.cam : moveVariant(shot.cam, i, seed, shot.dur);
@@ -273,7 +294,7 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
   const lang = ctx.ch?.lang;
   // v15: backstage people for the opera stage (a stage full of street extras = wrong place)
   const OPERA = ['itMacchinista', 'itBallerina', 'itSuggeritrice', 'itMaestro', 'itCritico', 'itSoprano', 'itTenore', 'itImpresario'];
-  const pool = b.env === 'palco' ? OPERA : (lang && POOLS[lang]) || EXTRAS;
+  const pool = b.env === 'palco' ? OPERA : TEEN_ENVS.has(String(b.env)) ? TEENS : (lang && POOLS[lang]) || EXTRAS;
   const boost = ctx.ch?.acting?.gestureBoost;
   // v6: principals never appear a second time in the background (v5 stills showed the hero's clone standing next to him)
   const principals = new Set<string>(b.cast);
@@ -372,10 +393,10 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
   }
 
   /* ------------------------------------------------------------------ Italian sets: caffè · piazza · vicolo (v5/v6) + trattoria · mercato · stazione (v7) */
-  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione' || b.env === 'canale' || b.env === 'gelateria' || b.env === 'pizzeria' || b.env === 'terrazza' || b.env === 'lungomare' || b.env === 'enoteca' || b.env === 'cucina' || b.env === 'palco') {
+  if (b.env === 'caffe' || b.env === 'piazza' || b.env === 'vicolo' || b.env === 'trattoria' || b.env === 'mercato' || b.env === 'stazione' || b.env === 'canale' || b.env === 'gelateria' || b.env === 'pizzeria' || b.env === 'terrazza' || b.env === 'lungomare' || b.env === 'enoteca' || b.env === 'cucina' || b.env === 'palco' || b.env === 'liceo_aula' || b.env === 'liceo_corridor' || b.env === 'camera_nico' || b.env === 'bagno_nico' || b.env === 'casa_party') {
     const cf = b.env === 'caffe', vi = b.env === 'vicolo', tr = b.env === 'trattoria', me = b.env === 'mercato', stz = b.env === 'stazione';
     // v8 sets: each carries its own staging numbers (all positions verified inside the set bounds)
-    const ca = b.env === 'canale', ge = b.env === 'gelateria', pz = b.env === 'pizzeria', te = b.env === 'terrazza', lm = b.env === 'lungomare', en = b.env === 'enoteca', cu = b.env === 'cucina', pa = b.env === 'palco';
+    const ca = b.env === 'canale', ge = b.env === 'gelateria', pz = b.env === 'pizzeria', te = b.env === 'terrazza', lm = b.env === 'lungomare', en = b.env === 'enoteca', cu = b.env === 'cucina', pa = b.env === 'palco', au = b.env === 'liceo_aula', co = b.env === 'liceo_corridor', cn = b.env === 'camera_nico', bn = b.env === 'bagno_nico', cp = b.env === 'casa_party';
     const ov = ca ? {
       centers: [[-4.8, -1.0], [4.6, 1.0], [-2.6, 2.6], [2.4, -0.2]] as Array<[number, number]>, wb: [-5, 5] as [number, number], wz: [-0.9, -0.2],
       wide: {pos: [1.0 * side, 2.1, 6.4], look: [0, 1.3, -6], fov: 40} as CamKey, orb: {pos: [0, 1.7, 5.4], look: [0, 1.5, -6], fov: 38} as CamKey,
@@ -405,8 +426,26 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
       // v15 palco: stage x +-5.4, z -6.6 .. 5.6; piano (-3.7,-3.3), crates (3.9,-4.3), ghost light (2.3,-0.4): groups keep clear of them
       centers: [[-3.6, -0.6], [3.7, -1.6], [-0.8, -4.6], [1.0, -5.2]] as Array<[number, number]>, wb: [-3.4, 3.4] as [number, number], wz: [-0.8, -1.6],
       wide: {pos: [1.0 * side, 1.9, 5.0], look: [0, 1.4, -4.5], fov: 46} as CamKey, orb: {pos: [0, 1.7, 4.6], look: [0, 1.5, -4.5], fov: 44} as CamKey,
+    } : au ? {
+      // v16 liceo_aula: room x +-5.4, z -6 .. 6; principals' desks at (-0.7,-1.22) and (0.9,-1.57); groups stand clear of desks
+      centers: [[-4.3, -3.4], [3.9, -4.6], [-3.9, 1.6]] as Array<[number, number]>, wb: [-4, 4] as [number, number], wz: [-4.6, -3.8],
+      wide: {pos: [1.0 * side, 1.9, 5.0], look: [0, 1.3, -4.5], fov: 46} as CamKey, orb: {pos: [0, 1.7, 4.6], look: [0, 1.5, -4.5], fov: 44} as CamKey,
+    } : co ? {
+      // v16 liceo_corridor: x +-4.2, z -9 .. 7; doors on the left wall, windows right, vending machines + stair door at z -8.6
+      centers: [[-3.0, -3.6], [3.0, -5.4], [-2.4, -6.8], [2.4, -2.2]] as Array<[number, number]>, wb: [-3.3, 3.3] as [number, number], wz: [-3.4, -6.2],
+      wide: {pos: [0.8 * side, 1.8, 5.6], look: [0, 1.4, -8], fov: 40} as CamKey, orb: {pos: [0, 1.7, 5.2], look: [0, 1.5, -8], fov: 40} as CamKey,
+    } : cn ? {
+      centers: [] as Array<[number, number]>, wb: [-1, 1] as [number, number], wz: [-2.4],
+      wide: {pos: [0.9 * side, 1.7, 4.0], look: [0, 1.0, -3], fov: 46} as CamKey, orb: {pos: [0, 1.6, 4.0], look: [0, 1.2, -3], fov: 46} as CamKey,
+    } : bn ? {
+      centers: [] as Array<[number, number]>, wb: [-1, 1] as [number, number], wz: [-2.4],
+      wide: {pos: [0.5 * side, 1.7, 3.9], look: [0, 1.2, -2], fov: 44} as CamKey, orb: {pos: [0, 1.6, 3.9], look: [0, 1.3, -2], fov: 44} as CamKey,
+    } : cp ? {
+      // v16 casa_party: room x +-6, z -7 .. 6.5; sofa x<-4.7, coffee table (-3.9,-1.6), island (4.2,-4.6), sideboard z -6.7
+      centers: [[-3.0, -4.4], [3.9, -2.6], [-0.9, -5.4], [2.4, 1.0]] as Array<[number, number]>, wb: [-3.6, 3.6] as [number, number], wz: [-2.2, -3.6],
+      wide: {pos: [1.0 * side, 1.9, 5.4], look: [0, 1.3, -4.5], fov: 46} as CamKey, orb: {pos: [0, 1.7, 4.8], look: [0, 1.4, -4.5], fov: 44} as CamKey,
     } : null;
-    const interior = cf || tr || ge || pz || en || cu || pa;
+    const interior = cf || tr || ge || pz || en || cu || pa || au || co || cn || bn || cp;
     // conversation groups, staggered in depth — never one line of identical scale
     const centers: Array<[number, number]> = ov ? ov.centers : cf
       ? [[-3.7, -1.6], [3.5, -2.2], [-2.0, -2.6], [1.6, -1.5]]
@@ -420,7 +459,7 @@ function compileShot(b: Beat, i: number, ctx: CompileCtx): CompiledShot {
     const walkZ: number[] = ov ? ov.wz : cf ? [-3.4, -4.6] : tr ? [-3.2, -6] : me ? [-3.4, -7] : stz ? [-4, -8] : [-4, -8];
     const ambient = (n: number) => (vi ? walkers(seed, n, 'z', [-9, -3.2], [-1.6, 1.6]) : walkers(seed, n, 'x', walkZ, walkBounds));
     // v14 (S2): a HOME kitchen is not a plaza -- at most one family group of 2-3, no passers-by
-    const bg = (n: number) => (cu || pa) ? groups(seed, centers.slice(2, 3), {y: undefined, legs: true}).slice(0, 2) : [...groups(seed, centers.slice(0, Math.max(1, Math.ceil(n / 2.3))), {y: undefined, legs: true}), ...ambient(n > 5 ? 2 : 1)];
+    const bg = (n: number) => (cn || bn) ? [] : au ? groups(seed, centers.slice(0, 2), {y: undefined, legs: true}).slice(0, 4) : (cu || pa) ? groups(seed, centers.slice(2, 3), {y: undefined, legs: true}).slice(0, 2) : [...groups(seed, centers.slice(0, Math.max(1, Math.ceil(n / 2.3))), {y: undefined, legs: true}), ...ambient(n > 5 ? 2 : 1)];
     const baristaIn = cf && !b.cast.includes('itBarista'); // v6: no second barista behind the one the beat already staged
     const barista: ActorSpec[] = baristaIn ? [{look: 'itBarista', at: [1.5 + (i % 2) * 0.7, -4.35] as [number, number], res: 0.5, seed: seed + 9, face: 'neutral' as const, lookX: -0.3 * side, blinks: undefined}] : [];
     const fz = -0.9;

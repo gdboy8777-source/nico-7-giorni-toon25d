@@ -18,6 +18,18 @@ export type Framing =
   | 'orbs'   // crowd with a timer on every head (bokeh)
   | 'insert'; // full-screen prop (notebook, ...) -- see `insert`
 
+/** v16: full-screen smartphone insert (fictional app + generic social UI; text is real Remotion/CSS UI, never raster mush) */
+export interface PhoneInsertSpec {
+  kind: 'phone';
+  ui: 'card' | 'chat' | 'followers' | 'meme' | 'comments' | 'ad';
+  lines: string[];
+  big?: string;       // large countdown / title
+  cta?: string;       // button label
+  scan?: boolean;     // one scan-line pass over the portrait
+  from?: number; to?: number;  // follower counter
+  glow?: 'cool' | 'warm' | 'alert';
+  handle?: string; sub?: string; label?: string;  // 'ad' header + counter label
+}
 export interface Beat {
   /** narration seconds (from transcript.tsv). Beats must be contiguous: beat[n].start == beat[n-1].end */
   start: number;
@@ -53,7 +65,11 @@ export interface Beat {
   title?: {words: string[]; hi?: number[]};
   /** burned-in caption (the reference has NONE; use for Bangla/English subtitles only if you want them) */
   caption?: string;
-  insert?: {kind: 'notebook'; lines: string[]};
+  insert?: {kind: 'notebook'; lines: string[]} | PhoneInsertSpec;
+  /** v16: which cast indices are SEATED on this beat's chair / bed-edge marks (liceo_aula, camera_nico) */
+  sit?: Array<0 | 1>;
+  /** v16: phone-video look: portrait viewfinder frame (REC dot, timecode) around the 3-D shot — used where a recorded video is being watched */
+  videoFrame?: boolean;
   /** hard cut is the default (reference); use 'whip' only for scene transitions */
   transition?: 'cut' | 'whip';
   /** v6: 'push' forces the classic slow push-in; default = deterministic mix (push / pull / truck / rise / dutch drift) */

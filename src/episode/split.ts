@@ -73,7 +73,7 @@ export function splitBeats(beats: Beat[], maxShot = 5): Beat[] {
         react: swap ? (b.react2 ?? 'nod') : undefined,
         gaze: p % 2 ? 'partner' : undefined,
         orb: bump(b.orb), orb2: bump(b.orb2),
-        insert: b.insert,
+        insert: b.insert, tod: b.tod, videoFrame: b.videoFrame, sit: swap ? b.sit?.map((k) => (1 - k) as 0 | 1) : b.sit,
         side: p % 2 ? ((b.side ?? 1) * -1 as 1 | -1) : b.side,
         seed: baseSeed + p * 13,
       });

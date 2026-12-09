@@ -79,7 +79,29 @@ export interface Look {
 }
 
 /** Generic cast presets (change freely – this is a kit, not a story). */
+/**
+ * v16 EPISODE CAST (Nico · 7 giorni). Identity lock: NICO_BEFORE -> NICO_AFTER keep skin, hoodie, trousers, backpack, size and ink weight;
+ * ONLY the hair is refined (untidy curls -> neat swoop), which is the approved transformation delta. `*Phone` variants hold the phone (right hand, use gesture 'propUp').
+ */
+/** v16 EPISODE CAST (Nico · 7 giorni). Identity lock: nicoBefore -> nicoAfter keep skin, hoodie, trousers, backpack, size and ink weight; ONLY the hair is refined (untidy curls -> neat swoop) = the approved transformation delta. *Phone variants hold the phone (use gesture 'propUp'). */
 export const LOOKS: Record<string, Look> = {
+  nicoBefore: {hair: 'curl', hairColor: '#2b2332', top: 'hoodie', topColor: '#3f7480', pants: '#2a3046', backpack: true},
+  nicoBeforePhone: {hair: 'curl', hairColor: '#2b2332', top: 'hoodie', topColor: '#3f7480', pants: '#2a3046', backpack: true, prop: 'phone'},
+  nicoAfter: {hair: 'swoop', hairColor: '#2b2332', top: 'hoodie', topColor: '#3f7480', pants: '#2a3046', backpack: true},
+  nicoAfterPhone: {hair: 'swoop', hairColor: '#2b2332', top: 'hoodie', topColor: '#3f7480', pants: '#2a3046', backpack: true, prop: 'phone'},
+  sofia: {hair: 'long', hairColor: '#5a2e24', top: 'jacket', topColor: '#8e3a56', inner: '#efe6d2', pants: '#1f2438', female: true, blush: true},
+  sofiaPhone: {hair: 'long', hairColor: '#5a2e24', top: 'jacket', topColor: '#8e3a56', inner: '#efe6d2', pants: '#1f2438', female: true, blush: true, prop: 'phone'},
+  ragazzaAPhone: {hair: 'bun', hairColor: '#3a2318', top: 'cardigan', topColor: '#d9667a', inner: '#efe6d2', pants: '#34405e', female: true, blush: true, prop: 'phone'},
+  leo: {hair: 'spiky', hairColor: '#7a4a2c', top: 'sweater', topColor: '#b0702f', pants: '#2a2f45', freckles: true, backpack: true},
+  lorenzo: {hair: 'swoop', hairColor: '#15121b', top: 'jacket', topColor: '#1e2433', inner: '#e8e0d8', pants: '#2b2d3d', size: 1.03},
+  lorenzoPhone: {hair: 'swoop', hairColor: '#15121b', top: 'jacket', topColor: '#1e2433', inner: '#e8e0d8', pants: '#2b2d3d', size: 1.03, prop: 'phone'},
+  primoAnno: {hair: 'bob', hairColor: '#3a2b24', top: 'sweater', topColor: '#7a86a8', pants: '#2a2f45', glasses: true, backpack: true, size: 0.9, freckles: true},
+  primoAnnoPhone: {hair: 'bob', hairColor: '#3a2b24', top: 'sweater', topColor: '#7a86a8', pants: '#2a2f45', glasses: true, backpack: true, size: 0.9, freckles: true, prop: 'phone'},
+  amicaGiada: {hair: 'long', hairColor: '#c9a45a', top: 'jacket', topColor: '#2f6fb0', inner: '#f2efe8', pants: '#34405e', female: true, blush: true},
+  amicaMia: {hair: 'bob', hairColor: '#2d2433', top: 'sweater', topColor: '#6a58b8', pants: '#2d3b55', female: true, blush: true, freckles: true},
+  matteo: {hair: 'spiky', hairColor: '#2a1a1e', top: 'shirt', topColor: '#c4a14a', pants: '#2c3350'},
+  ragazzaA: {hair: 'bun', hairColor: '#3a2318', top: 'cardigan', topColor: '#d9667a', inner: '#efe6d2', pants: '#34405e', female: true, blush: true},
+  ragazzaB: {hair: 'long', hairColor: '#1b1626', top: 'sweater', topColor: '#4f9a8a', pants: '#2a2f55', female: true, blush: true, glasses: true},
   curlKid: {hair: 'curl', hairColor: '#2a2438', top: 'hoodie', topColor: '#e3a020', pants: '#3d5e93', backpack: true},
   bunGirl: {hair: 'bun', hairColor: '#7a4a2c', top: 'jacket', topColor: '#1f8a78', inner: '#e8e0d8', pants: '#2d3b55', female: true, blush: true, pencil: true},
   longGirl: {hair: 'long', hairColor: '#b5612f', top: 'cardigan', topColor: '#d9534a', inner: '#efe6d2', pants: '#4468a0', female: true, blush: true},

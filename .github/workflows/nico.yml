@@ -1,0 +1,89 @@
+name: Nico 7 giorni — check, stills, render
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+    inputs:
+      render: {description: 'Render the full video (true/false)', default: 'false'}
+      scale: {description: 'Render scale (1 = 1920x1080)', default: '1'}
+      chunks: {description: 'Parallel chunks (<= 20 on free plans)', default: '20'}
+env:
+  COMP: Episode-it-nico7
+  APT_LIBS: libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm}
+      - run: sudo apt-get update && sudo apt-get install -y $APT_LIBS
+      - run: npm ci
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: Storyboard lint (channel italiano; can fail)
+        run: node scripts/storyboard-lint.mjs episodes/it-nico7.json | tee out-lint.txt
+      - name: Stills of every 4th beat + every phone insert / video frame (scale 0.6)
+        run: |
+          FR=$(node scripts/pick-frames.mjs episodes/it-nico7.json 4)
+          echo "frames: $FR"
+          time node scripts/stills.mjs $FR --comp=$COMP --scale=0.6
+      - name: Palette gate (channel italiano; can fail)
+        run: node scripts/palette.mjs out/stills/${COMP}*.png --channel=italiano | tee out-palette.txt
+      - name: Contact-sheet stills (EVERY beat, scale 0.3)
+        if: always()
+        continue-on-error: true
+        run: |
+          mv out/stills out/stills_sel || true
+          FR=$(node scripts/pick-frames.mjs episodes/it-nico7.json 1)
+          node scripts/stills.mjs $FR --comp=$COMP --scale=0.3
+          mv out/stills out/stills_all
+          ffmpeg -y -pattern_type glob -i 'out/stills_all/*.png' -vf "scale=320:-1,tile=8x" -frames:v 1 out/contact_all.png || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: qa-stills, path: "out/stills_sel\nout/contact_all.png\nout-lint.txt\nout-palette.txt"}
+  render:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.render == 'true'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix: {chunk: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm}
+      - run: sudo apt-get update && sudo apt-get install -y $APT_LIBS
+      - run: npm ci
+      - name: Render chunk (frame range computed from the composition)
+        run: |
+          TOTAL=$(node scripts/frames-of.mjs "$COMP" | tail -1)
+          N=${{ github.event.inputs.chunks || 20 }}
+          PER=$(( (TOTAL + N - 1) / N )); S=$(( ${{ matrix.chunk }} * PER )); E=$(( S + PER - 1 )); [ $E -ge $TOTAL ] && E=$(( TOTAL - 1 ))
+          echo "total=$TOTAL chunk=${{ matrix.chunk }} frames $S-$E"
+          if [ $S -le $E ]; then
+            time npx remotion render "$COMP" out/chunk${{ matrix.chunk }}.mp4 --frames=$S-$E --scale=${{ github.event.inputs.scale || '1' }} --gl=swangle --concurrency=4 --crf=18
+          fi
+      - uses: actions/upload-artifact@v4
+        with: {name: chunk-${{ matrix.chunk }}, path: out/chunk${{ matrix.chunk }}.mp4, if-no-files-found: ignore, retention-days: 7}
+  stitch:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'chunk-*'}
+      - name: Concatenate in numeric order, verify, publish
+        env: {GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}'}
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          ls chunk-*/chunk*.mp4 | sort -V | tee order.txt
+          [ "$(wc -l < order.txt)" -eq "${{ github.event.inputs.chunks || 20 }}" ] || { echo "MISSING CHUNKS"; exit 1; }
+          sed "s#^#file '#; s#\$#'#" order.txt > list.txt
+          ffmpeg -f concat -safe 0 -i list.txt -c copy video_muted.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of default=nw=1 video_muted.mp4 | tee probe.txt
+          gh release create "muted-run${{ github.run_number }}" video_muted.mp4 probe.txt --repo "$GITHUB_REPOSITORY" --title "Muted render (SFX + ambience, no narration) run ${{ github.run_number }}" --notes "Render of $COMP from commit $GITHUB_SHA. Narration is private and is muxed in the private media repo."
+      - uses: actions/upload-artifact@v4
+        with: {name: video-muted, path: "video_muted.mp4\nprobe.txt"}

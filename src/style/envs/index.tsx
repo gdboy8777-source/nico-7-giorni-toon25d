@@ -16,6 +16,7 @@ import {Lungomare} from './italy5';
 import {Enoteca} from './italy6';
 import {Cucina} from './italy7';
 import {Palcoscenico} from './italy8';
+import {LiceoAula, LiceoCorridor, CameraNico, BagnoNico, CasaParty} from './italy9';
 
 type V = [number, number, number];
 
@@ -562,6 +563,37 @@ export const ENVS = {
     grade: {tint: [1.03, 0.97, 0.97] as [number, number, number], vignette: 0.74, exposure: 0.92, contrast: 1.1, saturation: 0.72, bloom: 0.85},
     light: {rim: 0.62, shade: '#2a1030', shadeAmt: 0.3, lightDir: 1},
     tint: '#ffe6cc',
+  },
+  /* v16 episode sets (Nico · 7 giorni): Italian liceo classroom + corridor, teenage bedroom, bathroom, house party. Grades start inside the italiano band; palette gate decides. */
+  liceo_aula: {
+    C: LiceoAula, bg: '#6a7088', fog: ['#767c94', 14, 46],
+    grade: {tint: [0.99, 0.99, 1.03] as [number, number, number], vignette: 0.7, exposure: 0.5, contrast: 1.1, saturation: 0.62, bloom: 0.45},
+    light: {rim: 0.5, shade: '#1a1e3a', shadeAmt: 0.28, lightDir: 1},
+    tint: '#eef2fa',
+  },
+  liceo_corridor: {
+    C: LiceoCorridor, bg: '#60668a', fog: ['#6c7298', 10, 34],
+    grade: {tint: [0.98, 0.98, 1.03] as [number, number, number], vignette: 0.72, exposure: 0.5, contrast: 1.12, saturation: 0.6, bloom: 0.45},
+    light: {rim: 0.5, shade: '#181c3c', shadeAmt: 0.3, lightDir: 1},
+    tint: '#ecf0fa',
+  },
+  camera_nico: {
+    C: CameraNico, bg: '#2a2c4c', fog: ['#30325a', 8, 22],
+    grade: {tint: [0.97, 0.96, 1.05] as [number, number, number], vignette: 0.74, exposure: 0.72, contrast: 1.12, saturation: 0.66, bloom: 0.6},
+    light: {rim: 0.55, shade: '#0e1034', shadeAmt: 0.36, lightDir: -1},
+    tint: '#cdd4f2',
+  },
+  bagno_nico: {
+    C: BagnoNico, bg: '#46587a', fog: ['#506284', 8, 22],
+    grade: {tint: [0.96, 0.99, 1.05] as [number, number, number], vignette: 0.7, exposure: 0.46, contrast: 1.1, saturation: 0.55, bloom: 0.55},
+    light: {rim: 0.5, shade: '#12183a', shadeAmt: 0.3, lightDir: 0},
+    tint: '#e6f0ff',
+  },
+  casa_party: {
+    C: CasaParty, bg: '#3a2c4e', fog: ['#43345a', 11, 34],
+    grade: {tint: [1.03, 0.96, 1.01] as [number, number, number], vignette: 0.72, exposure: 0.72, contrast: 1.12, saturation: 0.7, bloom: 0.7},
+    light: {rim: 0.62, shade: '#1c1038', shadeAmt: 0.32, lightDir: 1},
+    tint: '#ffe4cc',
   },
   stazione: {
     C: Stazione, bg: '#4a4478', fog: ['#524a82', 9, 40],

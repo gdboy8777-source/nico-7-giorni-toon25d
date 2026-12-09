@@ -1,6 +1,7 @@
 import React, {useMemo} from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile} from 'remotion';
 import {Stage, ShotSpec} from '../style/Stage';
+import {PhoneInsert, VideoFrame} from '../style/PhoneInsert';
 import {AgeStamp, Caption, NotebookInsert, SourceTag, Title} from '../style/Overlays';
 import {compileEpisode} from './recipes';
 import {splitBeats} from './split';
@@ -26,6 +27,7 @@ export function timeline(sb: Storyboard, fps = epFps(sb)) {
 
 function overlayFor(b: Beat, ch: Channel, captions: boolean): React.ReactNode {
   const parts: React.ReactNode[] = [];
+  if (b.videoFrame) parts.push(<VideoFrame key="vf" />);
   if (b.tag) parts.push(<SourceTag key="tag" text={b.tag} start={4} />);
   // v6: when the same beat carries an orb timer the stamp drops to the lower third (v5: stamp and orb label overlapped in close shots)
   if (b.stamp) parts.push(<AgeStamp key="stamp" y={b.stamp.y} m={b.stamp.m} d={b.stamp.d} left={b.orb != null || b.orb2 != null ? '80%' : '50%'} top={b.orb != null || b.orb2 != null ? '13%' : '12%'} size={44} start={4} lang={ch.lang} numerals={ch.numerals} />);
@@ -54,7 +56,9 @@ export const Episode: React.FC<{sb: Storyboard}> = ({sb}) => {
         return (
           <Sequence key={i} from={tl.from[i]} durationInFrames={d}>
             {b.framing === 'insert' && b.insert ? (
-              <NotebookInsert lines={b.insert.lines} dur={d / fps} bar={ch.letterbox} overlay={overlayFor(b, ch, captions)} />
+              b.insert.kind === 'phone'
+                ? <PhoneInsert spec={b.insert} dur={d / fps} bar={ch.letterbox} overlay={overlayFor(b, ch, captions)} />
+                : <NotebookInsert lines={b.insert.lines} dur={d / fps} bar={ch.letterbox} overlay={overlayFor(b, ch, captions)} />
             ) : (
               <Stage shot={{...shots[i], tod: b.tod, dur: d / fps, bar: ch.letterbox, numerals: ch.numerals, overlay: overlayFor(b, ch, captions)} as ShotSpec} />
             )}
