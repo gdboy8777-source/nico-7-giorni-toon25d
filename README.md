@@ -10,6 +10,18 @@ The original is **2-D hand-inked sprites standing inside real 3-D sets, filmed w
 >
 > ![v2](docs/preview/v2_grid.jpg)
 
+> **v3 (audit + pipeline).** v2 still could not make a *second* video and had never listened to the film. v3 transcribes the narration, proves the edit is **cut on the words** (70 % of cuts within ±0.2 s of a phrase boundary vs 18 % random), and adds an authoring layer: **`storyboard.json → Episode`** with framing recipes, lint, transcript→storyboard generator and a failing-capable palette gate. See **[docs/AUDIT_V3.md](docs/AUDIT_V3.md)**.
+>
+> ![v3 demo episode](docs/preview/episode_demo.jpg)
+
+## Make another video in 4 commands
+```bash
+python3 scripts/transcribe.py narration.mp3 analysis                      # phrase timings
+node scripts/storyboard-from-transcript.mjs analysis/transcript.tsv episodes/mine.json
+node scripts/storyboard-lint.mjs episodes/mine.json                        # art-direct, then lint
+npx remotion studio                                                        # Episode-mine (register it in src/Root.tsx)
+```
+
 ## What you get
 | | |
 |---|---|
@@ -47,9 +59,12 @@ Add a character: new entry in `LOOKS` (`characterCanvas.ts`). Add a set: new com
 ## Layout
 ```
 src/style/  Stage · Actor · characterCanvas · camera · Post · fx · envs/ · Overlays · textures
-src/        Showcase (demo) · Root
+src/episode Episode · recipes · types   (storyboard → shots)
+episodes/   demo.json (original 27.6 s script) · your storyboards
+src/        Showcase (v1/v2 demo) · Root
 docs/       AUDIT_POSTMORTEM · STYLE_BIBLE · preview/
-scripts/    stills.mjs · extract-frames.sh · setup-linux-libs.sh
+scripts/    analyze-video.sh · transcribe.py · narration-law.py · storyboard-from-transcript.mjs · storyboard-lint.mjs
+            stills.mjs · palette.mjs · compare.sh · extract-frames.sh · setup-linux-libs.sh
 ```
 
 ## Notes

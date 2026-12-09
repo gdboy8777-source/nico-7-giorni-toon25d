@@ -417,8 +417,13 @@ export function drawCharacter(canvas: HTMLCanvasElement, look: Look, s: CharStat
         const eh = Math.max(4, 12 * Math.min(lid, 1.2));
         const cy = y + 6;
         ctx.beginPath();
-        ctx.ellipse(x + s.lookX * 3, cy, 9.5, eh, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + s.lookX * 3, cy, look.female ? 11 : 9.5, look.female ? eh * 1.12 : eh, 0, 0, Math.PI * 2);
         ctx.fill();
+        // glossy specular dot (reference: black bead eyes with a white highlight)
+        if (eh > 7) {
+          ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          ctx.beginPath(); ctx.arc(x + s.lookX * 3 + 3.5, cy - eh * 0.35, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
         ctx.lineWidth = 8;
         ctx.beginPath();
         ctx.moveTo(x - 24, cy - eh + 3);

@@ -61,3 +61,22 @@ Reference frames are *not* committed to this repo (copyright); only measurements
 node scripts/palette.mjs out/stills/*.png     # target: V ≈ 0.38–0.50 (cafeteria ≈ .44), S ≈ 0.15–0.22
 ```
 Kit v2 stills: V 0.42–0.49, S 0.17–0.19 (cafeteria/hallway/title) ✔; bus-night V 0.35, S 0.30 (a bit too saturated — see *Known gaps*).
+
+## 7. Script / story grammar (added in v3 from the speech-to-text; paraphrased, transcript itself is not committed)
+Narration: 2nd person, present tense, **189 wpm**, 365 phrases of ≈ 7 words, no pauses. Cast (names from the narration): **you** (the viewer/hero, bald boy with a curl — the camera is "your" POV), **Tess** (best friend, brown bun + pencil, runs the light booth), **Camille** (the crush, red hair), a goalkeeper, Trevor, a brother with a guitar case, extras.
+Device: a small **gold light with a stopwatch** over every head = how long that person has found *you* attractive. The age stamp is a *story fact*: Tess's timer.
+
+| t (s) | Beat type | Visual solution |
+|---|---|---|
+| 0–50 | **Cold open: rule by demonstration** — "four people in this cafeteria find you attractive… each has a light… a timer" | seated close-ups + orbs, one 3-line in-world title at ≈ 51 s |
+| 50–110 | **Premise tested in the world** (tell her → she asks who → "not you, obviously"), bus ride home | cafeteria OTS, bus two-shots, reflection shows who has a light |
+| 110–160 | Flashback that explains the friendship (9th-grade showcase) | stage + audience, warm |
+| 160–330 | **Experiments** (notebook, two columns, one change at a time): library chair 15 days, guitar-case study → retracted 2020 | notebook insert, phone insert, hallway turns gold |
+| 330–470 | **Escalation to the big room** (spring showcase, light booth, cue sheet, one stolen line) | stage, clipboard / cue sheet inserts |
+| 470–560 | Payoff (300 lights) and *its cost* (Camille's timer resets daily) | hallway/cafeteria, timers 0:07:09 → 0:00:00 |
+| 560–690 | Realisation: science studied strangers, not friends; the spotlight was a foot too high | notebook, phone video-player with scrubber, "1 FT" tag |
+| 690–815 | **Twist + payoff:** Tess's light is 2y 8m 7d; flashback bus ride; new light starts at zero | bus night, galaxy window, stamp `2Y 8M 7D` |
+| 813–824 | End question to the viewer + CTA | black card, two small timers |
+
+Reusable rules: every ~60–90 s a *research claim* (one sentence, a number, a bottom-left citation tag, an insert prop); every scene change a time/place anchor in the first phrase; each act ends on a number; the last line addresses the viewer.
+Whisper caveats: names/cues mis-heard ("Test", "Q19"), numbers written as digits — verify by listening before using quotes.

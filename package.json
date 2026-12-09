@@ -7,7 +7,10 @@
     "still": "remotion still",
     "render": "remotion render Showcase out/showcase.mp4 --gl=angle --concurrency=2",
     "stills": "node scripts/stills.mjs",
-    "tsc": "tsc --noEmit"
+    "tsc": "tsc --noEmit",
+    "lint:sb": "node scripts/storyboard-lint.mjs",
+    "render:ep": "remotion render Episode-demo out/episode-demo.mp4 --gl=angle --concurrency=2",
+    "stills:ep": "node scripts/stills.mjs 30 170 290 --comp=Episode-demo"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

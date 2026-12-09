@@ -3,9 +3,9 @@ name: toon25d-video-reverse-engineering
 description: Reverse-engineer a reference animated video into a Remotion project that mixes 2D inked characters with real 3D (three.js) sets, camera and lens, then author many new videos in that style. Use when asked to "recreate / make more videos in the style of <video>". Evidence-first, measured, whole-film.
 ---
 
-# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v2)
+# Skill — reverse-engineer a 2D-ink-in-3D animated explainer into Remotion (v3)
 
-Read first: `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
+Read first: `docs/AUDIT_V3.md` (why v2 still could not make a second video; the narration law), `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `docs/ANALYSIS.md` (full-film facts for the reference this kit was built from).
 
 ## 0. Iron rules (each one exists because an earlier run broke it)
 1. **Watch the WHOLE film before concluding anything.** Run `scripts/analyze-video.sh`, then open *every* contact sheet. Sampling every 30 s is not watching. (F1)
@@ -15,7 +15,10 @@ Read first: `docs/AUDIT_V2.md` (what the previous agent got wrong and why) and `
 5. **Rules before breadth.** Encode shot-length / framing / grade rules in the kit first; then add sets/props. Never hand-tune a 30 s demo and call it a skill. (F8)
 6. **Stills first, video last.** 24 700 frames at ~3 s on 2 CPUs ≈ 20 h; final renders only in CI chunks or on a GPU. (F12)
 7. Never commit the reference video/frames/audio. Keep them local and `.gitignore`d; commit numbers and your own renders.
-8. Never paste secrets into files/commands that persist. Use a transient remote URL for pushes and tell the user to rotate the token.
+8. **Listen before you cut.** Transcribe the audio (`scripts/transcribe.py`), run `scripts/narration-law.py`. In the reference 70 % of cuts sit within ±0.2 s of a phrase boundary (random 18 %). Shots are *phrases with a framing*, never "N seconds each". (R2, R3)
+9. **A QA number must be able to fail.** Gates (`palette.mjs`, `storyboard-lint.mjs`) exit non-zero; do not write "fixed" without a PASS. (R4, R5)
+10. **Build the authoring layer first** (storyboard → video), not a demo. (R1)
+11. Never paste secrets into files/commands that persist. Use a transient remote URL for pushes and tell the user to rotate the token.
 
 ## 1. Collect evidence (≈ 45 min)
 ```bash
@@ -34,14 +37,14 @@ Then **read all sheets** (sheet_NN starts at NN×120 s, 1 tile = 4 s, row-major)
 | Shot grammar | median shot length, cuts/min, framing mix (close / OTS / wide / insert) — from `cuts.csv`, tallied from sheets |
 | UI / type | font, weight, outline, anchoring (screen vs tracked vs in-world), animation (dust-dissolve, pop) |
 | Inventory | list *all* sets, props, recurring cast, insert types (see ANALYSIS §4 for the format) |
-| Audio | silent-gap count, loudness; STT transcript if available (`whisper`), so the cut can follow the words |
+| Audio | silent-gap count, loudness; **STT transcript is mandatory**: `python3 scripts/transcribe.py ref.mp4 analysis` then `python3 scripts/narration-law.py analysis/transcript.tsv analysis/cuts.csv` |
 
 ## 2. Stack (this repo's kernel)
 `Stage.tsx` one shot · `Actor.tsx` + `characterCanvas.ts` 2-D ink rig billboarded in 3-D · `envs/index.tsx` sets · `Post.tsx` DOF/bloom/whip/grade/saturation/grain/letterbox · `camera.ts` · `Overlays.tsx` titles/captions/stamps.
 
 ## 3. Plan from the cut list, not from the script
 1. Make `storyboard.md`: one row per **reference beat** (use ANALYSIS §5 as template): `t_ref | set | framing | cast | camera | UI | audio words`.
-2. Budget shots from the numbers: `shots ≈ duration / median_shot_length` (reference: 13:44 → 220–310 shots). Two shots under ~1.5 s are fine (whips, flashes).
+2. Budget shots from the **transcript**: `shots ≈ phrases` (reference: 365 phrases / 13:44 ≈ 313 cuts at score .18). One beat per phrase; merge fragments < 1.2 s; the beat starts/ends on the phrase boundary (±0.2 s).
 3. Mix to the reference ratios (tally from sheets): close / over-the-shoulder / medium dominate; wide establishing shots are punctuation; full-body shots rare; inserts (phone, notebook, clipboard, results table) ~ every 20–30 s.
 
 ## 4. Build order (do not skip)
@@ -55,16 +58,32 @@ Then **read all sheets** (sheet_NN starts at NN×120 s, 1 tile = 4 s, row-major)
 ## 5. QA scorecard (must pass before scaling)
 | Check | Target (reference) | Tool |
 |---|---|---|
-| Mean value V | 0.38 overall; per shot 0.30–0.55 | `palette.mjs` |
-| Mean saturation S | 0.21 overall; per shot 0.10–0.35 | `palette.mjs` |
+| Mean value V | 0.38 overall; per shot band 0.24–0.53 (gate) | `palette.mjs` |
+| Mean saturation S | 0.21 overall; per shot band 0.10–0.35 (gate) | `palette.mjs` |
 | Letterbox | 6.3 % | `uBar` |
 | Ink / head width | ≈ 3.5 % | eyeball on a close-up crop, measure in px |
-| Median shot length of your cut | 2.3–2.8 s | your own `cuts.csv` from a render |
+| Median shot length / structure of your cut | 2.3–2.8 s; close+ots+two ≥ 55 %, wide ≤ 20 % | `storyboard-lint.mjs` |
+| Cuts on words | ≥ 85 % of cuts within ±0.4 s of a phrase boundary | `narration-law.py` (storyboards from the transcript = 100 %) |
 | Orb timers / stamps | tracked to 3-D, blurred by lens | still check |
 | Side-by-side (ref frame @ same beat vs yours) | same framing class, same foreground blur | montage |
 Reject a shot if you see: symmetric standing line-ups; characters floating (no contact shadow); everything sharp; eyes too big ("creepy bars"); lavender wash; camera inside geometry.
 
-## 6. Authoring a shot (the whole DSL)
+## 5b. Make a new video (the production path — v3)
+```bash
+# 1. script → narration audio (TTS or recorded) → transcript with phrase timings
+python3 scripts/transcribe.py my_narration.mp3 analysis            # → analysis/transcript.tsv
+# 2. first-draft storyboard (timing exact; art direction is yours)
+node scripts/storyboard-from-transcript.mjs analysis/transcript.tsv episodes/mine.json --cast=curlKid,bunGirl,longGirl
+# 3. art-direct episodes/mine.json: env, framing, cast, face, orb (seconds), stamp, tag, insert.notebook.lines, title, audio:"audio/narration.mp3"
+node scripts/storyboard-lint.mjs episodes/mine.json                 # median 1.6–3.4 s, close/ots/two ≥ 55 %, wide ≤ 20 %, inserts, contiguity
+# 4. register in src/Root.tsx (EPISODES = {demo, mine}) → stills → gate → render
+node scripts/stills.mjs 30 170 290 --comp=Episode-mine --scale=0.5
+node scripts/palette.mjs out/stills/*.png                           # PASS/FAIL per still
+bash scripts/compare.sh ref.mp4 25 out/stills/f0030.png             # ref ‖ render at the same beat
+```
+Beat fields and framing recipes: `src/episode/types.ts`, `src/episode/recipes.ts` (close · ots · two · wide · orbs · insert, per env: cafeteria / hallway / bus / stage). Add a new framing or set → add a case in `recipes.ts`, nothing else changes.
+
+## 6. Authoring a single shot by hand (low-level DSL)
 ```tsx
 const shot: ShotSpec = {
   env: 'cafeteria', dur: 4.5, whipOut: 8,
@@ -87,13 +106,14 @@ const shot: ShotSpec = {
 3. Prop/insert components (phone, notebook, clipboard, table, poster).
 4. Profile/turned heads; seated torso poses; pencil-in-bun detail; hands holding props.
 5. Dust-dissolve title; bokeh crowd of timers.
-6. STT transcript → storyboard → `<Sequence>` generator; narration `<Audio>`; captions.
+6. ~~STT → storyboard → Sequence generator~~ **done in v3** (`src/episode`, `scripts/storyboard-from-transcript.mjs`). Left: Whisper *word* timestamps for sub-phrase beats, TTS hookup, caption styling.
+8. Rig (AUDIT_V3 §5.1): tube arms + mitten hands, hair strand lines, tapered ink, back-of-head/profile sprites.
 7. CI: render in chunks, still-regression montage (ref ↔ render).
 
 ## 9. Rendering
-* WebGL: `--gl=swangle` on CPU-only boxes; minimal Linux: `source scripts/setup-linux-libs.sh` **in the same shell** as the render (it exports `LD_LIBRARY_PATH`).
+* WebGL: `--gl=swangle` on CPU-only boxes; minimal Linux: `source scripts/setup-linux-libs.sh` **in the same shell** as the render (it exports `LD_LIBRARY_PATH`; `source … | tail` runs in a subshell and loses it — the render then dies with an opaque Chrome stack trace).
 * Stills: `node scripts/stills.mjs 60 175 380 --scale=0.5` (~5 s each). Preview: `npx remotion render Showcase out/p.mp4 --scale=0.5 --frames=0-120`.
 * Final: GitHub Actions `render.yml` (chunked) or a GPU box with `--gl=angle`.
 
 ## 10. Audio / captions
-Narration: extract locally, `.gitignore` it, mount via `<Audio src={staticFile(...)}/>`. Captions: `Caption` uses Noto Sans Bengali (Bangla-ready); drive from an SRT by mapping cues to `<Sequence>`s. The reference narration is continuous (0 silent gaps), so cut on words.
+Narration: keep it local and `.gitignore`d (`public/audio/*`), mount with `storyboard.audio` (`public/audio/narration.mp3`). The reference has **no burned-in captions**; `captions:true` + `beat.caption` is an opt-in for Bangla/English subtitles (`Caption` uses Noto Sans Bengali). Narration is continuous (0 silent gaps, −14 LUFS, 189 wpm): cut the picture to the words, never leave dead air.
