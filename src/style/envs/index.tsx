@@ -573,7 +573,7 @@ export const ENVS = {
   },
   liceo_corridor: {
     C: LiceoCorridor, bg: '#60668a', fog: ['#6c7298', 10, 34],
-    grade: {tint: [0.92, 1.0, 1.12] as [number, number, number], vignette: 0.68, exposure: 0.66, contrast: 1.12, saturation: 3.1, bloom: 0.45},
+    grade: {tint: [0.84, 0.98, 1.2] as [number, number, number], vignette: 0.68, exposure: 0.66, contrast: 1.12, saturation: 2.2, bloom: 0.45},
     light: {rim: 0.5, shade: '#181c3c', shadeAmt: 0.3, lightDir: 1},
     tint: '#ecf0fa',
   },
@@ -591,7 +591,7 @@ export const ENVS = {
   },
   casa_party: {
     C: CasaParty, bg: '#3a2c4e', fog: ['#43345a', 11, 34],
-    grade: {tint: [1.04, 0.96, 1.0] as [number, number, number], lift: [0.062, 0.044, 0.05] as [number, number, number], vignette: 0.46, exposure: 3.5, contrast: 1.05, saturation: 0.72, bloom: 0.6},
+    grade: {tint: [1.04, 0.96, 1.0] as [number, number, number], lift: [0.08, 0.056, 0.062] as [number, number, number], vignette: 0.42, exposure: 4.0, contrast: 1.05, saturation: 0.72, bloom: 0.6},
     light: {rim: 0.62, shade: '#1c1038', shadeAmt: 0.32, lightDir: 1},
     tint: '#ffe4cc',
   },

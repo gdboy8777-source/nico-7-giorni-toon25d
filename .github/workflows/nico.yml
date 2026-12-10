@@ -47,7 +47,7 @@ jobs:
           montage out/stills_all/*.png -tile 8x -geometry 320x+2+2 out/contact_all.jpg || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: qa-stills, path: "out/stills_sel\nout/contact_all.jpg\nout-lint.txt\nout-palette.txt"}
+        with: {name: qa-stills, path: "out/stills\nout/stills_sel\nout/contact_all.jpg\nout-lint.txt\nout-palette.txt"}
   render:
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.render == 'true'
     needs: check
