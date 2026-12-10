@@ -591,7 +591,7 @@ export const ENVS = {
   },
   casa_party: {
     C: CasaParty, bg: '#3a2c4e', fog: ['#43345a', 11, 34],
-    grade: {tint: [1.04, 0.96, 1.0] as [number, number, number], lift: [0.08, 0.056, 0.062] as [number, number, number], vignette: 0.42, exposure: 4.0, contrast: 1.05, saturation: 0.72, bloom: 0.6},
+    grade: {tint: [1.04, 0.96, 1.0] as [number, number, number], lift: [0.055, 0.04, 0.046] as [number, number, number], vignette: 0.48, exposure: 3.2, contrast: 1.05, saturation: 0.72, bloom: 0.6},
     light: {rim: 0.62, shade: '#1c1038', shadeAmt: 0.32, lightDir: 1},
     tint: '#ffe4cc',
   },

@@ -182,8 +182,8 @@ export const VideoFrame: React.FC = () => {
   const mm = Math.floor(t / 60), ss = Math.floor(t % 60);
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
-      <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: '30%', background: 'linear-gradient(90deg,#05050a 82%,rgba(5,5,10,0.55))'}} />
-      <div style={{position: 'absolute', right: 0, top: 0, bottom: 0, width: '30%', background: 'linear-gradient(270deg,#05050a 82%,rgba(5,5,10,0.55))'}} />
+      <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: '30%', background: 'linear-gradient(90deg,rgba(10,8,18,0.62) 80%,rgba(10,8,18,0.3))', backdropFilter: 'blur(22px) brightness(0.8)'}} />
+      <div style={{position: 'absolute', right: 0, top: 0, bottom: 0, width: '30%', background: 'linear-gradient(270deg,rgba(10,8,18,0.62) 80%,rgba(10,8,18,0.3))', backdropFilter: 'blur(22px) brightness(0.8)'}} />
       <div style={{position: 'absolute', left: '30%', right: '30%', top: 0, bottom: 0, boxShadow: 'inset 0 0 120px rgba(0,0,0,0.45)', background: 'rgba(255,170,90,0.045)'}} />
       <div style={{position: 'absolute', left: '31.5%', top: 96, display: 'flex', alignItems: 'center', gap: 12, fontFamily: '"Helvetica Neue", Arial, sans-serif', fontSize: 28, color: '#fff', opacity: 0.88}}>
         <div style={{width: 18, height: 18, borderRadius: '50%', background: f % 30 < 18 ? '#ff3b4a' : 'transparent', border: '2px solid #ff3b4a'}} /> REC 0{mm}:{String(ss).padStart(2, '0')}
